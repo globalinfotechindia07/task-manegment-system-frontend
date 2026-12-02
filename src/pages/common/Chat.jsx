@@ -105,7 +105,7 @@ const Avatar = ({ name, src, isGroup, size = 'md' }) => {
    ============================================================ */
 const Chat = () => {
   const { user } = useAuth();
-  const { socket, clearUnreadChats } = useSocket();
+  const { socket, refreshUnreadChats } = useSocket();
   const outlet = useOutletContext();
   const queryClient = useQueryClient();
   const [selectedChat, setSelectedChat] = useState(null);
@@ -260,6 +260,7 @@ const Chat = () => {
           ),
         };
       });
+      if (refreshUnreadChats) refreshUnreadChats();
     },
   });
 
@@ -273,8 +274,8 @@ const Chat = () => {
   }, [selectedChat, conversations]);
 
   useEffect(() => {
-    if (clearUnreadChats) clearUnreadChats();
-  }, [clearUnreadChats]);
+    if (refreshUnreadChats) refreshUnreadChats();
+  }, [refreshUnreadChats]);
 
   const updateConversationSidebar = (chatId, newMessage, incrementUnread = false) => {
     queryClient.setQueryData(['chatConversations'], (oldConvos) => {
@@ -358,26 +359,34 @@ const Chat = () => {
     if (!socket) return;
 
     const handleReceiveMessage = (message) => {
+      const myUserId = user?._id || user?.id;
       const isGroupMessage = !!message.groupId;
       const senderId =
-        typeof message.sender === 'object' ? message.sender._id : message.sender;
+        message.sender && typeof message.sender === 'object'
+          ? (message.sender._id || message.sender.id)
+          : message.sender;
       const receiverId =
-        typeof message.receiver === 'object' ? message.receiver._id : message.receiver;
+        message.receiver && typeof message.receiver === 'object'
+          ? (message.receiver._id || message.receiver.id)
+          : message.receiver;
+      const isFromMe = Boolean(
+        myUserId && senderId && String(senderId) === String(myUserId)
+      );
 
       const conversationId = isGroupMessage
         ? message.groupId
-        : senderId === user._id
+        : isFromMe
           ? receiverId
           : senderId;
 
       let isViewingThisChat = false;
       if (selectedChat) {
-        if (selectedChat.isGroup && isGroupMessage && selectedChat._id === message.groupId) {
+        if (selectedChat.isGroup && isGroupMessage && String(selectedChat._id) === String(message.groupId)) {
           isViewingThisChat = true;
         } else if (
           !selectedChat.isGroup &&
           !isGroupMessage &&
-          selectedChat._id === conversationId
+          String(selectedChat._id) === String(conversationId)
         ) {
           isViewingThisChat = true;
         }
@@ -392,18 +401,21 @@ const Chat = () => {
           newPages[0] = [...newPages[0], message];
           return { ...old, pages: newPages };
         });
-        if (!isGroupMessage && senderId !== user._id) {
-          api.put(`/chat/read/${conversationId}`).catch(console.error);
+        if (!isGroupMessage && !isFromMe) {
+          api
+            .put(`/chat/read/${conversationId}`)
+            .then(() => refreshUnreadChats?.())
+            .catch(console.error);
         }
       } else {
         if (!message.text || !message.text.includes('Room ID:')) {
           let title = 'New Message';
           if (isGroupMessage) {
-            if (senderId !== user._id) {
+            if (!isFromMe) {
               title = `New group message`;
               toast.success(title);
             }
-          } else {
+          } else if (!isFromMe) {
             title = `New message from ${message.sender?.name || 'someone'}`;
             toast.success(title);
           }
@@ -411,7 +423,7 @@ const Chat = () => {
           if (
             'Notification' in window &&
             Notification.permission === 'granted' &&
-            senderId !== user._id
+            !isFromMe
           ) {
             new Notification(title, {
               body:
@@ -867,12 +879,16 @@ const Chat = () => {
                       </div>
                     ) : (
                       messages?.map((msg, index) => {
-                        const isMine =
-                          typeof msg.sender === 'object'
-                            ? msg.sender._id === user._id
-                            : msg.sender === user._id;
+                        const myUserId = user?._id || user?.id;
+                        const msgSenderId =
+                          msg.sender && typeof msg.sender === 'object'
+                            ? (msg.sender._id || msg.sender.id)
+                            : msg.sender;
+                        const isMine = Boolean(
+                          myUserId && msgSenderId && String(msgSenderId) === String(myUserId)
+                        );
                         const senderObj =
-                          typeof msg.sender === 'object' ? msg.sender : null;
+                          msg.sender && typeof msg.sender === 'object' ? msg.sender : null;
                         const senderName = isMine
                           ? 'You'
                           : senderObj?.name || 'Unknown';
@@ -880,10 +896,11 @@ const Chat = () => {
                         return (
                           <div
                             key={msg._id || index}
-                            className={`flex gap-1.5 ${isMine ? 'justify-end flex-row-reverse' : 'justify-start flex-row'
-                              }`}
+                            className={`w-full flex items-end gap-1.5 ${isMine ? 'justify-end' : 'justify-start'}`}
                           >
-                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex-shrink-0 bg-slate-200 border border-slate-200 flex items-center justify-center overflow-hidden mt-auto">
+                            <div
+                              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex-shrink-0 bg-slate-200 border border-slate-200 flex items-center justify-center overflow-hidden mt-auto ${isMine ? 'order-2' : 'order-1'}`}
+                            >
                               {isMine ? (
                                 user?.profilePicture ? (
                                   <img
@@ -910,8 +927,7 @@ const Chat = () => {
                             </div>
 
                             <div
-                              className={`max-w-[85%] sm:max-w-[75%] flex flex-col gap-0.5 ${isMine ? 'items-end' : 'items-start'
-                                }`}
+                              className={`max-w-[85%] sm:max-w-[75%] flex flex-col gap-0.5 ${isMine ? 'items-end order-1' : 'items-start order-2'}`}
                             >
                               {selectedChat.isGroup && !isMine && (
                                 <span className="text-[11px] font-medium text-slate-500 ml-2">

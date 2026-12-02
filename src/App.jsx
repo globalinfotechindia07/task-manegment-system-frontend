@@ -67,6 +67,7 @@ import AdminDocumentsManagement from './pages/admin/documents';
 import AdminBackup from './pages/admin/backup';
 import ReportsCenter from './pages/admin/reports-center';
 import EAgreementsHub from './pages/admin/e-agreements';
+import MyAgreements from './pages/common/MyAgreements';
 
 import './App.css';
 
@@ -90,20 +91,11 @@ const LoginRouteDispatcher = () => {
 
 const App = () => {
   const location = useLocation();
-  const { clearUnreadChats, clearNewTasks, clearMeetingInvites } = useSocket();
+  const { clearModuleForPath } = useSocket();
 
   useEffect(() => {
-    const path = location.pathname;
-    if (path.includes('/chat')) {
-      clearUnreadChats();
-    }
-    if (path.includes('/tasks') || path.includes('/reports')) {
-      clearNewTasks();
-    }
-    if (path.includes('/team-meeting')) {
-      clearMeetingInvites();
-    }
-  }, [location.pathname, clearUnreadChats, clearNewTasks, clearMeetingInvites]);
+    clearModuleForPath(location.pathname);
+  }, [location.pathname, clearModuleForPath]);
 
   return (
     <div className="app-shell min-h-screen bg-slate-50 text-slate-900 selection:bg-indigo-500/20 font-sans antialiased">
@@ -127,6 +119,7 @@ const App = () => {
             <Route path="/my-leaves" element={<MyLeaves />} />
             <Route path="/my-salary-slips" element={<MySalarySlips />} />
             <Route path="/my-documents" element={<MyDocuments />} />
+            <Route path="/my-agreements" element={<MyAgreements />} />
             <Route path="/sticky-notes" element={<StickyNotesPage />} />
             <Route path="/time-tracker" element={<TimeTracker />} />
             <Route path="/admin/time-tracker" element={<TimeTracker />} />
@@ -194,9 +187,6 @@ const App = () => {
             <Route path="/admin/documents" element={<ProtectedRoute requiredPermission={['documents', 'view']}><AdminDocumentsManagement /></ProtectedRoute>} />
             <Route path="/hr/documents" element={<ProtectedRoute requiredPermission={['documents', 'view']}><AdminDocumentsManagement /></ProtectedRoute>} />
             <Route path="/admin/e-agreements" element={<ProtectedRoute requiredPermission={['agreements', 'view']}><EAgreementsHub /></ProtectedRoute>} />
-            <Route path="/admin/e-agreements/templates" element={<ProtectedRoute requiredPermission={['agreements', 'view']}><EAgreementsHub /></ProtectedRoute>} />
-            <Route path="/admin/e-agreements/list" element={<ProtectedRoute requiredPermission={['agreements', 'view']}><EAgreementsHub /></ProtectedRoute>} />
-            <Route path="/admin/e-agreements/settings" element={<ProtectedRoute requiredPermission={['agreements', 'view']}><EAgreementsHub /></ProtectedRoute>} />
             <Route path="/admin/salary-management" element={<ProtectedRoute requiredPermission={['payroll', 'view']}><SalaryManagement /></ProtectedRoute>} />
             <Route path="/salary-process" element={<ProtectedRoute requiredPermission={['payroll', 'view']}><SalaryProcess /></ProtectedRoute>} />
             <Route path="/admin/salary-process" element={<ProtectedRoute requiredPermission={['payroll', 'view']}><SalaryProcess /></ProtectedRoute>} />

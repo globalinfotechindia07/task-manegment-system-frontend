@@ -22,9 +22,13 @@ import {
   HiOutlineTableCells,
   HiOutlineSquares2X2,
   HiOutlineArrowsRightLeft,
+  HiOutlineEye,
+  HiOutlineComputerDesktop,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
 import UserPermissionsModal from '../../../components/permissions/UserPermissionsModal';
+import StaffDetailsModal from '../../../components/users/StaffDetailsModal';
+import DeactivateStaffModal from '../../../components/users/DeactivateStaffModal';
 
 const fallbackRoleTypes = {
   User: [
@@ -60,6 +64,8 @@ const UsersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [permissionsModalUser, setPermissionsModalUser] = useState(null);
+  const [detailsModalUser, setDetailsModalUser] = useState(null);
+  const [deactivateModalUser, setDeactivateModalUser] = useState(null);
   const [seatLimitWarning, setSeatLimitWarning] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileView, setMobileView] = useViewMode('users_mobile_view', 'cards'); // 'cards' | 'table' (cached in localStorage)
@@ -184,6 +190,19 @@ const UsersPage = () => {
 
   const onSubmit = (data) => {
     if (editingUser) {
+      if (editingUser.status !== 'Inactive' && data.status === 'Inactive') {
+        const target = editingUser;
+        // Save profile field updates without bypassing asset recovery clearance
+        updateMutation.mutate(
+          { ...data, status: target.status || 'Active', _id: target._id },
+          {
+            onSuccess: () => {
+              setDeactivateModalUser(target);
+            },
+          }
+        );
+        return;
+      }
       updateMutation.mutate({ ...data, _id: editingUser._id });
     } else {
       addMutation.mutate(data);
@@ -204,8 +223,12 @@ const UsersPage = () => {
   };
 
   const handleToggleStatus = (user) => {
-    const newStatus = user.status === 'Inactive' ? 'Active' : 'Inactive';
-    updateMutation.mutate({ ...user, status: newStatus });
+    if (user.status === 'Inactive') {
+      updateMutation.mutate({ _id: user._id, status: 'Active' });
+    } else {
+      // Open Asset Clearance checklist modal before marking staff Inactive
+      setDeactivateModalUser(user);
+    }
   };
 
   const closeModal = () => {
@@ -329,7 +352,13 @@ const UsersPage = () => {
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900 text-xs truncate">{user.name}</p>
+                      <button
+                        type="button"
+                        onClick={() => setDetailsModalUser(user)}
+                        className="font-semibold text-indigo-700 hover:underline text-xs truncate text-left block cursor-pointer"
+                      >
+                        {user.name}
+                      </button>
                       <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
                     </div>
                     <span
@@ -361,93 +390,116 @@ const UsersPage = () => {
                       </span>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-slate-500 block">Status</span>
-                      <span
-                        className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${user.status === 'Inactive'
-                          ? 'bg-slate-100 text-slate-600 border border-slate-200'
-                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}
-                      >
-                        {user.status || 'Active'}
-                      </span>
+                      <span className="text-slate-500 block">Status &amp; Assets</span>
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span
+                          className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold ${user.status === 'Inactive'
+                            ? 'bg-slate-100 text-slate-600 border border-slate-200'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}
+                        >
+                          {user.status || 'Active'}
+                        </span>
+                        {(user.pendingRecoveryCount > 0 || user.activeAssetsCount > 0) && (
+                          <button
+                            type="button"
+                            onClick={() => setDetailsModalUser(user)}
+                            className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                              user.pendingRecoveryCount > 0
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            }`}
+                          >
+                            {user.pendingRecoveryCount > 0
+                              ? `${user.pendingRecoveryCount} Pending`
+                              : `${user.activeAssetsCount} Asset`}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  {(canEditUser || canDeleteUser) && (
-                    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
-                      {canEditUser && (
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(user)}
-                          className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
-                        >
-                          <HiOutlinePencilSquare className="w-3.5 h-3.5" />
-                          <span>Edit</span>
-                        </button>
-                      )}
-                      {canEditUser && (
-                        <button
-                          type="button"
-                          onClick={() => handleToggleStatus(user)}
-                          className={`inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${user.status === 'Inactive'
-                            ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
-                            : 'text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-200'
-                            }`}
-                        >
-                          {user.status === 'Inactive' ? (
-                            <HiOutlineCheckCircle className="w-3.5 h-3.5" />
-                          ) : (
-                            <HiOutlineNoSymbol className="w-3.5 h-3.5" />
-                          )}
-                          <span>{user.status === 'Inactive' ? 'Activate' : 'Deactivate'}</span>
-                        </button>
-                      )}
-                      <Link
-                        to={`/admin/documents?userId=${user._id}`}
-                        className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors"
-                        title={`View ${user.name}'s Documents & KYC`}
+                  <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsModalUser(user)}
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
+                    >
+                      <HiOutlineEye className="w-3.5 h-3.5" />
+                      <span>Info &amp; Assets</span>
+                    </button>
+                    <Link
+                      to={`/admin/documents?userId=${user._id}`}
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors"
+                      title={`View ${user.name}'s Documents & KYC`}
+                    >
+                      <HiOutlineFolderArrowDown className="w-3.5 h-3.5 text-indigo-600" />
+                      <span>KYC Docs</span>
+                    </Link>
+                    {canEditUser && (
+                      <button
+                        type="button"
+                        onClick={() => handleEdit(user)}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
                       >
-                        <HiOutlineFolderArrowDown className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>KYC Docs</span>
-                      </Link>
-                      {canEditUser && (
-                        <button
-                          type="button"
-                          onClick={() => setPermissionsModalUser(user)}
-                          className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
-                          title="Configure Sub-Menu Access Permissions"
-                        >
-                          <HiOutlineKey className="w-3.5 h-3.5" />
-                          <span>Permissions</span>
-                        </button>
-                      )}
-                      {canDeleteUser && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            Swal.fire({
-                              title: 'Are you sure?',
-                              text: `You are about to permanently delete user ${user.name}. This action cannot be undone.`,
-                              icon: 'warning',
-                              showCancelButton: true,
-                              confirmButtonColor: '#ef4444',
-                              cancelButtonColor: '#64748b',
-                              confirmButtonText: 'Yes, delete it!',
-                            }).then((result) => {
-                              if (result.isConfirmed) {
-                                deleteMutation.mutate(user._id);
-                              }
-                            });
-                          }}
-                          className="col-span-2 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
-                          aria-label="Delete user"
-                        >
-                          <HiOutlineTrash className="w-3.5 h-3.5" />
-                          <span>Delete Staff Member</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
+                        <HiOutlinePencilSquare className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                    )}
+                    {canEditUser && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(user)}
+                        className={`inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${user.status === 'Inactive'
+                          ? 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200'
+                          : 'text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-200'
+                          }`}
+                      >
+                        {user.status === 'Inactive' ? (
+                          <HiOutlineCheckCircle className="w-3.5 h-3.5" />
+                        ) : (
+                          <HiOutlineNoSymbol className="w-3.5 h-3.5" />
+                        )}
+                        <span>{user.status === 'Inactive' ? 'Activate' : 'Deactivate'}</span>
+                      </button>
+                    )}
+                    {canEditUser && (
+                      <button
+                        type="button"
+                        onClick={() => setPermissionsModalUser(user)}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
+                        title="Configure Sub-Menu Access Permissions"
+                      >
+                        <HiOutlineKey className="w-3.5 h-3.5" />
+                        <span>Permissions</span>
+                      </button>
+                    )}
+                    {canDeleteUser && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          Swal.fire({
+                            title: 'Are you sure?',
+                            text: `You are about to permanently delete user ${user.name}. This action cannot be undone.`,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#ef4444',
+                            cancelButtonColor: '#64748b',
+                            confirmButtonText: 'Yes, delete it!',
+                          }).then((result) => {
+                            if (result.isConfirmed) {
+                              deleteMutation.mutate(user._id);
+                            }
+                          });
+                        }}
+                        className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer"
+                        aria-label="Delete user"
+                      >
+                        <HiOutlineTrash className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
@@ -476,24 +528,28 @@ const UsersPage = () => {
                     <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Department</th>
                     <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Team Head</th>
                     <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Designation</th>
+                    <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Assets</th>
                     <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Status</th>
                     <th className="px-4 lg:px-6 py-3.5 whitespace-nowrap">Joined</th>
-                    {(canEditUser || canDeleteUser) && (
-                      <th className="px-4 lg:px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
-                    )}
+                    <th className="px-4 lg:px-6 py-3.5 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {paginatedUsers.map((user) => (
                     <tr
                       key={user._id}
-                      className={`hover:bg-slate-50 transition-colors ${user.status === 'Inactive' ? 'opacity-60' : ''
+                      className={`hover:bg-slate-50 transition-colors ${user.status === 'Inactive' ? 'opacity-70' : ''
                         }`}
                     >
                       <td className="px-4 lg:px-6 py-3.5">
-                        <span className="font-semibold text-slate-900 text-xs truncate max-w-[140px] block">
+                        <button
+                          type="button"
+                          onClick={() => setDetailsModalUser(user)}
+                          className="font-semibold text-indigo-700 hover:underline text-xs truncate max-w-[140px] block text-left cursor-pointer"
+                          title="Click to inspect particular info & assigned assets"
+                        >
                           {user.name}
-                        </span>
+                        </button>
                       </td>
                       <td className="px-4 lg:px-6 py-3.5">
                         <span className="text-slate-600 text-xs truncate max-w-[180px] block">
@@ -518,15 +574,50 @@ const UsersPage = () => {
                       <td className="px-4 lg:px-6 py-3.5 text-slate-600 text-xs truncate max-w-[140px]">
                         {user.designation || '—'}
                       </td>
-                      <td className="px-4 lg:px-6 py-3.5">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${user.status === 'Inactive'
-                            ? 'bg-slate-100 text-slate-600 border border-slate-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            }`}
+                      <td className="px-4 lg:px-6 py-3.5 whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setDetailsModalUser(user)}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
+                            user.pendingRecoveryCount > 0
+                              ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                              : user.activeAssetsCount > 0
+                              ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                              : user.totalAssetsCount > 0
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                              : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100'
+                          }`}
+                          title="View & manage staff company assets"
                         >
-                          {user.status || 'Active'}
-                        </span>
+                          <HiOutlineComputerDesktop className="w-3 h-3" />
+                          <span>
+                            {user.pendingRecoveryCount > 0
+                              ? `${user.pendingRecoveryCount} Unreturned`
+                              : user.activeAssetsCount > 0
+                              ? `${user.activeAssetsCount} Active`
+                              : user.totalAssetsCount > 0
+                              ? `${user.totalAssetsCount} Cleared`
+                              : '0 Assets'}
+                          </span>
+                        </button>
+                      </td>
+                      <td className="px-4 lg:px-6 py-3.5">
+                        <div className="flex flex-col gap-0.5 items-start">
+                          <span
+                            className={`inline-flex px-2 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${user.status === 'Inactive'
+                              ? 'bg-slate-100 text-slate-600 border border-slate-200'
+                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              }`}
+                          >
+                            {user.status || 'Active'}
+                          </span>
+                          {user.status === 'Inactive' &&
+                            user.inactivationClearance?.clearanceStatus === 'Pending Recovery' && (
+                              <span className="text-[9px] font-bold text-rose-600">
+                                Recovery Pending
+                              </span>
+                            )}
+                        </div>
                       </td>
                       <td className="px-4 lg:px-6 py-3.5 text-slate-500 text-xs whitespace-nowrap">
                         {new Date(user.createdAt).toLocaleDateString('en-IN', {
@@ -535,84 +626,91 @@ const UsersPage = () => {
                           year: 'numeric',
                         })}
                       </td>
-                      {(canEditUser || canDeleteUser) && (
-                        <td className="px-4 lg:px-6 py-3.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1">
-                            {canEditUser && (
-                              <button
-                                type="button"
-                                onClick={() => handleEdit(user)}
-                                title="Edit User"
-                                aria-label="Edit user"
-                                className={`${iconBtnBase} text-slate-500 hover:text-indigo-600 hover:bg-indigo-50`}
-                              >
-                                <HiOutlinePencilSquare className="w-4 h-4" />
-                              </button>
-                            )}
-                            {canEditUser && (
-                              <button
-                                type="button"
-                                onClick={() => handleToggleStatus(user)}
-                                title={user.status === 'Inactive' ? 'Activate User' : 'Deactivate User'}
-                                aria-label={user.status === 'Inactive' ? 'Activate user' : 'Deactivate user'}
-                                className={`${iconBtnBase} ${user.status === 'Inactive'
-                                  ? 'text-slate-500 hover:text-emerald-600 hover:bg-emerald-50'
-                                  : 'text-slate-500 hover:text-amber-600 hover:bg-amber-50'
-                                  }`}
-                              >
-                                {user.status === 'Inactive' ? (
-                                  <HiOutlineCheckCircle className="w-4 h-4" />
-                                ) : (
-                                  <HiOutlineNoSymbol className="w-4 h-4" />
-                                )}
-                              </button>
-                            )}
-                            <Link
-                              to={`/admin/documents?userId=${user._id}`}
-                              className={`${iconBtnBase} text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200`}
-                              title={`View ${user.name}'s Documents & KYC`}
+                      <td className="px-4 lg:px-6 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setDetailsModalUser(user)}
+                            title="View Staff Details & Assigned Assets"
+                            aria-label="View staff details and assigned assets"
+                            className={`${iconBtnBase} text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200`}
+                          >
+                            <HiOutlineEye className="w-4 h-4" />
+                          </button>
+                          {canEditUser && (
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(user)}
+                              title="Edit User"
+                              aria-label="Edit user"
+                              className={`${iconBtnBase} text-slate-500 hover:text-indigo-600 hover:bg-indigo-50`}
                             >
-                              <HiOutlineFolderArrowDown className="w-4 h-4" />
-                            </Link>
-                            {canEditUser && (
-                              <button
-                                type="button"
-                                onClick={() => setPermissionsModalUser(user)}
-                                title="Configure Sub-Menu Access Permissions"
-                                aria-label="Configure sub-menu access permissions"
-                                className={`${iconBtnBase} text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200`}
-                              >
-                                <HiOutlineKey className="w-4 h-4" />
-                              </button>
-                            )}
-                      {canDeleteUser && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  Swal.fire({
-                                    title: 'Are you sure?',
-                                    text: `You are about to permanently delete user ${user.name}. This action cannot be undone.`,
-                                    icon: 'warning',
-                                    showCancelButton: true,
-                                    confirmButtonColor: '#ef4444',
-                                    cancelButtonColor: '#64748b',
-                                    confirmButtonText: 'Yes, delete it!',
-                                  }).then((result) => {
-                                    if (result.isConfirmed) {
-                                      deleteMutation.mutate(user._id);
-                                    }
-                                  });
-                                }}
-                                title="Delete User"
-                                aria-label="Delete user"
-                                className={`${iconBtnBase} text-slate-500 hover:text-rose-600 hover:bg-rose-50`}
-                              >
-                                <HiOutlineTrash className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      )}
+                              <HiOutlinePencilSquare className="w-4 h-4" />
+                            </button>
+                          )}
+                          {canEditUser && (
+                            <button
+                              type="button"
+                              onClick={() => handleToggleStatus(user)}
+                              title={user.status === 'Inactive' ? 'Activate User' : 'Deactivate & Check Assets'}
+                              aria-label={user.status === 'Inactive' ? 'Activate user' : 'Deactivate user'}
+                              className={`${iconBtnBase} ${user.status === 'Inactive'
+                                ? 'text-slate-500 hover:text-emerald-600 hover:bg-emerald-50'
+                                : 'text-slate-500 hover:text-amber-600 hover:bg-amber-50'
+                                }`}
+                            >
+                              {user.status === 'Inactive' ? (
+                                <HiOutlineCheckCircle className="w-4 h-4" />
+                              ) : (
+                                <HiOutlineNoSymbol className="w-4 h-4" />
+                              )}
+                            </button>
+                          )}
+                          <Link
+                            to={`/admin/documents?userId=${user._id}`}
+                            className={`${iconBtnBase} text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200`}
+                            title={`View ${user.name}'s Documents & KYC`}
+                          >
+                            <HiOutlineFolderArrowDown className="w-4 h-4" />
+                          </Link>
+                          {canEditUser && (
+                            <button
+                              type="button"
+                              onClick={() => setPermissionsModalUser(user)}
+                              title="Configure Sub-Menu Access Permissions"
+                              aria-label="Configure sub-menu access permissions"
+                              className={`${iconBtnBase} text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-indigo-200`}
+                            >
+                              <HiOutlineKey className="w-4 h-4" />
+                            </button>
+                          )}
+                          {canDeleteUser && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                Swal.fire({
+                                  title: 'Are you sure?',
+                                  text: `You are about to permanently delete user ${user.name}. This action cannot be undone.`,
+                                  icon: 'warning',
+                                  showCancelButton: true,
+                                  confirmButtonColor: '#ef4444',
+                                  cancelButtonColor: '#64748b',
+                                  confirmButtonText: 'Yes, delete it!',
+                                }).then((result) => {
+                                  if (result.isConfirmed) {
+                                    deleteMutation.mutate(user._id);
+                                  }
+                                });
+                              }}
+                              title="Delete User"
+                              aria-label="Delete user"
+                              className={`${iconBtnBase} text-slate-500 hover:text-rose-600 hover:bg-rose-50`}
+                            >
+                              <HiOutlineTrash className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -884,6 +982,26 @@ const UsersPage = () => {
           user={permissionsModalUser}
           isOpen={!!permissionsModalUser}
           onClose={() => setPermissionsModalUser(null)}
+        />
+      )}
+
+      {/* Staff Particular Info & Assigned Assets Modal */}
+      {detailsModalUser && (
+        <StaffDetailsModal
+          user={detailsModalUser}
+          isOpen={!!detailsModalUser}
+          onClose={() => setDetailsModalUser(null)}
+          canEdit={canEditUser}
+          onOpenDeactivate={(targetUser) => setDeactivateModalUser(targetUser)}
+        />
+      )}
+
+      {/* Staff Deactivation & Asset Recovery Verification Modal */}
+      {deactivateModalUser && (
+        <DeactivateStaffModal
+          user={deactivateModalUser}
+          isOpen={!!deactivateModalUser}
+          onClose={() => setDeactivateModalUser(null)}
         />
       )}
     </div>

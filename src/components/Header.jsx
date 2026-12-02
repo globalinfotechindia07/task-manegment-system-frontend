@@ -16,7 +16,11 @@ import {
 
 const Header = ({ toggleSidebar, className = '' }) => {
   const { logout, user } = useAuth();
-  const { socket } = useSocket(); 
+  const { socket, unreadChatsCount = 0, meetingInvitesCount = 0, moduleBadges = {} } = useSocket();
+  const totalSidebarUnread =
+    unreadChatsCount +
+    meetingInvitesCount +
+    Object.values(moduleBadges || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -147,11 +151,16 @@ const Header = ({ toggleSidebar, className = '' }) => {
           <button
             type="button"
             onClick={toggleSidebar}
-            className="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            className="relative lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
             title="Toggle Navigation"
             aria-label="Toggle Navigation"
           >
             <HiOutlineBars3 className="w-5 h-5" />
+            {totalSidebarUnread > 0 && (
+              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 inline-flex items-center justify-center text-[9px] font-extrabold rounded-full bg-red-600 text-white ring-2 ring-white">
+                {totalSidebarUnread > 9 ? '9+' : totalSidebarUnread}
+              </span>
+            )}
           </button>
 
           {/* Mobile Brand Name */}

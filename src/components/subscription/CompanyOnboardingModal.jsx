@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
+import { loadRazorpaySDK, openCashfreeCheckout } from '../../utils/paymentSdks';
 import {
   HiOutlineXMark,
   HiOutlineShieldCheck,
@@ -21,6 +22,7 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [onboardedResult, setOnboardedResult] = useState(null);
+  const [preferredGateway, setPreferredGateway] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -105,28 +107,24 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
     }
   };
 
-  const loadRazorpaySDK = () => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) return resolve(true);
-      const existingScript = document.getElementById('razorpay-checkout-js');
-      if (existingScript) {
-        existingScript.onload = () => resolve(true);
-        existingScript.onerror = () => resolve(false);
-        return;
-      }
-      const script = document.createElement('script');
-      script.id = 'razorpay-checkout-js';
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
+  const availableGateways = Array.isArray(paymentGateway?.availableGateways)
+    ? paymentGateway.availableGateways
+    : paymentGateway?.razorpayEnabled
+    ? ['razorpay']
+    : paymentGateway?.cashfreeEnabled
+    ? ['cashfree']
+    : paymentGateway?.isEnabled
+    ? ['razorpay']
+    : [];
+
+  const selectedGateway = availableGateways.includes(preferredGateway)
+    ? preferredGateway
+    : availableGateways[0] || '';
 
   const handleProceedToPayment = async () => {
-    if (!paymentGateway?.isEnabled) {
+    if (!paymentGateway?.isEnabled || availableGateways.length === 0) {
       await executeOnboarding({
+        paymentGateway: 'Direct Checkout',
         razorpayPaymentId: `sandbox_pay_${Date.now()}`,
         razorpayOrderId: `sandbox_ord_${Date.now()}`,
       });
@@ -134,20 +132,45 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
     }
 
     setIsSubmitting(true);
-    const isSdkLoaded = await loadRazorpaySDK();
-    if (!isSdkLoaded) {
-      setIsSubmitting(false);
-      toast.error('Could not connect to Razorpay SDK. Please check your internet connection.');
-      return;
-    }
-
     try {
       const { data: orderData } = await api.post('/site-content/create-order', {
         planId: selectedPlan._id,
+        gateway: selectedGateway || undefined,
+        customerDetails: {
+          name: formData.adminName || formData.companyName,
+          email: formData.adminEmail || formData.contactEmail,
+          phone: formData.phone,
+        },
       });
 
-      const keyId = orderData.keyId || paymentGateway.razorpayKeyId;
+      if (orderData.mode === 'CASHFREE' && orderData.paymentSessionId) {
+        const cfOutcome = await openCashfreeCheckout({
+          paymentSessionId: orderData.paymentSessionId,
+          mode: orderData.cashfreeMode,
+        });
 
+        if (cfOutcome.ok) {
+          toast.success('Payment authorized via Cashfree! Provisioning workspace...');
+          await executeOnboarding({
+            paymentGateway: 'Cashfree',
+            cashfreeOrderId: orderData.orderId,
+          });
+          return;
+        }
+
+        setIsSubmitting(false);
+        toast.error(cfOutcome.error || 'Cashfree payment cancelled or failed.');
+        return;
+      }
+
+      const isSdkLoaded = await loadRazorpaySDK();
+      if (!isSdkLoaded || !window.Razorpay) {
+        setIsSubmitting(false);
+        toast.error('Could not connect to Razorpay SDK. Please check your internet connection.');
+        return;
+      }
+
+      const keyId = orderData.keyId || paymentGateway.razorpayKeyId;
       const options = {
         key: keyId,
         amount: orderData.amount,
@@ -164,6 +187,7 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
         handler: async function (response) {
           toast.success('Payment authorized via Razorpay! Provisioning workspace...');
           await executeOnboarding({
+            paymentGateway: 'Razorpay',
             razorpayPaymentId: response.razorpay_payment_id,
             razorpayOrderId: response.razorpay_order_id,
             razorpaySignature: response.razorpay_signature,
@@ -186,13 +210,20 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
       rzp.open();
       setIsSubmitting(false);
     } catch (err) {
-      console.error('Razorpay initialization error:', err);
+      console.error('Payment initialization error:', err);
       setIsSubmitting(false);
       const serverErrMsg = err.response?.data?.message || err.message;
       toast.error(`Gateway Error: ${serverErrMsg}`);
 
-      if (window.confirm(`Payment Gateway Error: ${serverErrMsg}\n\nWould you like to activate this company in sandbox/trial mode instead?`)) {
-        await executeOnboarding({ razorpayPaymentId: `fallback_pay_${Date.now()}` });
+      if (
+        window.confirm(
+          `Payment Gateway Error: ${serverErrMsg}\n\nWould you like to activate this company in sandbox/trial mode instead?`
+        )
+      ) {
+        await executeOnboarding({
+          paymentGateway: 'Sandbox Fallback',
+          razorpayPaymentId: `fallback_pay_${Date.now()}`,
+        });
       }
     }
   };
@@ -574,13 +605,41 @@ const CompanyOnboardingModal = ({ isOpen, onClose, selectedPlan, paymentGateway 
                 </div>
               </div>
 
-              {/* Gateway Badge */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span>Gateway: <strong className="text-slate-800">Razorpay Secure Checkout</strong></span>
+              {/* Gateway Badge / Selector */}
+              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span>
+                      Gateway:{' '}
+                      <strong className="text-slate-800 capitalize">
+                        {availableGateways.length > 0
+                          ? `${selectedGateway} Secure Checkout`
+                          : 'Sandbox / Direct Activation'}
+                      </strong>
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">Cards • UPI • NetBanking</span>
                 </div>
-                <span className="text-[11px] text-slate-500">Cards • UPI • NetBanking</span>
+
+                {availableGateways.length > 1 && (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    {availableGateways.map((gw) => (
+                      <button
+                        key={gw}
+                        type="button"
+                        onClick={() => setPreferredGateway(gw)}
+                        className={`py-1.5 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
+                          selectedGateway === gw
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                        }`}
+                      >
+                        Pay with {gw}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Actions */}

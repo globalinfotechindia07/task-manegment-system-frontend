@@ -12,19 +12,31 @@ import {
   HiOutlineInformationCircle,
   HiOutlineDevicePhoneMobile,
   HiOutlineVideoCamera,
+  HiOutlineComputerDesktop,
 } from 'react-icons/hi2';
+
+const MOBILE_BREAKPOINT_QUERY = '(max-width: 767px)';
 
 const PunchInOut = () => {
   const queryClient = useQueryClient();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const fileInputRef = useRef(null);
+  const streamRef = useRef(null);
+  const previewUrlRef = useRef(null);
+
+  // Viewport Detection: Mobile View (<768px) vs Desktop View (>=768px)
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(MOBILE_BREAKPOINT_QUERY).matches : false
+  );
 
   // Camera & Photo State
   const [stream, setStream] = useState(null);
   const [capturedPhoto, setCapturedPhoto] = useState(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null);
   const [isLiveCameraActive, setIsLiveCameraActive] = useState(false);
+  const [isStartingCamera, setIsStartingCamera] = useState(false);
+  const [cameraError, setCameraError] = useState(null);
 
   // Location State
   const [location, setLocation] = useState(null);
@@ -154,32 +166,77 @@ const PunchInOut = () => {
   }, [location]);
 
   // ===================== CAMERA LOGIC =====================
-  const stopCameraStream = useCallback(() => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
+  const revokePreviewUrl = useCallback((url) => {
+    if (url && url.startsWith('blob:')) {
+      URL.revokeObjectURL(url);
     }
-    setIsLiveCameraActive(false);
-  }, [stream]);
+  }, []);
 
-  // Start Live Webcam Stream (Desktop or Supported Mobile Browsers)
-  const startLiveCamera = async () => {
-    // Check if mediaDevices API is available
+  const stopCameraStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setStream(null);
+    setIsLiveCameraActive(false);
+    setIsStartingCamera(false);
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  // Sync live stream onto mounted <video> element and ensure playback starts
+  useEffect(() => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    if (stream && !isMobileView) {
+      videoEl.srcObject = stream;
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.srcObject = null;
+    }
+  }, [stream, isMobileView]);
+
+  // Listen to responsive viewport switches (Mobile <768px vs Desktop >=768px)
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mediaQuery = window.matchMedia(MOBILE_BREAKPOINT_QUERY);
+    const handleViewportChange = (event) => {
+      setIsMobileView(event.matches);
+      setCameraError(null);
+      if (event.matches) {
+        stopCameraStream();
+      }
+    };
+
+    setIsMobileView(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener('change', handleViewportChange);
+  }, [stopCameraStream]);
+
+  // Start Live Desktop Webcam Stream
+  const startDesktopWebcam = async () => {
+    setCameraError(null);
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      // Insecure HTTP origin on mobile blocks WebRTC mediaDevices. Fallback to native camera input!
-      toast.info('Live video stream restricted on HTTP. Opening phone camera...');
-      triggerNativeCamera();
+      const msg = isInsecureContext
+        ? 'Desktop webcam requires HTTPS or localhost. Open this app over a secure URL to enable live webcam.'
+        : 'Webcam API is not supported by this browser.';
+      setCameraError(msg);
+      toast.error(msg);
       return;
     }
 
+    setIsStartingCamera(true);
     try {
       stopCameraStream();
+      setIsStartingCamera(true);
 
-      // Flexible constraints for broad device compatibility
       let mediaStream = null;
       try {
         mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'user' }, width: { ideal: 640 }, height: { ideal: 480 } },
+          video: { facingMode: { ideal: 'user' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false,
         });
       } catch {
@@ -193,33 +250,44 @@ const PunchInOut = () => {
         }
       }
 
+      streamRef.current = mediaStream;
       setStream(mediaStream);
       setIsLiveCameraActive(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
+      setIsStartingCamera(false);
+    } catch (err) {
+      setIsStartingCamera(false);
+      let msg = 'Unable to access desktop webcam. Please check camera permissions and try again.';
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+        msg = 'Camera permission denied. Allow camera access in your browser address bar and click Retry.';
+      } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+        msg = 'No webcam found on this computer. Please connect a camera and retry.';
+      } else if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
+        msg = 'Webcam is busy in another application (Zoom, Meet, etc.). Close it and retry.';
       }
-    } catch {
-      // If permission is denied or device camera is blocked, automatically open native mobile camera!
-      toast.info('Opening device selfie camera...');
-      triggerNativeCamera();
+      setCameraError(msg);
+      toast.error(msg);
     }
   };
 
-  // Trigger Native Phone Camera (100% works on Mobile over HTTP without HTTPS)
-  const triggerNativeCamera = () => {
+  // Trigger Native Phone Camera (Mobile View)
+  const triggerMobileCamera = () => {
+    setCameraError(null);
     if (fileInputRef.current) {
       fileInputRef.current.click();
     }
   };
 
-  // Handle file capture from phone camera input
+  // Handle file capture from mobile camera input
   const handlePhotoFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setCapturedPhoto(file);
+    revokePreviewUrl(previewUrlRef.current);
     const preview = URL.createObjectURL(file);
+    previewUrlRef.current = preview;
+    setCapturedPhoto(file);
     setPhotoPreviewUrl(preview);
+    setCameraError(null);
     stopCameraStream();
     toast.success('Selfie captured successfully!');
 
@@ -227,50 +295,66 @@ const PunchInOut = () => {
     e.target.value = '';
   };
 
-  // Capture snapshot from Live Webcam Stream
-  const captureSnapshot = () => {
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  // Capture snapshot from Desktop Live Webcam Stream
+  const captureDesktopSnapshot = () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
 
-      canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            setCapturedPhoto(blob);
-            setPhotoPreviewUrl(canvas.toDataURL('image/jpeg'));
-            stopCameraStream();
-            toast.success('Snapshot captured!');
-          }
-        },
-        'image/jpeg',
-        0.85
-      );
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+      toast.error('Webcam is still initializing. Please wait a second and try again.');
+      return;
     }
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    // Mirror horizontally to match desktop webcam selfie preview
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          revokePreviewUrl(previewUrlRef.current);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          previewUrlRef.current = dataUrl;
+          setCapturedPhoto(blob);
+          setPhotoPreviewUrl(dataUrl);
+          stopCameraStream();
+          toast.success('Selfie captured successfully!');
+        }
+      },
+      'image/jpeg',
+      0.88
+    );
   };
 
   const retakePhoto = () => {
+    revokePreviewUrl(previewUrlRef.current);
+    previewUrlRef.current = null;
     setCapturedPhoto(null);
     setPhotoPreviewUrl(null);
-    // On mobile or HTTP, re-open native camera; otherwise re-start live camera
-    if (isInsecureContext || !navigator.mediaDevices?.getUserMedia) {
-      triggerNativeCamera();
+    setCameraError(null);
+
+    if (isMobileView) {
+      triggerMobileCamera();
     } else {
-      startLiveCamera();
+      startDesktopWebcam();
     }
   };
 
-  // Cleanup on unmount
+  // Initial location fetch & complete cleanup on unmount
   useEffect(() => {
     requestLocation();
     return () => {
       stopCameraStream();
-      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      revokePreviewUrl(previewUrlRef.current);
     };
-  }, []);
+  }, [requestLocation, stopCameraStream, revokePreviewUrl]);
 
   // ===================== PUNCH IN / OUT MUTATIONS =====================
   const punchInMutation = useMutation({
@@ -288,6 +372,8 @@ const PunchInOut = () => {
     },
     onSuccess: () => {
       toast.success('Punched in successfully!');
+      revokePreviewUrl(previewUrlRef.current);
+      previewUrlRef.current = null;
       setCapturedPhoto(null);
       setPhotoPreviewUrl(null);
       queryClient.invalidateQueries({ queryKey: ['myAttendanceReport'] });
@@ -312,6 +398,8 @@ const PunchInOut = () => {
     },
     onSuccess: () => {
       toast.success('Punched out successfully!');
+      revokePreviewUrl(previewUrlRef.current);
+      previewUrlRef.current = null;
       setCapturedPhoto(null);
       setPhotoPreviewUrl(null);
       queryClient.invalidateQueries({ queryKey: ['myAttendanceReport'] });
@@ -322,16 +410,18 @@ const PunchInOut = () => {
   });
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6 pb-12">
-      {/* Hidden Native Phone Camera Input (Works 100% on Mobile HTTP) */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        accept="image/*"
-        capture="user"
-        className="hidden"
-        onChange={handlePhotoFileChange}
-      />
+    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-12">
+      {/* Hidden Native Phone Camera Input (Mounted ONLY in Mobile View) */}
+      {isMobileView && (
+        <input
+          type="file"
+          ref={fileInputRef}
+          accept="image/*"
+          capture="user"
+          className="hidden"
+          onChange={handlePhotoFileChange}
+        />
+      )}
 
       {/* ===================== PAGE HEADER ===================== */}
       <div className="text-center">
@@ -344,22 +434,22 @@ const PunchInOut = () => {
       </div>
 
       {/* ===================== MOBILE INSECURE CONTEXT HELPER NOTICE ===================== */}
-      {isInsecureContext && (
+      {isMobileView && isInsecureContext && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 flex items-start gap-2.5 shadow-2xs">
           <HiOutlineInformationCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <span className="font-bold block">Mobile Browser Notice:</span>
             <p className="text-[11px] text-amber-800 leading-relaxed">
-              When accessing over a local Wi-Fi IP address (HTTP), Chrome requires using the native camera.
-              Tap <strong className="font-bold">&quot;Take Selfie with Phone Camera&quot;</strong> below to take your verification photo instantly!
+              When accessing over a local Wi-Fi IP address (HTTP), Chrome uses the native phone camera.
+              Tap <strong className="font-bold">&quot;Open Phone Camera&quot;</strong> below to take your verification selfie!
             </p>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
-        {/* ===================== ACTION PANEL ===================== */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-center items-center gap-4 sm:gap-6">
+        {/* ===================== ACTION PANEL (Below camera on Mobile, Left on Desktop) ===================== */}
+        <div className="order-2 md:order-1 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col justify-center items-center gap-4 sm:gap-6">
           {/* Location Box */}
           <div className="text-center w-full bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200">
             <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
@@ -489,14 +579,18 @@ const PunchInOut = () => {
           )}
         </div>
 
-        {/* ===================== CAMERA PANEL ===================== */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col items-center">
+        {/* ===================== CAMERA PANEL (Top on Mobile, Right on Desktop) ===================== */}
+        <div className="order-1 md:order-2 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs flex flex-col items-center">
           <div className="w-full flex items-center justify-between mb-3">
             <h2 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
               <span className="w-6 h-6 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
-                <HiOutlineCamera className="w-3.5 h-3.5" />
+                {isMobileView ? (
+                  <HiOutlineDevicePhoneMobile className="w-3.5 h-3.5" />
+                ) : (
+                  <HiOutlineComputerDesktop className="w-3.5 h-3.5" />
+                )}
               </span>
-              Verification Selfie
+              {isMobileView ? 'Mobile Verification Camera' : 'Desktop Verification Webcam'}
             </h2>
 
             {capturedPhoto ? (
@@ -504,101 +598,170 @@ const PunchInOut = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 Captured
               </span>
-            ) : isLiveCameraActive ? (
+            ) : !isMobileView && isLiveCameraActive ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                Live Video
+                Live Webcam
               </span>
-            ) : null}
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                {isMobileView ? 'Phone Cam' : 'Webcam'}
+              </span>
+            )}
           </div>
 
-          {/* Video Preview / Image Canvas */}
-          <div className="relative w-full aspect-[4/3] bg-slate-100 rounded-xl overflow-hidden mb-3.5 border border-slate-200 flex items-center justify-center">
-            {/* 1. Inactive State Placeholder */}
-            {!isLiveCameraActive && !photoPreviewUrl && (
-              <div className="flex flex-col items-center justify-center text-slate-400 px-4 text-center">
-                <div className="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center mb-2">
-                  <HiOutlineCamera className="w-6 h-6 text-slate-400" />
-                </div>
-                <p className="text-xs font-semibold text-slate-600">Camera preview inactive</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Tap &quot;Open Phone Camera&quot; or &quot;Start Live Camera&quot; below
-                </p>
+          {isMobileView ? (
+            /* ==================== MOBILE VIEW CAMERA UI ==================== */
+            <>
+              <div className="relative w-full max-w-[280px] aspect-[4/5] bg-slate-100 rounded-2xl overflow-hidden mb-3.5 border border-slate-200 flex items-center justify-center">
+                {!photoPreviewUrl ? (
+                  <div className="flex flex-col items-center justify-center text-slate-400 px-4 text-center">
+                    <div className="w-14 h-14 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center mb-2.5">
+                      <HiOutlineDevicePhoneMobile className="w-7 h-7 text-indigo-500" />
+                    </div>
+                    <p className="text-xs font-bold text-slate-700">Phone Camera Ready</p>
+                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                      Tap &quot;Open Phone Camera&quot; below to capture your front-camera selfie.
+                    </p>
+                  </div>
+                ) : (
+                  <img
+                    src={photoPreviewUrl}
+                    alt="Mobile verification selfie"
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
-            )}
 
-            {/* 2. Live Webcam Stream */}
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className={`w-full h-full object-cover ${
-                isLiveCameraActive && !photoPreviewUrl ? 'block' : 'hidden'
-              }`}
-            />
-
-            <canvas ref={canvasRef} className="hidden" />
-
-            {/* 3. Captured Photo Preview */}
-            {photoPreviewUrl && (
-              <img
-                src={photoPreviewUrl}
-                alt="Verification selfie"
-                className="w-full h-full object-cover"
-              />
-            )}
-          </div>
-
-          {/* Camera Buttons Controls */}
-          <div className="w-full space-y-2">
-            {!photoPreviewUrl ? (
-              <>
-                {/* Primary Button: Open Device Camera (Universal on Mobile & Desktop) */}
-                <button
-                  type="button"
-                  onClick={triggerNativeCamera}
-                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
-                >
-                  <HiOutlineDevicePhoneMobile className="w-4 h-4" />
-                  <span>Take Selfie with Phone Camera</span>
-                </button>
-
-                {/* Secondary Button: Live Webcam Preview (if browser supports WebRTC) */}
-                {!isLiveCameraActive ? (
+              <div className="w-full">
+                {!photoPreviewUrl ? (
                   <button
                     type="button"
-                    onClick={startLiveCamera}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                    onClick={triggerMobileCamera}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
                   >
-                    <HiOutlineVideoCamera className="w-4 h-4 text-slate-500" />
-                    <span>Start Live Webcam Preview</span>
+                    <HiOutlineDevicePhoneMobile className="w-4 h-4" />
+                    <span>Open Phone Camera</span>
                   </button>
                 ) : (
                   <button
                     type="button"
-                    onClick={captureSnapshot}
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer"
+                    onClick={retakePhoto}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
                   >
-                    <HiOutlineCamera className="w-4 h-4" />
-                    <span>Take Snapshot from Stream</span>
+                    <HiOutlineArrowPath className="w-4 h-4 text-slate-500" />
+                    <span>Retake Phone Selfie</span>
                   </button>
                 )}
-              </>
-            ) : (
-              /* Retake Photo Button */
-              <div className="flex gap-2 w-full">
-                <button
-                  type="button"
-                  onClick={retakePhoto}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
-                >
-                  <HiOutlineArrowPath className="w-4 h-4 text-slate-500" />
-                  <span>Retake Selfie Photo</span>
-                </button>
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            /* ==================== DESKTOP VIEW WEBCAM UI ==================== */
+            <>
+              <div className="relative w-full aspect-[4/3] bg-slate-900/5 rounded-xl overflow-hidden mb-3.5 border border-slate-200 flex items-center justify-center">
+                {/* 1. Desktop Webcam Inactive / Error State */}
+                {!isLiveCameraActive && !photoPreviewUrl && (
+                  <div className="flex flex-col items-center justify-center text-slate-400 px-5 text-center">
+                    <div className="w-12 h-12 rounded-full bg-slate-200/80 flex items-center justify-center mb-2.5">
+                      <HiOutlineVideoCamera className="w-6 h-6 text-slate-500" />
+                    </div>
+                    <p className="text-xs font-bold text-slate-700">Desktop Webcam Inactive</p>
+                    {cameraError ? (
+                      <p className="text-[11px] text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5 mt-2 leading-relaxed">
+                        {cameraError}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        Click &quot;Start Desktop Webcam&quot; below to open your live camera.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* 2. Live Mirrored Desktop Webcam Stream */}
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`w-full h-full object-cover scale-x-[-1] ${
+                    isLiveCameraActive && !photoPreviewUrl ? 'block' : 'hidden'
+                  }`}
+                />
+
+                {/* Subtle face guide overlay while webcam is live */}
+                {isLiveCameraActive && !photoPreviewUrl && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="w-40 h-52 rounded-full border-2 border-dashed border-white/60 shadow-inner" />
+                  </div>
+                )}
+
+                <canvas ref={canvasRef} className="hidden" />
+
+                {/* 3. Captured Photo Preview */}
+                {photoPreviewUrl && (
+                  <img
+                    src={photoPreviewUrl}
+                    alt="Desktop webcam selfie"
+                    className="w-full h-full object-cover"
+                  />
+                )}
+              </div>
+
+              {/* Desktop Webcam Controls Only */}
+              <div className="w-full space-y-2">
+                {!photoPreviewUrl ? (
+                  !isLiveCameraActive ? (
+                    <button
+                      type="button"
+                      onClick={startDesktopWebcam}
+                      disabled={isStartingCamera}
+                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:opacity-60 text-white rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs cursor-pointer"
+                    >
+                      {isStartingCamera ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          <span>Starting Webcam...</span>
+                        </>
+                      ) : (
+                        <>
+                          <HiOutlineVideoCamera className="w-4 h-4" />
+                          <span>{cameraError ? 'Retry Desktop Webcam' : 'Start Desktop Webcam'}</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="flex gap-2 w-full">
+                      <button
+                        type="button"
+                        onClick={captureDesktopSnapshot}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-2xs cursor-pointer"
+                      >
+                        <HiOutlineCamera className="w-4 h-4" />
+                        <span>Capture Selfie</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={stopCameraStream}
+                        className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        Stop
+                      </button>
+                    </div>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    onClick={retakePhoto}
+                    className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors shadow-2xs cursor-pointer"
+                  >
+                    <HiOutlineArrowPath className="w-4 h-4 text-slate-500" />
+                    <span>Retake with Webcam</span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

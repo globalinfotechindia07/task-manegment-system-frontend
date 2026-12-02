@@ -73,10 +73,12 @@ const DealsPipeline = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [stageFilter, setStageFilter] = useState('ALL');
 
-  // Modals state
+  // Modals & Drag-and-Drop state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState(null);
   const [dealToDelete, setDealToDelete] = useState(null);
+  const [draggedDeal, setDraggedDeal] = useState(null);
+  const [dragOverStage, setDragOverStage] = useState(null);
 
   // Form state
   const initialFormState = {
@@ -94,20 +96,21 @@ const DealsPipeline = () => {
   };
   const [formData, setFormData] = useState(initialFormState);
 
-  // Fetch Deals
+  // Fetch Deals (fetch all company deals cleanly; apply stageFilter & searchTerm locally so KPIs and dropdown counts stay accurate)
   const {
     data: deals = [],
     isLoading,
+    isError,
+    error,
     isRefetching,
     refetch,
   } = useQuery({
-    queryKey: ['deals', stageFilter],
+    queryKey: ['deals'],
     queryFn: async () => {
-      const params = {};
-      if (stageFilter !== 'ALL') params.stage = stageFilter;
-      const { data } = await api.get('/crm/deals', { params });
-      return data;
+      const { data } = await api.get('/crm/deals');
+      return Array.isArray(data) ? data : data?.deals || [];
     },
+    refetchOnMount: 'always',
   });
 
   // Fetch staff users for assignedTo dropdown
@@ -119,6 +122,13 @@ const DealsPipeline = () => {
     },
   });
 
+  const invalidateCrmQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['deals'] });
+    queryClient.invalidateQueries({ queryKey: ['recentDeals'] });
+    queryClient.invalidateQueries({ queryKey: ['crmStats'] });
+    queryClient.invalidateQueries({ queryKey: ['crmLeads'] });
+  };
+
   // Create Deal Mutation
   const createMutation = useMutation({
     mutationFn: async (payload) => {
@@ -126,8 +136,7 @@ const DealsPipeline = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['deals']);
-      queryClient.invalidateQueries(['crmStats']);
+      invalidateCrmQueries();
       toast.success('Deal added to pipeline!');
       closeModal();
     },
@@ -143,8 +152,7 @@ const DealsPipeline = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['deals']);
-      queryClient.invalidateQueries(['crmStats']);
+      invalidateCrmQueries();
       toast.success('Deal updated successfully!');
       closeModal();
     },
@@ -153,21 +161,69 @@ const DealsPipeline = () => {
     },
   });
 
-  // Stage Switch Mutation (quick advance/move)
+  // Stage Switch Mutation (quick advance/move & cursor drag-and-drop with optimistic update)
   const stageMutation = useMutation({
     mutationFn: async ({ id, newStage }) => {
       const { data } = await api.put(`/crm/deals/${id}`, { stage: newStage });
       return data;
     },
+    onMutate: async ({ id, newStage }) => {
+      await queryClient.cancelQueries({ queryKey: ['deals'] });
+      const previousDeals = queryClient.getQueryData(['deals']);
+      const nextProb = STAGE_CONFIG[newStage]?.defaultProb ?? 20;
+
+      queryClient.setQueryData(['deals'], (old = []) =>
+        Array.isArray(old)
+          ? old.map((d) =>
+              d._id === id ? { ...d, stage: newStage, probability: nextProb } : d
+            )
+          : old
+      );
+      return { previousDeals };
+    },
     onSuccess: (updated) => {
-      queryClient.invalidateQueries(['deals']);
-      queryClient.invalidateQueries(['crmStats']);
+      invalidateCrmQueries();
       toast.success(`Deal moved to ${updated.stage}`);
     },
-    onError: (err) => {
+    onError: (err, _vars, context) => {
+      if (context?.previousDeals) {
+        queryClient.setQueryData(['deals'], context.previousDeals);
+      }
       toast.error(err.response?.data?.message || 'Failed to update stage');
     },
   });
+
+  const handleDealDragStart = (e, deal) => {
+    setDraggedDeal(deal);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', deal._id);
+  };
+
+  const handleDealDragEnd = () => {
+    setDraggedDeal(null);
+    setDragOverStage(null);
+  };
+
+  const handleStageDragOver = (e, stage) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverStage !== stage) {
+      setDragOverStage(stage);
+    }
+  };
+
+  const handleStageDrop = (e, targetStage) => {
+    e.preventDefault();
+    const droppedId = draggedDeal?._id || e.dataTransfer.getData('text/plain');
+    setDraggedDeal(null);
+    setDragOverStage(null);
+
+    if (!droppedId) return;
+    const targetDeal = deals.find((d) => d._id === droppedId);
+    if (!targetDeal || targetDeal.stage === targetStage) return;
+
+    stageMutation.mutate({ id: targetDeal._id, newStage: targetStage });
+  };
 
   // Delete Deal Mutation
   const deleteMutation = useMutation({
@@ -176,8 +232,7 @@ const DealsPipeline = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['deals']);
-      queryClient.invalidateQueries(['crmStats']);
+      invalidateCrmQueries();
       toast.success('Deal removed from pipeline');
       setDealToDelete(null);
     },
@@ -186,9 +241,12 @@ const DealsPipeline = () => {
     },
   });
 
-  // Filter deals by search term
+  // Filter deals by stageFilter and search term
   const filteredDeals = useMemo(() => {
     let list = [...deals];
+    if (stageFilter !== 'ALL') {
+      list = list.filter((d) => d.stage === stageFilter);
+    }
     if (searchTerm.trim()) {
       const term = searchTerm.trim().toLowerCase();
       list = list.filter(
@@ -201,7 +259,7 @@ const DealsPipeline = () => {
       );
     }
     return list;
-  }, [deals, searchTerm]);
+  }, [deals, stageFilter, searchTerm]);
 
   // Group deals by stage for Kanban view
   const groupedDeals = useMemo(() => {
@@ -283,7 +341,7 @@ const DealsPipeline = () => {
     if (!formData.clientName.trim()) {
       return toast.error('Client contact name is required');
     }
-    if (!formData.amount || Number(formData.amount) <= 0) {
+    if (formData.amount === '' || Number(formData.amount) < 0) {
       return toast.error('Please enter a valid deal amount');
     }
 
@@ -498,36 +556,53 @@ const DealsPipeline = () => {
         </div>
       </div>
 
+      {/* ===================== ERROR NOTICE ===================== */}
+      {isError && (
+        <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center justify-between gap-3 text-xs text-rose-800">
+          <span>
+            <strong>Failed to load deals:</strong>{' '}
+            {error?.response?.data?.message || error?.message || 'Server error'}
+          </span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-3 py-1 bg-white hover:bg-rose-100 border border-rose-300 rounded-lg font-bold text-rose-700 cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* ===================== VIEW: KANBAN BOARD ===================== */}
       {viewMode === 'kanban' && (
         <>
-          <div className="sm:hidden flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 mb-3">
-            <span className="flex items-center gap-1.5 font-medium">
-              <HiOutlineArrowsRightLeft className="w-3.5 h-3.5 text-indigo-500" />
-              Swipe horizontally to browse stages
-            </span>
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className="text-indigo-600 font-bold hover:underline"
-            >
-              Table View
-            </button>
-          </div>
-          <div className="overflow-x-auto touch-scroll no-scrollbar pb-4">
-            <div className="flex gap-3 sm:gap-4 min-w-[1200px] items-start">
-            {STAGES.map((stage) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 items-start pb-4">
+            {(stageFilter !== 'ALL' ? [stageFilter] : STAGES).map((stage) => {
               const stageDeals = groupedDeals[stage] || [];
               const stageTotal = stageDeals.reduce(
                 (sum, d) => sum + (Number(d.amount) || 0),
                 0
               );
               const conf = STAGE_CONFIG[stage];
+              const isDropTarget =
+                dragOverStage === stage && draggedDeal && draggedDeal.stage !== stage;
 
               return (
                 <div
                   key={stage}
-                  className="flex-1 min-w-[280px] max-w-[320px] bg-slate-50/70 border border-slate-200/90 rounded-xl p-3 flex flex-col"
+                  onDragOver={(e) => handleStageDragOver(e, stage)}
+                  onDragEnter={(e) => handleStageDragOver(e, stage)}
+                  onDragLeave={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setDragOverStage(null);
+                    }
+                  }}
+                  onDrop={(e) => handleStageDrop(e, stage)}
+                  className={`w-full min-w-0 rounded-xl p-3 flex flex-col border transition-all ${
+                    isDropTarget
+                      ? 'bg-indigo-50/70 border-indigo-400 ring-2 ring-indigo-400/50 shadow-sm'
+                      : 'bg-slate-50/70 border-slate-200/90'
+                  }`}
                 >
                   {/* Column Header */}
                   <div
@@ -567,24 +642,40 @@ const DealsPipeline = () => {
 
                   {/* Cards Stack */}
                   <div className="space-y-3 min-h-[160px]">
+                    {isDropTarget && (
+                      <div className="p-2.5 rounded-lg border-2 border-dashed border-indigo-400 bg-indigo-50 text-center text-[11px] font-bold text-indigo-700 animate-pulse">
+                        Drop here to move to {stage}
+                      </div>
+                    )}
                     {isLoading ? (
                       <div className="flex justify-center items-center py-10">
                         <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
                       </div>
                     ) : stageDeals.length === 0 ? (
                       <div className="p-6 rounded-lg border border-dashed border-slate-200 text-center bg-white/60">
-                        <p className="text-[11px] text-slate-400">No deals in this stage</p>
+                        <p className="text-[11px] text-slate-400">
+                          {isDropTarget ? `Release to move to ${stage}` : 'No deals in this stage'}
+                        </p>
                       </div>
                     ) : (
                       stageDeals.map((deal) => {
                         const currentIndex = STAGES.indexOf(deal.stage);
                         const canMoveBack = currentIndex > 0;
                         const canMoveForward = currentIndex < STAGES.length - 1;
+                        const isDraggingThis = draggedDeal?._id === deal._id;
 
                         return (
                           <div
                             key={deal._id}
-                            className="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-3.5 shadow-2xs hover:shadow-xs transition-all group"
+                            draggable
+                            onDragStart={(e) => handleDealDragStart(e, deal)}
+                            onDragEnd={handleDealDragEnd}
+                            title="Drag card with cursor to move stage"
+                            className={`bg-white border rounded-xl p-3.5 shadow-2xs hover:shadow-xs transition-all group cursor-grab active:cursor-grabbing select-none ${
+                              isDraggingThis
+                                ? 'opacity-45 scale-[0.98] border-indigo-400 ring-2 ring-indigo-300'
+                                : 'border-slate-200 hover:border-indigo-300'
+                            }`}
                           >
                             {/* Card Header: Title & Value */}
                             <div className="flex items-start justify-between gap-2">
@@ -698,7 +789,6 @@ const DealsPipeline = () => {
               );
             })}
           </div>
-        </div>
         </>
       )}
 

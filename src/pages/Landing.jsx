@@ -809,7 +809,7 @@ const Landing = () => {
                         }`}
                       >
                         {paymentGateway.isEnabled
-                          ? 'Subscribe with Razorpay'
+                          ? 'Subscribe & Get Started'
                           : 'Get Started with Plan'}
                       </button>
                     </div>

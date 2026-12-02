@@ -24,6 +24,7 @@ import {
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import InvoiceModal from '../../../components/billing/InvoiceModal';
+import { loadRazorpaySDK, openCashfreeCheckout } from '../../../utils/paymentSdks';
 
 const AdminBilling = () => {
   const queryClient = useQueryClient();
@@ -61,6 +62,24 @@ const AdminBilling = () => {
       return data || [];
     },
   });
+
+  // 3. Fetch Active Platform Payment Gateways configured by Super Admin
+  const { data: publicSiteData } = useQuery({
+    queryKey: ['publicSiteContent'],
+    queryFn: async () => {
+      const { data } = await api.get('/site-content/public');
+      return data;
+    },
+  });
+
+  const gatewayConfig = publicSiteData?.paymentGateway || {};
+  const availableGateways = Array.isArray(gatewayConfig.availableGateways)
+    ? gatewayConfig.availableGateways
+    : [];
+  const [preferredGateway, setPreferredGateway] = useState('');
+  const selectedGateway = availableGateways.includes(preferredGateway)
+    ? preferredGateway
+    : availableGateways[0] || '';
 
   const company = billingData?.company;
   const transactions = billingData?.transactions || [];
@@ -122,25 +141,6 @@ const AdminBilling = () => {
   const [upiVpa, setUpiVpa] = useState('company.admin@okaxis');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
 
-  const loadRazorpaySDK = () => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) return resolve(true);
-      const existingScript = document.getElementById('razorpay-checkout-js');
-      if (existingScript) {
-        existingScript.onload = () => resolve(true);
-        existingScript.onerror = () => resolve(false);
-        return;
-      }
-      const script = document.createElement('script');
-      script.id = 'razorpay-checkout-js';
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
-
   // Complete Payment and Provision Seats (Strictly executed AFTER payment authorization succeeds)
   const completePaymentAndProvision = async ({
     type,
@@ -148,6 +148,7 @@ const AdminBilling = () => {
     newPlanId,
     paymentId,
     orderId,
+    razorpaySignature,
     paymentGateway,
     orderData,
   }) => {
@@ -161,6 +162,7 @@ const AdminBilling = () => {
           seatsCount,
           paymentId,
           orderId,
+          razorpaySignature,
           paymentGateway,
         });
         responseData = data;
@@ -170,6 +172,7 @@ const AdminBilling = () => {
           newPlanId,
           paymentId,
           orderId,
+          razorpaySignature,
           paymentGateway,
         });
         responseData = data;
@@ -197,6 +200,84 @@ const AdminBilling = () => {
     }
   };
 
+  // Shared live gateway launcher (Cashfree / Razorpay) with Sandbox modal fallback
+  const launchCheckoutFlow = async ({ type, seatsCount, newPlanId, orderData }) => {
+    if (orderData.mode === 'CASHFREE' && orderData.paymentSessionId) {
+      const cfOutcome = await openCashfreeCheckout({
+        paymentSessionId: orderData.paymentSessionId,
+        mode: orderData.cashfreeMode,
+      });
+      if (cfOutcome.ok) {
+        await completePaymentAndProvision({
+          type,
+          seatsCount,
+          newPlanId,
+          paymentId: orderData.orderId,
+          orderId: orderData.orderId,
+          paymentGateway: 'Cashfree',
+          orderData,
+        });
+        return;
+      }
+      if (!cfOutcome.sdkUnavailable) {
+        toast(cfOutcome.error || 'Cashfree payment was cancelled.');
+        return;
+      }
+    }
+
+    if (orderData.mode === 'RAZORPAY') {
+      const isLoaded = await loadRazorpaySDK();
+      if (isLoaded && window.Razorpay) {
+        const options = {
+          key: orderData.keyId,
+          amount: orderData.amountPaise,
+          currency: orderData.currency || 'INR',
+          name: orderData.company?.name || 'Global Infotech',
+          description: orderData.description,
+          order_id: orderData.orderId,
+          prefill: {
+            name: orderData.company?.email || user?.name,
+            email: orderData.company?.email || user?.email,
+            contact: orderData.company?.phone || user?.phone,
+          },
+          theme: { color: '#4f46e5' },
+          handler: async function (response) {
+            await completePaymentAndProvision({
+              type,
+              seatsCount,
+              newPlanId,
+              paymentId: response.razorpay_payment_id,
+              orderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+              paymentGateway: 'Razorpay',
+              orderData,
+            });
+          },
+          modal: {
+            ondismiss: function () {
+              toast('Payment checkout was cancelled.');
+            },
+          },
+        };
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+        return;
+      }
+    }
+
+    // Fallback to secure sandbox checkout modal
+    setCheckoutSession({
+      type,
+      seatsCount,
+      newPlanId,
+      orderData,
+    });
+    setPaymentStatus('ready');
+    setCompletedPaymentResult(null);
+    setPaymentErrorMsg('');
+    setCheckoutModalOpen(true);
+  };
+
   // 1. Step 1: User clicks "Pay & Add Seats" in Add-on modal -> loads payment order
   const handleInitiateAddonCheckout = async (e) => {
     e.preventDefault();
@@ -205,61 +286,15 @@ const AdminBilling = () => {
       const { data: orderData } = await api.post('/companies/create-checkout-order', {
         type: 'ADDON',
         seatsCount: selectedExtraSeats,
+        gateway: selectedGateway || undefined,
       });
 
       setIsAddonModalOpen(false);
-
-      // Check if online Razorpay gateway is ready
-      if (orderData.mode === 'RAZORPAY') {
-        const isLoaded = await loadRazorpaySDK();
-        if (isLoaded && window.Razorpay) {
-          const options = {
-            key: orderData.keyId,
-            amount: orderData.amountPaise,
-            currency: orderData.currency || 'INR',
-            name: orderData.company?.name || 'Global Infotech',
-            description: orderData.description,
-            order_id: orderData.orderId,
-            prefill: {
-              name: orderData.company?.email || user?.name,
-              email: orderData.company?.email || user?.email,
-              contact: orderData.company?.phone || user?.phone,
-            },
-            theme: { color: '#4f46e5' },
-            handler: async function (response) {
-              await completePaymentAndProvision({
-                type: 'ADDON',
-                seatsCount: selectedExtraSeats,
-                paymentId: response.razorpay_payment_id,
-                orderId: response.razorpay_order_id,
-                paymentGateway: 'Razorpay',
-                orderData,
-              });
-            },
-            modal: {
-              ondismiss: function () {
-                setIsPurchasingAddon(false);
-                toast('Payment checkout was cancelled.');
-              },
-            },
-          };
-          const rzp = new window.Razorpay(options);
-          rzp.open();
-          setIsPurchasingAddon(false);
-          return;
-        }
-      }
-
-      // If sandbox mode or Razorpay fallback, open secure payment checkout modal
-      setCheckoutSession({
+      await launchCheckoutFlow({
         type: 'ADDON',
         seatsCount: selectedExtraSeats,
         orderData,
       });
-      setPaymentStatus('ready');
-      setCompletedPaymentResult(null);
-      setPaymentErrorMsg('');
-      setCheckoutModalOpen(true);
     } catch (err) {
       console.error('Failed to initiate checkout:', err);
       toast.error(err.response?.data?.message || 'Could not start payment checkout. Please try again.');
@@ -281,60 +316,15 @@ const AdminBilling = () => {
       const { data: orderData } = await api.post('/companies/create-checkout-order', {
         type: 'UPGRADE',
         newPlanId: selectedUpgradePlanId,
+        gateway: selectedGateway || undefined,
       });
 
       setIsUpgradeModalOpen(false);
-
-      if (orderData.mode === 'RAZORPAY') {
-        const isLoaded = await loadRazorpaySDK();
-        if (isLoaded && window.Razorpay) {
-          const options = {
-            key: orderData.keyId,
-            amount: orderData.amountPaise,
-            currency: orderData.currency || 'INR',
-            name: orderData.company?.name || 'Global Infotech',
-            description: orderData.description,
-            order_id: orderData.orderId,
-            prefill: {
-              name: orderData.company?.email || user?.name,
-              email: orderData.company?.email || user?.email,
-              contact: orderData.company?.phone || user?.phone,
-            },
-            theme: { color: '#4f46e5' },
-            handler: async function (response) {
-              await completePaymentAndProvision({
-                type: 'UPGRADE',
-                newPlanId: selectedUpgradePlanId,
-                paymentId: response.razorpay_payment_id,
-                orderId: response.razorpay_order_id,
-                paymentGateway: 'Razorpay',
-                orderData,
-              });
-            },
-            modal: {
-              ondismiss: function () {
-                setIsUpgradingPlan(false);
-                toast('Payment checkout was cancelled.');
-              },
-            },
-          };
-          const rzp = new window.Razorpay(options);
-          rzp.open();
-          setIsUpgradingPlan(false);
-          return;
-        }
-      }
-
-      // If sandbox mode or Razorpay fallback, open secure payment checkout modal
-      setCheckoutSession({
+      await launchCheckoutFlow({
         type: 'UPGRADE',
         newPlanId: selectedUpgradePlanId,
         orderData,
       });
-      setPaymentStatus('ready');
-      setCompletedPaymentResult(null);
-      setPaymentErrorMsg('');
-      setCheckoutModalOpen(true);
     } catch (err) {
       console.error('Failed to initiate upgrade checkout:', err);
       toast.error(err.response?.data?.message || 'Could not start upgrade checkout. Please try again.');
@@ -816,6 +806,40 @@ const AdminBilling = () => {
                   </div>
                 </div>
 
+                {/* Gateway Selector (shown dynamically based on Super Admin settings) */}
+                {availableGateways.length > 0 && (
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                      Payment Gateway
+                    </span>
+                    {availableGateways.length > 1 ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {availableGateways.map((gw) => (
+                          <button
+                            key={gw}
+                            type="button"
+                            onClick={() => setPreferredGateway(gw)}
+                            className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
+                              selectedGateway === gw
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                            }`}
+                          >
+                            Pay via {gw}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between text-xs text-slate-700">
+                        <span className="font-semibold capitalize">{selectedGateway} Secure Checkout</span>
+                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                          Active
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
                   <button
                     type="button"
@@ -942,6 +966,39 @@ const AdminBilling = () => {
                       ₹{Math.round(selectedUpgradePlan.price * 1.18).toLocaleString('en-IN')}
                     </span>
                   </div>
+                </div>
+              )}
+
+              {selectedUpgradePlan && availableGateways.length > 0 && (
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                    Payment Gateway
+                  </span>
+                  {availableGateways.length > 1 ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      {availableGateways.map((gw) => (
+                        <button
+                          key={gw}
+                          type="button"
+                          onClick={() => setPreferredGateway(gw)}
+                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
+                            selectedGateway === gw
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          Pay via {gw}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-xs text-slate-700">
+                      <span className="font-semibold capitalize">{selectedGateway} Secure Checkout</span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                        Active
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 

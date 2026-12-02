@@ -22,9 +22,11 @@ import {
   HiOutlineBuildingOffice2,
   HiOutlineUser,
   HiOutlineBookOpen,
+  HiOutlineAdjustmentsHorizontal,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
 import toast from 'react-hot-toast';
+import DynamicGstManager from '../../../components/billing/DynamicGstManager';
 
 const formatCurrency = (amount = 0, currency = 'INR') => {
   const num = Number(amount) || 0;
@@ -119,6 +121,12 @@ const AccountantBilling = () => {
     dueDate: new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0],
     currency: 'INR',
     isInterstate: false,
+    taxSlabId: '',
+    useCustomTaxBreakdown: false,
+    customTaxComponents: [
+      { name: 'CGST', rate: 9 },
+      { name: 'SGST', rate: 9 },
+    ],
     discount: 0,
     items: [
       {
@@ -127,6 +135,7 @@ const AccountantBilling = () => {
         quantity: 1,
         unit: 'Milestone',
         rate: 50000,
+        taxSlabId: '',
         gstRate: 18,
       },
     ],
@@ -207,6 +216,18 @@ const AccountantBilling = () => {
     },
   });
 
+  // 5b. Fetch Dynamic GST Configuration (Slabs & Custom Tax Component Names)
+  const { data: gstConfigData, refetch: refetchGstConfig } = useQuery({
+    queryKey: ['accountantGstConfig'],
+    queryFn: async () => {
+      const { data } = await api.get('/accountant/gst-config');
+      return data?.data || null;
+    },
+  });
+
+  const activeGstSlabs = (gstConfigData?.taxSlabs || []).filter((s) => s.isActive !== false);
+  const defaultGstSlab = activeGstSlabs.find((s) => s.isDefault) || activeGstSlabs[0] || null;
+
   // 6. Fetch Projects (for project linking)
   const { data: projectsData = [] } = useQuery({
     queryKey: ['projectsListForAccountant'],
@@ -235,6 +256,7 @@ const AccountantBilling = () => {
     cgstTotal: 0,
     sgstTotal: 0,
     igstTotal: 0,
+    taxBreakdownTotals: [],
     invoiceCounts: { total: 0, draft: 0, sent: 0, partiallyPaid: 0, paid: 0, overdue: 0 },
   };
 
@@ -268,6 +290,7 @@ const AccountantBilling = () => {
       toast.success(data.message || 'Invoice created successfully!');
       queryClient.invalidateQueries(['accountantInvoices']);
       queryClient.invalidateQueries(['accountantSummary']);
+      queryClient.invalidateQueries(['accountantGstReport']);
       setIsInvoiceModalOpen(false);
     },
     onError: (err) => {
@@ -310,19 +333,42 @@ const AccountantBilling = () => {
     },
   });
 
+  // Helper to get tax components & total rate for a given slab ID or item
+  const getSlabRateAndComponents = (slabId, isInterstateFlag, fallbackRate = 18) => {
+    const matched = activeGstSlabs.find((s) => String(s._id) === String(slabId));
+    if (matched) {
+      const comps = (isInterstateFlag ? matched.interStateComponents : matched.intraStateComponents) || [];
+      const sumRate = comps.reduce((s, c) => s + (Number(c.rate) || 0), 0);
+      return { slab: matched, comps, rate: Math.round(sumRate * 100) / 100 };
+    }
+    const r = Number(fallbackRate) >= 0 ? Number(fallbackRate) : 18;
+    const comps = isInterstateFlag
+      ? [{ name: 'IGST', rate: r }]
+      : [
+          { name: 'CGST', rate: Math.round((r / 2) * 100) / 100 },
+          { name: 'SGST', rate: Math.round((r - Math.round((r / 2) * 100) / 100) * 100) / 100 },
+        ];
+    return { slab: null, comps, rate: r };
+  };
+
   // Invoice Items helper functions
   const handleAddItem = () => {
+    const defSlab = defaultGstSlab;
+    const { rate: defRate } = defSlab
+      ? getSlabRateAndComponents(defSlab._id, invoiceForm.isInterstate, 18)
+      : { rate: 18 };
     setInvoiceForm({
       ...invoiceForm,
       items: [
         ...invoiceForm.items,
         {
           description: '',
-          sacHsnCode: '998314',
+          sacHsnCode: defSlab?.sacHsnCode || '998314',
           quantity: 1,
           unit: 'Milestone',
           rate: 0,
-          gstRate: 18,
+          taxSlabId: defSlab ? String(defSlab._id) : '',
+          gstRate: defRate,
         },
       ],
     });
@@ -339,33 +385,111 @@ const AccountantBilling = () => {
 
   const handleItemChange = (index, field, value) => {
     const updated = [...invoiceForm.items];
-    updated[index] = { ...updated[index], [field]: value };
+    if (field === 'taxSlabId') {
+      if (value === 'CUSTOM') {
+        updated[index] = {
+          ...updated[index],
+          taxSlabId: 'CUSTOM',
+        };
+      } else {
+        const { rate, slab } = getSlabRateAndComponents(value, invoiceForm.isInterstate, updated[index].gstRate);
+        updated[index] = {
+          ...updated[index],
+          taxSlabId: value,
+          gstRate: rate,
+          sacHsnCode: slab?.sacHsnCode || updated[index].sacHsnCode || '998314',
+        };
+      }
+    } else {
+      updated[index] = { ...updated[index], [field]: value };
+    }
     setInvoiceForm({ ...invoiceForm, items: updated });
   };
 
-  // Live Invoice Computation
+  const handleOpenCreateInvoiceModal = () => {
+    const defSlab = defaultGstSlab;
+    const { comps, rate: defRate } = defSlab
+      ? getSlabRateAndComponents(defSlab._id, false, 18)
+      : { comps: [{ name: 'CGST', rate: 9 }, { name: 'SGST', rate: 9 }], rate: 18 };
+    setInvoiceForm((prev) => ({
+      ...prev,
+      isInterstate: false,
+      taxSlabId: defSlab ? String(defSlab._id) : '',
+      useCustomTaxBreakdown: false,
+      customTaxComponents: comps.map((c) => ({ name: c.name, rate: c.rate })),
+      items: prev.items.map((it) => ({
+        ...it,
+        taxSlabId: defSlab ? String(defSlab._id) : it.taxSlabId || '',
+        gstRate: defSlab ? defRate : it.gstRate,
+      })),
+    }));
+    setIsInvoiceModalOpen(true);
+  };
+
+  // Live Invoice Computation (Dynamic tax components)
   const computeLiveTotals = () => {
     let subtotal = 0;
-    let totalTax = 0;
+    const disc = Number(invoiceForm.discount) || 0;
+
     invoiceForm.items.forEach((item) => {
-      const qty = Number(item.quantity) || 1;
+      const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
+      const rate = Number(item.rate) || 0;
+      subtotal += qty * rate;
+    });
+
+    if (invoiceForm.useCustomTaxBreakdown && Array.isArray(invoiceForm.customTaxComponents)) {
+      const taxableBase = Math.max(0, subtotal - disc);
+      const taxBreakdown = invoiceForm.customTaxComponents
+        .filter((c) => c && c.name && c.name.trim())
+        .map((c) => {
+          const r = Math.max(0, Number(c.rate) || 0);
+          return {
+            name: c.name.trim(),
+            rate: r,
+            amount: Math.round(((taxableBase * r) / 100) * 100) / 100,
+          };
+        });
+      const totalTax = taxBreakdown.reduce((s, t) => s + t.amount, 0);
+      return {
+        subtotal,
+        discount: disc,
+        tax: totalTax,
+        taxBreakdown,
+        total: Math.max(0, taxableBase + totalTax),
+      };
+    }
+
+    let totalTax = 0;
+    const compMap = new Map();
+
+    invoiceForm.items.forEach((item) => {
+      const qty = Number(item.quantity) > 0 ? Number(item.quantity) : 1;
       const rate = Number(item.rate) || 0;
       const amount = qty * rate;
-      const gstRate = Number(item.gstRate) || 0;
-      const gstAmount = (amount * gstRate) / 100;
-      subtotal += amount;
-      totalTax += gstAmount;
+
+      const { comps } =
+        item.taxSlabId && item.taxSlabId !== 'CUSTOM'
+          ? getSlabRateAndComponents(item.taxSlabId, invoiceForm.isInterstate, item.gstRate)
+          : getSlabRateAndComponents(null, invoiceForm.isInterstate, item.gstRate);
+
+      comps.forEach((c) => {
+        const cRate = Number(c.rate) || 0;
+        const cAmt = Math.round(((amount * cRate) / 100) * 100) / 100;
+        totalTax += cAmt;
+        const key = `${c.name}__${cRate}`;
+        const prev = compMap.get(key) || { name: c.name, rate: cRate, amount: 0 };
+        prev.amount = Math.round((prev.amount + cAmt) * 100) / 100;
+        compMap.set(key, prev);
+      });
     });
-    const disc = Number(invoiceForm.discount) || 0;
+
     const total = Math.max(0, subtotal - disc + totalTax);
     return {
       subtotal,
       discount: disc,
-      tax: totalTax,
-      total,
-      cgst: invoiceForm.isInterstate ? 0 : totalTax / 2,
-      sgst: invoiceForm.isInterstate ? 0 : totalTax / 2,
-      igst: invoiceForm.isInterstate ? totalTax : 0,
+      tax: Math.round(totalTax * 100) / 100,
+      taxBreakdown: Array.from(compMap.values()),
+      total: Math.round(total * 100) / 100,
     };
   };
 
@@ -439,6 +563,7 @@ const AccountantBilling = () => {
               refetchPayments();
               refetchLedger();
               refetchGst();
+              refetchGstConfig();
             }}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
           >
@@ -453,7 +578,7 @@ const AccountantBilling = () => {
             Record Payment Receipt
           </button>
           <button
-            onClick={() => setIsInvoiceModalOpen(true)}
+            onClick={handleOpenCreateInvoiceModal}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors shadow-sm shadow-indigo-200"
           >
             <HiOutlinePlus className="w-4 h-4" />
@@ -539,8 +664,12 @@ const AccountantBilling = () => {
           <div className="text-2xl font-extrabold text-slate-900">
             {formatCurrency(summary.totalTaxLiability)}
           </div>
-          <div className="text-xs text-slate-500 mt-1">
-            CGST: {formatCurrency(summary.cgstTotal)} | SGST: {formatCurrency(summary.sgstTotal)}
+          <div className="text-xs text-slate-500 mt-1 truncate">
+            {Array.isArray(summary.taxBreakdownTotals) && summary.taxBreakdownTotals.length > 0
+              ? summary.taxBreakdownTotals
+                  .map((t) => `${t.name}: ${formatCurrency(t.amount)}`)
+                  .join(' | ')
+              : `CGST: ${formatCurrency(summary.cgstTotal)} | SGST: ${formatCurrency(summary.sgstTotal)}`}
           </div>
         </div>
 
@@ -617,8 +746,8 @@ const AccountantBilling = () => {
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
               }`}
             >
-              <HiOutlineDocumentChartBar className="w-4 h-4" />
-              GSTR-1 & Tax Register
+              <HiOutlineAdjustmentsHorizontal className="w-4 h-4" />
+              GST Settings &amp; Tax Register
             </button>
           </div>
 
@@ -1144,33 +1273,47 @@ const AccountantBilling = () => {
           )}
 
           {/* ========================================================================= */}
-          {/* TAB 5: GSTR-1 & Tax Compliance Register */}
+          {/* TAB 5: Dynamic GST Configuration & GSTR-1 Tax Compliance Register */}
           {/* ========================================================================= */}
           {activeTab === 'gst' && (
             <div className="space-y-6">
+              {/* Dynamic GST Tax Names & % Slabs Manager */}
+              <DynamicGstManager
+                gstConfig={gstConfigData || gstReportData?.gstConfig}
+                onConfigUpdated={() => {
+                  refetchGstConfig();
+                  refetchGst();
+                  refetchSummary();
+                }}
+              />
+
+              {/* Dynamic Tax Summary Cards */}
               {gstReportData && (
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <span className="text-xs text-slate-500 font-bold uppercase">Total Taxable Value</span>
                     <div className="text-xl font-bold text-slate-900 mt-1">
                       {formatCurrency(gstReportData.summary.totalTaxableValue)}
                     </div>
                   </div>
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <span className="text-xs text-slate-500 font-bold uppercase">CGST Collected</span>
-                    <div className="text-xl font-bold text-indigo-600 mt-1">
-                      {formatCurrency(gstReportData.summary.totalCgst)}
+
+                  {(gstReportData.taxColumns && gstReportData.taxColumns.length > 0
+                    ? gstReportData.taxColumns
+                    : ['CGST', 'SGST']
+                  ).map((taxName) => (
+                    <div key={taxName} className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                      <span className="text-xs text-slate-500 font-bold uppercase">
+                        {taxName} Collected
+                      </span>
+                      <div className="text-xl font-bold text-indigo-600 mt-1">
+                        {formatCurrency(gstReportData.taxTotalsByName?.[taxName] || 0)}
+                      </div>
                     </div>
-                  </div>
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <span className="text-xs text-slate-500 font-bold uppercase">SGST Collected</span>
-                    <div className="text-xl font-bold text-indigo-600 mt-1">
-                      {formatCurrency(gstReportData.summary.totalSgst)}
-                    </div>
-                  </div>
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <span className="text-xs text-slate-500 font-bold uppercase">Total Tax Liability</span>
-                    <div className="text-xl font-bold text-emerald-600 mt-1">
+                  ))}
+
+                  <div className="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200">
+                    <span className="text-xs text-emerald-700 font-bold uppercase">Total Tax Liability</span>
+                    <div className="text-xl font-bold text-emerald-700 mt-1">
                       {formatCurrency(gstReportData.summary.totalTaxLiability)}
                     </div>
                   </div>
@@ -1191,15 +1334,24 @@ const AccountantBilling = () => {
                         <th className="py-3 px-3">Customer Name</th>
                         <th className="py-3 px-3">Customer GSTIN</th>
                         <th className="py-3 px-3 text-right">Taxable Value</th>
-                        <th className="py-3 px-3 text-right">CGST</th>
-                        <th className="py-3 px-3 text-right">SGST</th>
+                        {(gstReportData?.taxColumns?.length > 0
+                          ? gstReportData.taxColumns
+                          : ['CGST', 'SGST']
+                        ).map((colName) => (
+                          <th key={colName} className="py-3 px-3 text-right">
+                            {colName}
+                          </th>
+                        ))}
                         <th className="py-3 px-3 text-right">Total Invoice Value</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {!gstReportData || gstReportData.b2bInvoices.length === 0 ? (
                         <tr>
-                          <td colSpan={8} className="py-8 text-center text-slate-400">
+                          <td
+                            colSpan={6 + (gstReportData?.taxColumns?.length || 2)}
+                            className="py-8 text-center text-slate-400"
+                          >
                             No B2B invoices with customer GSTIN recorded yet.
                           </td>
                         </tr>
@@ -1221,12 +1373,82 @@ const AccountantBilling = () => {
                             <td className="py-3 px-3 text-right font-medium text-slate-800">
                               {formatCurrency(inv.taxableValue)}
                             </td>
-                            <td className="py-3 px-3 text-right text-indigo-600">
-                              {formatCurrency(inv.cgst)}
+                            {(gstReportData?.taxColumns?.length > 0
+                              ? gstReportData.taxColumns
+                              : ['CGST', 'SGST']
+                            ).map((colName) => (
+                              <td key={colName} className="py-3 px-3 text-right text-indigo-600 font-medium">
+                                {formatCurrency(inv.taxByName?.[colName] || 0)}
+                              </td>
+                            ))}
+                            <td className="py-3 px-3 text-right font-bold text-slate-900">
+                              {formatCurrency(inv.totalAmount)}
                             </td>
-                            <td className="py-3 px-3 text-right text-indigo-600">
-                              {formatCurrency(inv.sgst)}
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* B2C Invoices Table (Without GSTIN) */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-bold text-slate-900">
+                  GSTR-1 Section 7: B2C Invoices (Unregistered / Retail Customers)
+                </h3>
+                <div className="overflow-x-auto border border-slate-200 rounded-2xl">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider bg-slate-50">
+                        <th className="py-3 px-3">Invoice #</th>
+                        <th className="py-3 px-3">Date</th>
+                        <th className="py-3 px-3">Customer Name</th>
+                        <th className="py-3 px-3 text-right">Taxable Value</th>
+                        {(gstReportData?.taxColumns?.length > 0
+                          ? gstReportData.taxColumns
+                          : ['CGST', 'SGST']
+                        ).map((colName) => (
+                          <th key={colName} className="py-3 px-3 text-right">
+                            {colName}
+                          </th>
+                        ))}
+                        <th className="py-3 px-3 text-right">Total Invoice Value</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {!gstReportData || gstReportData.b2cInvoices.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={5 + (gstReportData?.taxColumns?.length || 2)}
+                            className="py-8 text-center text-slate-400"
+                          >
+                            No B2C invoices recorded yet.
+                          </td>
+                        </tr>
+                      ) : (
+                        gstReportData.b2cInvoices.map((inv, idx) => (
+                          <tr key={idx} className="hover:bg-slate-50">
+                            <td className="py-3 px-3 font-mono font-bold text-indigo-700">
+                              {inv.invoiceNumber}
                             </td>
+                            <td className="py-3 px-3 text-slate-600">
+                              {new Date(inv.invoiceDate).toLocaleDateString()}
+                            </td>
+                            <td className="py-3 px-3 font-bold text-slate-900">
+                              {inv.clientCompany || inv.clientName}
+                            </td>
+                            <td className="py-3 px-3 text-right font-medium text-slate-800">
+                              {formatCurrency(inv.taxableValue)}
+                            </td>
+                            {(gstReportData?.taxColumns?.length > 0
+                              ? gstReportData.taxColumns
+                              : ['CGST', 'SGST']
+                            ).map((colName) => (
+                              <td key={colName} className="py-3 px-3 text-right text-indigo-600 font-medium">
+                                {formatCurrency(inv.taxByName?.[colName] || 0)}
+                              </td>
+                            ))}
                             <td className="py-3 px-3 text-right font-bold text-slate-900">
                               {formatCurrency(inv.totalAmount)}
                             </td>
@@ -1441,17 +1663,20 @@ const AccountantBilling = () => {
                         <th className="py-2 px-3 w-24">SAC Code</th>
                         <th className="py-2 px-3 w-20">Qty</th>
                         <th className="py-2 px-3 w-28">Rate (₹)</th>
-                        <th className="py-2 px-3 w-24">GST %</th>
+                        <th className="py-2 px-3 w-44">GST Rule / Rate (%)</th>
                         <th className="py-2 px-3 w-28 text-right">Total</th>
                         <th className="py-2 px-3 w-10"></th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {invoiceForm.items.map((item, idx) => {
+                        const effectiveRate = invoiceForm.useCustomTaxBreakdown
+                          ? invoiceForm.customTaxComponents.reduce((s, c) => s + (Number(c.rate) || 0), 0)
+                          : Number(item.gstRate) || 0;
                         const rowTotal =
                           (Number(item.quantity) || 1) *
                           (Number(item.rate) || 0) *
-                          (1 + (Number(item.gstRate) || 0) / 100);
+                          (1 + effectiveRate / 100);
                         return (
                           <tr key={idx}>
                             <td className="p-2">
@@ -1498,18 +1723,54 @@ const AccountantBilling = () => {
                               />
                             </td>
                             <td className="p-2">
-                              <select
-                                value={item.gstRate}
-                                onChange={(e) =>
-                                  handleItemChange(idx, 'gstRate', e.target.value)
-                                }
-                                className="w-full px-2 py-1 rounded border border-slate-200 bg-white"
-                              >
-                                <option value="18">18% (IT)</option>
-                                <option value="12">12%</option>
-                                <option value="5">5%</option>
-                                <option value="0">0% (Exempt)</option>
-                              </select>
+                              {invoiceForm.useCustomTaxBreakdown ? (
+                                <span className="inline-block px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-bold">
+                                  Custom ({effectiveRate}%)
+                                </span>
+                              ) : (
+                                <div className="flex items-center gap-1">
+                                  <select
+                                    value={item.taxSlabId || ''}
+                                    onChange={(e) =>
+                                      handleItemChange(idx, 'taxSlabId', e.target.value)
+                                    }
+                                    className="w-full px-2 py-1 rounded border border-slate-200 bg-white text-[11px] font-semibold"
+                                  >
+                                    {activeGstSlabs.map((slab) => {
+                                      const comps = invoiceForm.isInterstate
+                                        ? slab.interStateComponents
+                                        : slab.intraStateComponents;
+                                      const totalPct = (comps || []).reduce(
+                                        (s, c) => s + (Number(c.rate) || 0),
+                                        0
+                                      );
+                                      const breakdownLabel = (comps || [])
+                                        .map((c) => `${c.name} ${c.rate}%`)
+                                        .join(' + ');
+                                      return (
+                                        <option key={slab._id} value={slab._id}>
+                                          {slab.name} ({totalPct}%{breakdownLabel ? `: ${breakdownLabel}` : ''})
+                                        </option>
+                                      );
+                                    })}
+                                    <option value="CUSTOM">Custom Rate (%)</option>
+                                  </select>
+                                  {(item.taxSlabId === 'CUSTOM' || activeGstSlabs.length === 0) && (
+                                    <input
+                                      type="number"
+                                      step="0.01"
+                                      min="0"
+                                      max="100"
+                                      value={item.gstRate}
+                                      onChange={(e) =>
+                                        handleItemChange(idx, 'gstRate', e.target.value)
+                                      }
+                                      className="w-16 px-1.5 py-1 rounded border border-indigo-300 font-bold text-center"
+                                      title="Custom GST %"
+                                    />
+                                  )}
+                                </div>
+                              )}
                             </td>
                             <td className="p-2 text-right font-bold text-slate-900">
                               {formatCurrency(rowTotal)}
@@ -1531,7 +1792,7 @@ const AccountantBilling = () => {
                 </div>
               </div>
 
-              {/* Interstate GST Toggle & Summary Calculation */}
+              {/* Interstate GST Toggle, Custom Tax Names/% & Summary Calculation */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
@@ -1539,14 +1800,114 @@ const AccountantBilling = () => {
                       type="checkbox"
                       id="interstateCheck"
                       checked={invoiceForm.isInterstate}
-                      onChange={(e) =>
-                        setInvoiceForm({ ...invoiceForm, isInterstate: e.target.checked })
-                      }
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        const updatedItems = invoiceForm.items.map((it) => {
+                          if (it.taxSlabId && it.taxSlabId !== 'CUSTOM') {
+                            const { rate } = getSlabRateAndComponents(it.taxSlabId, checked, it.gstRate);
+                            return { ...it, gstRate: rate };
+                          }
+                          return it;
+                        });
+                        setInvoiceForm({
+                          ...invoiceForm,
+                          isInterstate: checked,
+                          items: updatedItems,
+                        });
+                      }}
                       className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
                     />
                     <label htmlFor="interstateCheck" className="font-bold text-slate-700 cursor-pointer">
-                      Inter-State Transaction (Apply Integrated IGST instead of CGST+SGST)
+                      Inter-State Transaction (Apply Inter-State Tax Rules)
                     </label>
+                  </div>
+
+                  {/* Custom Dynamic Tax Names & Percentages Toggle */}
+                  <div className="p-3 rounded-xl border border-indigo-100 bg-indigo-50/40 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="inline-flex items-center gap-2 cursor-pointer font-bold text-indigo-900">
+                        <input
+                          type="checkbox"
+                          checked={invoiceForm.useCustomTaxBreakdown}
+                          onChange={(e) =>
+                            setInvoiceForm({
+                              ...invoiceForm,
+                              useCustomTaxBreakdown: e.target.checked,
+                            })
+                          }
+                          className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        <span>Customize Tax Names &amp; % for this Invoice</span>
+                      </label>
+                      {invoiceForm.useCustomTaxBreakdown && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setInvoiceForm({
+                              ...invoiceForm,
+                              customTaxComponents: [
+                                ...invoiceForm.customTaxComponents,
+                                { name: '', rate: 0 },
+                              ],
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 cursor-pointer"
+                        >
+                          <HiOutlinePlus className="w-3 h-3" /> Add Tax
+                        </button>
+                      )}
+                    </div>
+
+                    {invoiceForm.useCustomTaxBreakdown && (
+                      <div className="space-y-1.5">
+                        {invoiceForm.customTaxComponents.map((comp, cIdx) => (
+                          <div key={cIdx} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="Tax Name (e.g. CGST, SGST, Cess)"
+                              value={comp.name}
+                              onChange={(e) => {
+                                const next = [...invoiceForm.customTaxComponents];
+                                next[cIdx] = { ...next[cIdx], name: e.target.value };
+                                setInvoiceForm({ ...invoiceForm, customTaxComponents: next });
+                              }}
+                              className="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold"
+                            />
+                            <div className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                max="100"
+                                value={comp.rate}
+                                onChange={(e) => {
+                                  const next = [...invoiceForm.customTaxComponents];
+                                  next[cIdx] = { ...next[cIdx], rate: e.target.value };
+                                  setInvoiceForm({ ...invoiceForm, customTaxComponents: next });
+                                }}
+                                className="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white font-mono font-bold text-indigo-700"
+                              />
+                              <span className="font-bold text-slate-500">%</span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (invoiceForm.customTaxComponents.length <= 1) return;
+                                setInvoiceForm({
+                                  ...invoiceForm,
+                                  customTaxComponents: invoiceForm.customTaxComponents.filter(
+                                    (_, i) => i !== cIdx
+                                  ),
+                                });
+                              }}
+                              className="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"
+                            >
+                              <HiOutlineTrash className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div>
@@ -1575,23 +1936,14 @@ const AccountantBilling = () => {
                       <span className="font-bold">-{formatCurrency(liveTotals.discount)}</span>
                     </div>
                   )}
-                  {invoiceForm.isInterstate ? (
-                    <div className="flex justify-between text-indigo-600">
-                      <span>IGST (18%):</span>
-                      <span className="font-bold">{formatCurrency(liveTotals.igst)}</span>
+                  {liveTotals.taxBreakdown.map((taxItem, tIdx) => (
+                    <div key={tIdx} className="flex justify-between text-indigo-600">
+                      <span>
+                        {taxItem.name} ({taxItem.rate}%):
+                      </span>
+                      <span className="font-bold">{formatCurrency(taxItem.amount)}</span>
                     </div>
-                  ) : (
-                    <>
-                      <div className="flex justify-between text-indigo-600">
-                        <span>CGST (9%):</span>
-                        <span className="font-bold">{formatCurrency(liveTotals.cgst)}</span>
-                      </div>
-                      <div className="flex justify-between text-indigo-600">
-                        <span>SGST (9%):</span>
-                        <span className="font-bold">{formatCurrency(liveTotals.sgst)}</span>
-                      </div>
-                    </>
-                  )}
+                  ))}
                   <div className="border-t border-slate-200 pt-1.5 flex justify-between text-sm font-extrabold text-slate-900">
                     <span>Total Invoice Amount:</span>
                     <span className="text-indigo-700">{formatCurrency(liveTotals.total)}</span>
@@ -1917,21 +2269,38 @@ const AccountantBilling = () => {
                 <div className="w-72 space-y-1.5 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Taxable Value:</span>
-                    <span className="font-bold">{formatCurrency(viewInvoiceModal.subtotal)}</span>
+                    <span className="font-bold">{formatCurrency(viewInvoiceModal.subtotal, viewInvoiceModal.currency)}</span>
                   </div>
-                  {viewInvoiceModal.isInterstate ? (
+                  {Number(viewInvoiceModal.discount) > 0 && (
+                    <div className="flex justify-between text-rose-600">
+                      <span>Discount:</span>
+                      <span className="font-bold">-{formatCurrency(viewInvoiceModal.discount, viewInvoiceModal.currency)}</span>
+                    </div>
+                  )}
+                  {Array.isArray(viewInvoiceModal.taxBreakdown) && viewInvoiceModal.taxBreakdown.length > 0 ? (
+                    viewInvoiceModal.taxBreakdown.map((tb, tIdx) => (
+                      <div key={tIdx} className="flex justify-between text-indigo-700">
+                        <span>
+                          {tb.name} ({tb.rate}%):
+                        </span>
+                        <span className="font-bold">
+                          {formatCurrency(tb.amount, viewInvoiceModal.currency)}
+                        </span>
+                      </div>
+                    ))
+                  ) : viewInvoiceModal.isInterstate ? (
                     <div className="flex justify-between text-indigo-700">
-                      <span>Integrated GST (IGST 18%):</span>
+                      <span>Integrated GST (IGST {viewInvoiceModal.igstRate || 18}%):</span>
                       <span className="font-bold">{formatCurrency(viewInvoiceModal.igstAmount)}</span>
                     </div>
                   ) : (
                     <>
                       <div className="flex justify-between text-indigo-700">
-                        <span>Central GST (CGST 9%):</span>
+                        <span>Central GST (CGST {viewInvoiceModal.cgstRate || 9}%):</span>
                         <span className="font-bold">{formatCurrency(viewInvoiceModal.cgstAmount)}</span>
                       </div>
                       <div className="flex justify-between text-indigo-700">
-                        <span>State GST (SGST 9%):</span>
+                        <span>State GST (SGST {viewInvoiceModal.sgstRate || 9}%):</span>
                         <span className="font-bold">{formatCurrency(viewInvoiceModal.sgstAmount)}</span>
                       </div>
                     </>

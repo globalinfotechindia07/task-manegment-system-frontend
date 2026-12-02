@@ -38,6 +38,7 @@ const ROUTE_SUBMENU_MAP = [
   { prefix: '/my-leaves', id: 'self_leaves' },
   { prefix: '/my-salary-slips', id: 'self_salary_slips' },
   { prefix: '/my-documents', id: 'self_documents' },
+  { prefix: '/my-agreements', id: 'self_agreements' },
   { prefix: '/sticky-notes', id: 'self_sticky_notes' },
   { prefix: '/user-manual', id: 'self_user_manual' },
   { prefix: '/admin/roles', id: 'admin_roles' },

@@ -48,7 +48,7 @@ import {
 const Sidebar = ({ isOpen, setIsOpen }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const { unreadChatsCount, newTasksCount, meetingInvitesCount } = useSocket();
+  const { unreadChatsCount, newTasksCount, meetingInvitesCount, getBadgeForPath } = useSocket();
 
   const [openMenus, setOpenMenus] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
@@ -256,6 +256,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           section: 'Personal Workspace',
           children: [
             { name: 'My Documents & KYC', path: '/my-documents', icon: HiOutlineDocumentCheck },
+            { name: 'My Agreements & Sign', path: '/my-agreements', icon: HiOutlineDocumentText },
             { name: 'Sticky Notes & Reminders', path: '/sticky-notes', icon: HiOutlineBookmark },
             { name: 'Work Timer & Tracker', path: '/time-tracker', icon: HiOutlineClock },
             { name: 'User Manual & Guide', path: '/user-manual', icon: HiOutlineBookOpen },
@@ -400,29 +401,15 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       });
     }
 
-    // 1.4 E-Agreements Hub (Overview, Template Designer, All Agreements, Gateway Settings)
+    // 1.4 E-Agreements Hub (Admin Letterhead Agreement Studio & Signing)
     const agreementChildren = [];
     if (
       hasSubmenuAccess(
         'e_agreements_dashboard',
-        isAdmin || perms.agreements?.view || r === 'hr manager' || r === 'hr' || r === 'team head' || r.includes('lead') || r.includes('accountant')
+        isAdmin || perms.agreements?.create || perms.agreements?.edit || r === 'hr manager' || r === 'hr'
       )
     ) {
-      agreementChildren.push({ name: 'Agreements Overview', path: '/admin/e-agreements', icon: HiOutlineDocumentCheck });
-    }
-    if (hasSubmenuAccess('e_agreements_templates', isAdmin || perms.agreements?.view || r === 'hr manager' || r === 'hr')) {
-      agreementChildren.push({ name: 'Template Designer', path: '/admin/e-agreements/templates', icon: HiOutlineDocumentText });
-    }
-    if (
-      hasSubmenuAccess(
-        'e_agreements_generated',
-        isAdmin || perms.agreements?.view || r === 'hr manager' || r === 'hr' || r === 'team head' || r.includes('lead') || r.includes('accountant')
-      )
-    ) {
-      agreementChildren.push({ name: 'All Generated Agreements', path: '/admin/e-agreements/list', icon: HiOutlineShieldCheck });
-    }
-    if (hasSubmenuAccess('e_agreements_settings', isAdmin)) {
-      agreementChildren.push({ name: 'Gateway API Settings', path: '/admin/e-agreements/settings', icon: HiOutlineCog6Tooth });
+      agreementChildren.push({ name: 'Agreement Studio & Contracts', path: '/admin/e-agreements', icon: HiOutlineDocumentCheck });
     }
     if (agreementChildren.length > 0) {
       structure.push({
@@ -596,6 +583,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     if (hasSubmenuAccess('self_documents', true)) {
       selfChildren.push({ name: 'My Documents & KYC', path: '/my-documents', icon: HiOutlineFolderArrowDown });
     }
+    if (hasSubmenuAccess('self_agreements', true)) {
+      selfChildren.push({ name: 'My Agreements & Sign', path: '/my-agreements', icon: HiOutlineDocumentCheck });
+    }
     if (hasSubmenuAccess('self_sticky_notes', true)) {
       selfChildren.push({ name: 'Sticky Notes & Reminders', path: '/sticky-notes', icon: HiOutlineBookmark });
     }
@@ -719,7 +709,23 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     return structure;
   };
 
-  const navItems = getNavStructure();
+  const navItems = React.useMemo(() => {
+    const raw = getNavStructure();
+    return raw.map((menu) => {
+      if (menu.isDirect) {
+        const b = menu.badge || (getBadgeForPath ? getBadgeForPath(menu.path) : 0);
+        return { ...menu, badge: b > 0 ? b : null };
+      }
+      if (Array.isArray(menu.children)) {
+        const children = menu.children.map((child) => {
+          const b = child.badge || (getBadgeForPath ? getBadgeForPath(child.path) : 0);
+          return { ...child, badge: b > 0 ? b : null };
+        });
+        return { ...menu, children };
+      }
+      return menu;
+    });
+  }, [user, unreadChatsCount, newTasksCount, meetingInvitesCount, getBadgeForPath]);
 
   // Flatten all accessible menu items for fast search
   const allSearchableItems = React.useMemo(() => {
@@ -912,8 +918,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                       </div>
 
                       {item.badge ? (
-                        <span className="min-w-[16px] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold rounded-full bg-rose-500 text-white shrink-0">
-                          {item.badge > 9 ? '9+' : item.badge}
+                        <span className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center text-[10px] font-extrabold rounded-full bg-red-600 text-white shrink-0 shadow-xs">
+                          {item.badge > 99 ? '99+' : item.badge}
                         </span>
                       ) : isActive ? (
                         <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0" />
@@ -964,23 +970,29 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                     <Link
                       to={menu.path}
                       onClick={() => setIsOpen(false)}
-                      className={`group relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                      className={`group relative flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
                         isRouteActive(menu.path)
                           ? 'bg-indigo-50 text-indigo-700 border border-indigo-100'
                           : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                       }`}
                     >
-                      <Icon
-                        className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                          isRouteActive(menu.path)
-                            ? 'text-indigo-600'
-                            : 'text-slate-400 group-hover:text-slate-600'
-                        }`}
-                      />
-                      <span className="truncate">{menu.name}</span>
-                      {isRouteActive(menu.path) && (
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <Icon
+                          className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                            isRouteActive(menu.path)
+                              ? 'text-indigo-600'
+                              : 'text-slate-400 group-hover:text-slate-600'
+                          }`}
+                        />
+                        <span className="truncate">{menu.name}</span>
+                      </div>
+                      {menu.badge > 0 ? (
+                        <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center text-[10px] font-extrabold rounded-full bg-red-600 text-white shrink-0 shadow-xs ring-2 ring-red-100">
+                          {menu.badge > 99 ? '99+' : menu.badge}
+                        </span>
+                      ) : isRouteActive(menu.path) ? (
                         <span className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-600 shrink-0" />
-                      )}
+                      ) : null}
                     </Link>
                   ) : (
                     /* Case 2: Expandable Menu */
@@ -1003,18 +1015,26 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                             aria-expanded={isMenuOpen}
                           >
                             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              <Icon
-                                className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                                  hasActiveChild ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'
-                                }`}
-                              />
+                              <div className="relative shrink-0">
+                                <Icon
+                                  className={`w-[18px] h-[18px] transition-colors ${
+                                    hasActiveChild ? 'text-indigo-600' : 'text-slate-400 group-hover:text-slate-600'
+                                  }`}
+                                />
+                                {totalBadges > 0 && (
+                                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-600 ring-2 ring-white" />
+                                )}
+                              </div>
                               <span className="truncate text-left">{menu.name}</span>
                             </div>
 
                             <div className="flex items-center gap-1.5 shrink-0">
-                              {!isMenuOpen && totalBadges > 0 && (
-                                <span className="min-w-[16px] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold rounded-full bg-rose-500 text-white leading-none">
-                                  {totalBadges > 9 ? '9+' : totalBadges}
+                              {totalBadges > 0 && (
+                                <span
+                                  className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center text-[10px] font-extrabold rounded-full bg-red-600 text-white leading-none shadow-xs ring-2 ring-red-100"
+                                  title={`${totalBadges} unread notification(s)`}
+                                >
+                                  {totalBadges > 99 ? '99+' : totalBadges}
                                 </span>
                               )}
                               <HiChevronDown
@@ -1059,15 +1079,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
                                         <span className="truncate">{subItem.name}</span>
                                       </div>
 
-                                      {subItem.badge && (
-                                        <span
-                                          className={`min-w-[16px] h-4 px-1 inline-flex items-center justify-center text-[10px] font-bold rounded-full shrink-0 leading-none ${
-                                            isSubActive
-                                              ? 'bg-indigo-600 text-white'
-                                              : 'bg-rose-500 text-white'
-                                          }`}
-                                        >
-                                          {subItem.badge > 9 ? '9+' : subItem.badge}
+                                      {subItem.badge > 0 && (
+                                        <span className="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center text-[10px] font-extrabold rounded-full shrink-0 leading-none bg-red-600 text-white shadow-xs">
+                                          {subItem.badge > 99 ? '99+' : subItem.badge}
                                         </span>
                                       )}
                                     </Link>

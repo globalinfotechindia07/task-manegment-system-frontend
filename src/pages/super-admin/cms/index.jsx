@@ -33,6 +33,7 @@ const SuperAdminCMS = () => {
   const activeTab = searchParams.get('tab') || 'gateway';
   const setActiveTab = (tab) => setSearchParams({ tab });
   const [showSecret, setShowSecret] = useState(false);
+  const [showCashfreeSecret, setShowCashfreeSecret] = useState(false);
 
   // FAQ state
   const [isFaqModalOpen, setIsFaqModalOpen] = useState(false);
@@ -240,8 +241,14 @@ const SuperAdminCMS = () => {
 
   // Form states initialized after loading
   const [paymentGateway, setPaymentGateway] = useState({
+    activeGateway: 'razorpay',
+    razorpayEnabled: false,
     razorpayKeyId: '',
     razorpayKeySecret: '',
+    cashfreeEnabled: false,
+    cashfreeAppId: '',
+    cashfreeSecretKey: '',
+    cashfreeMode: 'sandbox',
     isEnabled: false,
     currency: 'INR'
   });
@@ -274,8 +281,14 @@ const SuperAdminCMS = () => {
   const [hasInitialized, setHasInitialized] = useState(false);
   if (content && !hasInitialized) {
     setPaymentGateway({
+      activeGateway: content.paymentGateway?.activeGateway || 'razorpay',
+      razorpayEnabled: content.paymentGateway?.razorpayEnabled ?? !!content.paymentGateway?.isEnabled,
       razorpayKeyId: content.paymentGateway?.razorpayKeyId || '',
       razorpayKeySecret: content.paymentGateway?.razorpayKeySecret || '',
+      cashfreeEnabled: !!content.paymentGateway?.cashfreeEnabled,
+      cashfreeAppId: content.paymentGateway?.cashfreeAppId || '',
+      cashfreeSecretKey: content.paymentGateway?.cashfreeSecretKey || '',
+      cashfreeMode: content.paymentGateway?.cashfreeMode || 'sandbox',
       isEnabled: !!content.paymentGateway?.isEnabled,
       currency: content.paymentGateway?.currency || 'INR'
     });
@@ -319,9 +332,38 @@ const SuperAdminCMS = () => {
     }
   });
 
+  const handleSelectGatewayMode = (mode) => {
+    setPaymentGateway((prev) => ({
+      ...prev,
+      activeGateway: mode,
+      razorpayEnabled: mode === 'razorpay' || mode === 'both',
+      cashfreeEnabled: mode === 'cashfree' || mode === 'both',
+    }));
+  };
+
   const handleSaveGateway = (e) => {
     e.preventDefault();
-    updateMutation.mutate({ paymentGateway });
+    const useRzp = paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both';
+    const useCf = paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both';
+
+    if (paymentGateway.isEnabled) {
+      if (useRzp && (!paymentGateway.razorpayKeyId.trim() || !paymentGateway.razorpayKeySecret.trim())) {
+        toast.error('Please enter Razorpay Key ID & Key Secret (or switch active gateway to Cashfree Only).');
+        return;
+      }
+      if (useCf && (!paymentGateway.cashfreeAppId.trim() || !paymentGateway.cashfreeSecretKey.trim())) {
+        toast.error('Please enter Cashfree App ID & Secret Key (or switch active gateway to Razorpay Only).');
+        return;
+      }
+    }
+
+    updateMutation.mutate({
+      paymentGateway: {
+        ...paymentGateway,
+        razorpayEnabled: useRzp,
+        cashfreeEnabled: useCf,
+      },
+    });
   };
 
   const handleSaveAbout = (e) => {
@@ -405,7 +447,7 @@ const SuperAdminCMS = () => {
   }
 
   const tabs = [
-    { id: 'gateway', name: 'Razorpay Gateway', icon: HiOutlineCreditCard },
+    { id: 'gateway', name: 'Payment Gateways', icon: HiOutlineCreditCard },
     { id: 'faqs', name: 'Website FAQs', icon: HiOutlineQuestionMarkCircle },
     {
       id: 'inquiries',
@@ -428,7 +470,7 @@ const SuperAdminCMS = () => {
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Main Website CMS & Payment Gateway</h1>
         <p className="text-slate-500 text-sm mt-0.5">
-          Dynamically manage the public landing page content, terms, privacy, reviews, and Razorpay API credentials.
+          Dynamically manage the public landing page content, terms, privacy, reviews, and Razorpay / Cashfree API credentials.
         </p>
       </div>
 
@@ -458,14 +500,14 @@ const SuperAdminCMS = () => {
         })}
       </div>
 
-      {/* TAB 1: RAZORPAY PAYMENT GATEWAY */}
+      {/* TAB 1: PAYMENT GATEWAY SETTINGS (RAZORPAY + CASHFREE) */}
       {activeTab === 'gateway' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs max-w-3xl animate-in fade-in">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs max-w-4xl animate-in fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-6">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Razorpay API Credentials</h2>
+              <h2 className="text-lg font-bold text-slate-900">Payment Gateway Method &amp; Credentials</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Enable online payments so organizations can directly subscribe and renew plans via cards, UPI, and NetBanking.
+                Choose whether to collect SaaS subscription &amp; seat payments via Razorpay, Cashfree, or both, and enter your live/sandbox API keys.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -477,80 +519,252 @@ const SuperAdminCMS = () => {
                     : 'bg-slate-100 text-slate-600 border-slate-200'
                 }`}
               >
-                {paymentGateway.isEnabled ? 'Enabled & Live' : 'Disabled'}
+                {paymentGateway.isEnabled
+                  ? `Active (${
+                      paymentGateway.activeGateway === 'both'
+                        ? 'Razorpay + Cashfree'
+                        : paymentGateway.activeGateway === 'cashfree'
+                        ? 'Cashfree'
+                        : 'Razorpay'
+                    })`
+                  : 'Disabled (Sandbox Mode)'}
               </span>
             </div>
           </div>
 
-          <form onSubmit={handleSaveGateway} className="space-y-4">
-            <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <input
-                type="checkbox"
-                id="enableGateway"
-                checked={paymentGateway.isEnabled}
-                onChange={(e) => setPaymentGateway({ ...paymentGateway, isEnabled: e.target.checked })}
-                className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
-              />
-              <label htmlFor="enableGateway" className="text-sm font-medium text-slate-800 cursor-pointer">
-                Enable Online Razorpay Gateway on Subscription Plans
-              </label>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                RAZORPAY_KEY_ID *
-              </label>
-              <input
-                type="text"
-                value={paymentGateway.razorpayKeyId}
-                onChange={(e) => setPaymentGateway({ ...paymentGateway, razorpayKeyId: e.target.value })}
-                placeholder="rzp_live_xxxxxxxx or rzp_test_xxxxxxxx"
-                className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono"
-              />
-              <p className="text-[11px] text-slate-400 mt-1">This key is exposed to the frontend checkout modal safely.</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                RAZORPAY_KEY_SECRET *
-              </label>
-              <div className="relative">
+          <form onSubmit={handleSaveGateway} className="space-y-6">
+            {/* Master Enable Switch */}
+            <div className="flex items-center justify-between gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center gap-3">
                 <input
-                  type={showSecret ? 'text' : 'password'}
-                  value={paymentGateway.razorpayKeySecret}
-                  onChange={(e) => setPaymentGateway({ ...paymentGateway, razorpayKeySecret: e.target.value })}
-                  placeholder="Enter your confidential Razorpay Key Secret"
-                  className="w-full bg-white border border-slate-300 rounded-lg px-4 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono pr-12"
+                  type="checkbox"
+                  id="enableGateway"
+                  checked={paymentGateway.isEnabled}
+                  onChange={(e) => setPaymentGateway({ ...paymentGateway, isEnabled: e.target.checked })}
+                  className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowSecret(!showSecret)}
-                  className="absolute right-3 top-2 text-xs text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
-                >
-                  {showSecret ? 'Hide' : 'Show'}
-                </button>
+                <div>
+                  <label htmlFor="enableGateway" className="text-sm font-bold text-slate-800 cursor-pointer block">
+                    Enable Online Payment Gateway on Subscriptions &amp; Billing
+                  </label>
+                  <span className="text-[11px] text-slate-500">
+                    When disabled, new onboarding &amp; upgrades run in Sandbox / Trial checkout mode.
+                  </span>
+                </div>
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">Kept strictly secret on the backend for signature verification.</p>
             </div>
 
+            {/* Active Gateway Choice */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Currency Code</label>
-              <input
-                type="text"
-                value={paymentGateway.currency}
-                onChange={(e) => setPaymentGateway({ ...paymentGateway, currency: e.target.value.toUpperCase() })}
-                placeholder="INR"
-                className="w-32 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 font-mono"
-              />
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                Select Payment Method for Super Admin Collections
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  {
+                    id: 'razorpay',
+                    title: 'Razorpay Only',
+                    desc: 'Accept payments exclusively via Razorpay Checkout (UPI, Cards, NetBanking).',
+                  },
+                  {
+                    id: 'cashfree',
+                    title: 'Cashfree Only',
+                    desc: 'Accept payments exclusively via Cashfree Payment Gateway (Sandbox / Live).',
+                  },
+                  {
+                    id: 'both',
+                    title: 'Both (Razorpay & Cashfree)',
+                    desc: 'Let companies & subscribers choose between Razorpay or Cashfree at checkout.',
+                  },
+                ].map((opt) => {
+                  const isSelected = paymentGateway.activeGateway === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleSelectGatewayMode(opt.id)}
+                      className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-indigo-50/70 border-indigo-600 ring-1 ring-indigo-600 shadow-xs'
+                          : 'bg-white border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-900">{opt.title}</span>
+                        <span
+                          className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${
+                            isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'
+                          }`}
+                        >
+                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 flex justify-end">
+            {/* Gateway Credential Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Razorpay Card */}
+              <div
+                className={`p-4 rounded-xl border space-y-3.5 transition-all ${
+                  paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
+                    ? 'bg-white border-indigo-200 shadow-2xs'
+                    : 'bg-slate-50/60 border-slate-200 opacity-65'
+                }`}
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">Razorpay Credentials</h3>
+                    <p className="text-[11px] text-slate-500">Standard Checkout Keys</p>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
+                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                        : 'bg-slate-100 text-slate-500 border-slate-200'
+                    }`}
+                  >
+                    {paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
+                      ? 'Selected'
+                      : 'Inactive'}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    RAZORPAY_KEY_ID
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentGateway.razorpayKeyId}
+                    onChange={(e) => setPaymentGateway({ ...paymentGateway, razorpayKeyId: e.target.value })}
+                    placeholder="rzp_live_xxxxxxxx or rzp_test_xxxxxxxx"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    RAZORPAY_KEY_SECRET
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showSecret ? 'text' : 'password'}
+                      value={paymentGateway.razorpayKeySecret}
+                      onChange={(e) => setPaymentGateway({ ...paymentGateway, razorpayKeySecret: e.target.value })}
+                      placeholder="Enter confidential Razorpay Key Secret"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowSecret(!showSecret)}
+                      className="absolute right-3 top-2 text-[11px] text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+                    >
+                      {showSecret ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cashfree Card */}
+              <div
+                className={`p-4 rounded-xl border space-y-3.5 transition-all ${
+                  paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
+                    ? 'bg-white border-emerald-200 shadow-2xs'
+                    : 'bg-slate-50/60 border-slate-200 opacity-65'
+                }`}
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">Cashfree Credentials</h3>
+                    <p className="text-[11px] text-slate-500">Cashfree PG API (v2023-08-01)</p>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-500 border-slate-200'
+                    }`}
+                  >
+                    {paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
+                      ? 'Selected'
+                      : 'Inactive'}
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Environment Mode
+                  </label>
+                  <select
+                    value={paymentGateway.cashfreeMode}
+                    onChange={(e) => setPaymentGateway({ ...paymentGateway, cashfreeMode: e.target.value })}
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-indigo-500 cursor-pointer"
+                  >
+                    <option value="sandbox">Sandbox (Test Mode — sandbox.cashfree.com)</option>
+                    <option value="production">Production (Live Mode — api.cashfree.com)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    CASHFREE_APP_ID (Client ID)
+                  </label>
+                  <input
+                    type="text"
+                    value={paymentGateway.cashfreeAppId}
+                    onChange={(e) => setPaymentGateway({ ...paymentGateway, cashfreeAppId: e.target.value })}
+                    placeholder="Enter Cashfree App ID / Client ID"
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    CASHFREE_SECRET_KEY (Client Secret)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showCashfreeSecret ? 'text' : 'password'}
+                      value={paymentGateway.cashfreeSecretKey}
+                      onChange={(e) => setPaymentGateway({ ...paymentGateway, cashfreeSecretKey: e.target.value })}
+                      placeholder="Enter confidential Cashfree Secret Key"
+                      className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 font-mono pr-12"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCashfreeSecret(!showCashfreeSecret)}
+                      className="absolute right-3 top-2 text-[11px] text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+                    >
+                      {showCashfreeSecret ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-end justify-between gap-4 pt-4 border-t border-slate-200">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Currency Code</label>
+                <input
+                  type="text"
+                  value={paymentGateway.currency}
+                  onChange={(e) => setPaymentGateway({ ...paymentGateway, currency: e.target.value.toUpperCase() })}
+                  placeholder="INR"
+                  className="w-32 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500 font-mono"
+                />
+              </div>
+
               <button
                 type="submit"
                 disabled={updateMutation.isPending}
-                className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
               >
-                {updateMutation.isPending ? 'Saving...' : 'Save Razorpay Credentials'}
+                {updateMutation.isPending ? 'Saving...' : 'Save Payment Gateway Settings'}
               </button>
             </div>
           </form>

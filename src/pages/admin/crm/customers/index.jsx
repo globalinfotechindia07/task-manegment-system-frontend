@@ -100,8 +100,8 @@ const CustomersManager = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['customers']);
-      queryClient.invalidateQueries(['crmStats']);
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['crmStats'] });
       toast.success('Customer account registered!');
       closeModal();
     },
@@ -117,8 +117,8 @@ const CustomersManager = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['customers']);
-      queryClient.invalidateQueries(['crmStats']);
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['crmStats'] });
       toast.success('Customer account updated!');
       closeModal();
     },
@@ -134,8 +134,8 @@ const CustomersManager = () => {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['customers']);
-      queryClient.invalidateQueries(['crmStats']);
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['crmStats'] });
       toast.success('Customer record removed');
       setCustomerToDelete(null);
     },

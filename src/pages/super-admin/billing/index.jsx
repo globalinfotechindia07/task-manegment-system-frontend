@@ -526,6 +526,7 @@ const SuperAdminBilling = () => {
             >
               <option value="ALL">All Gateways</option>
               <option value="Razorpay">Razorpay</option>
+              <option value="Cashfree">Cashfree</option>
               <option value="UPI">UPI / QR Code</option>
               <option value="Card">Debit / Credit Cards</option>
               <option value="NetBanking">Net Banking</option>

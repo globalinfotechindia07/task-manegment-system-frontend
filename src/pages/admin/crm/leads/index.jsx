@@ -20,8 +20,22 @@ import {
   HiOutlineTableCells,
   HiOutlineSquares2X2,
   HiOutlineArrowsRightLeft,
+  HiOutlineAdjustmentsHorizontal,
 } from 'react-icons/hi2';
 import api from '../../../../api/axios';
+import LeadFieldBuilderModal from '../../../../components/crm/LeadFieldBuilderModal';
+
+const FALLBACK_LEAD_FIELDS = [
+  { key: 'name', label: 'Contact Person Name', type: 'text', placeholder: 'e.g. Rahul Sharma', required: true, enabled: true, colSpan: 'half', options: [], isSystem: true, order: 0 },
+  { key: 'companyName', label: 'Organization / Company', type: 'text', placeholder: 'e.g. Apex Tech Solutions', required: false, enabled: true, colSpan: 'half', options: [], isSystem: true, order: 1 },
+  { key: 'email', label: 'Email Address', type: 'email', placeholder: 'client@company.com', required: false, enabled: true, colSpan: 'half', options: [], isSystem: true, order: 2 },
+  { key: 'phone', label: 'Phone Number', type: 'tel', placeholder: '+91 98765 43210', required: false, enabled: true, colSpan: 'half', options: [], isSystem: true, order: 3 },
+  { key: 'title', label: 'Inquiry Title / Requirement', type: 'text', placeholder: 'e.g. Enterprise Cloud ERP Setup for 50 Users', required: false, enabled: true, colSpan: 'full', options: [], isSystem: true, order: 4 },
+  { key: 'value', label: 'Estimated Value (₹)', type: 'number', placeholder: '0', required: false, enabled: true, colSpan: 'third', options: [], isSystem: true, order: 5 },
+  { key: 'source', label: 'Lead Channel', type: 'select', placeholder: 'Select channel', required: false, enabled: true, colSpan: 'third', options: ['Website', 'LinkedIn', 'Referral', 'Cold Call', 'Google Ads', 'Social Media', 'Email Campaign', 'Walk-In', 'Other'], isSystem: true, order: 6 },
+  { key: 'priority', label: 'Priority', type: 'select', placeholder: 'Select priority', required: false, enabled: true, colSpan: 'third', options: ['Low', 'Medium', 'High', 'Urgent'], isSystem: true, order: 7 },
+  { key: 'notes', label: 'Internal Notes', type: 'textarea', placeholder: 'Additional context about client requirement, timeline, or decision maker...', required: false, enabled: true, colSpan: 'full', options: [], isSystem: true, order: 8 },
+];
 
 const LeadsManager = () => {
   const queryClient = useQueryClient();
@@ -35,6 +49,7 @@ const LeadsManager = () => {
 
   // Modals state
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isFieldBuilderOpen, setIsFieldBuilderOpen] = useState(false);
   const [editingLead, setEditingLead] = useState(null);
   const [convertingLead, setConvertingLead] = useState(null);
 
@@ -50,6 +65,7 @@ const LeadsManager = () => {
     source: 'Website',
     priority: 'Medium',
     notes: '',
+    customFields: {},
   });
 
   // Form State for Convert
@@ -59,6 +75,43 @@ const LeadsManager = () => {
     dealStage: 'Proposal',
     createCustomer: true,
   });
+
+  // Fetch Dynamic Lead Fields Config
+  const { data: leadFieldConfigData } = useQuery({
+    queryKey: ['crmLeadFields'],
+    queryFn: async () => {
+      const { data } = await api.get('/crm/lead-fields');
+      return data;
+    },
+  });
+
+  const leadFields = useMemo(() => {
+    const raw = leadFieldConfigData?.fields;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return [...raw].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    }
+    return FALLBACK_LEAD_FIELDS;
+  }, [leadFieldConfigData]);
+
+  const activeLeadFields = useMemo(
+    () => leadFields.filter((f) => f.enabled !== false),
+    [leadFields]
+  );
+
+  const customFieldMeta = useMemo(
+    () => leadFields.filter((f) => !f.isSystem && f.enabled !== false),
+    [leadFields]
+  );
+
+  const sourceOptions = useMemo(() => {
+    const srcField = leadFields.find((f) => f.key === 'source');
+    return srcField?.options?.length ? srcField.options : FALLBACK_LEAD_FIELDS[6].options;
+  }, [leadFields]);
+
+  const priorityOptions = useMemo(() => {
+    const prioField = leadFields.find((f) => f.key === 'priority');
+    return prioField?.options?.length ? prioField.options : FALLBACK_LEAD_FIELDS[7].options;
+  }, [leadFields]);
 
   // Fetch leads
   const { data: leads = [], isLoading, refetch, isRefetching } = useQuery({
@@ -83,7 +136,10 @@ const LeadsManager = () => {
         l.companyName?.toLowerCase().includes(term) ||
         l.email?.toLowerCase().includes(term) ||
         l.phone?.toLowerCase().includes(term) ||
-        l.title?.toLowerCase().includes(term)
+        l.title?.toLowerCase().includes(term) ||
+        Object.values(l.customFields || {}).some((val) =>
+          String(val || '').toLowerCase().includes(term)
+        )
     );
   }, [leads, searchTerm]);
 
@@ -149,8 +205,10 @@ const LeadsManager = () => {
       toast.success(data.message || 'Lead converted to deal & customer account!');
       setConvertingLead(null);
       queryClient.invalidateQueries({ queryKey: ['crmLeads'] });
-      queryClient.invalidateQueries({ queryKey: ['crmDeals'] });
-      queryClient.invalidateQueries({ queryKey: ['crmCustomers'] });
+      queryClient.invalidateQueries({ queryKey: ['recentLeads'] });
+      queryClient.invalidateQueries({ queryKey: ['deals'] });
+      queryClient.invalidateQueries({ queryKey: ['recentDeals'] });
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
       queryClient.invalidateQueries({ queryKey: ['crmStats'] });
     },
     onError: (err) => {
@@ -171,6 +229,12 @@ const LeadsManager = () => {
   };
 
   const resetForm = () => {
+    const defaultCustom = {};
+    leadFields
+      .filter((f) => !f.isSystem)
+      .forEach((f) => {
+        defaultCustom[f.key] = f.type === 'select' && f.options?.length ? f.options[0] : '';
+      });
     setFormData({
       name: '',
       companyName: '',
@@ -179,9 +243,10 @@ const LeadsManager = () => {
       title: '',
       value: 0,
       status: 'New',
-      source: 'Website',
-      priority: 'Medium',
+      source: sourceOptions[0] || 'Website',
+      priority: priorityOptions.includes('Medium') ? 'Medium' : priorityOptions[0] || 'Medium',
       notes: '',
+      customFields: defaultCustom,
     });
   };
 
@@ -201,9 +266,10 @@ const LeadsManager = () => {
       title: lead.title || '',
       value: lead.value || 0,
       status: lead.status || 'New',
-      source: lead.source || 'Website',
+      source: lead.source || sourceOptions[0] || 'Website',
       priority: lead.priority || 'Medium',
       notes: lead.notes || '',
+      customFields: { ...(lead.customFields || {}) },
     });
     setIsCreateModalOpen(true);
   };
@@ -220,7 +286,15 @@ const LeadsManager = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!formData.name.trim()) return toast.error('Lead contact person name is required');
+    for (const field of activeLeadFields) {
+      if (field.required) {
+        const val = field.isSystem ? formData[field.key] : formData.customFields?.[field.key];
+        if (val === undefined || val === null || String(val).trim() === '') {
+          toast.error(`${field.label} is required`);
+          return;
+        }
+      }
+    }
     saveLeadMutation.mutate(formData);
   };
 
@@ -284,6 +358,16 @@ const LeadsManager = () => {
             title="Refresh Leads"
           >
             <HiOutlineArrowPath className={`w-4 h-4 ${isRefetching ? 'animate-spin text-indigo-600' : ''}`} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFieldBuilderOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            title="Configure Dynamic Lead Form Fields"
+          >
+            <HiOutlineAdjustmentsHorizontal className="w-4 h-4 text-indigo-600" />
+            <span>Configure Fields</span>
           </button>
 
           <button
@@ -372,14 +456,11 @@ const LeadsManager = () => {
               className="bg-transparent text-slate-700 text-xs font-semibold focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Sources</option>
-              <option value="Website">Website</option>
-              <option value="LinkedIn">LinkedIn</option>
-              <option value="Referral">Referral</option>
-              <option value="Cold Call">Cold Call</option>
-              <option value="Google Ads">Google Ads</option>
-              <option value="Social Media">Social Media</option>
-              <option value="Email Campaign">Email Campaign</option>
-              <option value="Other">Other</option>
+              {sourceOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -391,10 +472,11 @@ const LeadsManager = () => {
               className="bg-transparent text-slate-700 text-xs font-semibold focus:outline-none cursor-pointer"
             >
               <option value="ALL">All Priorities</option>
-              <option value="Urgent">Urgent</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
+              {priorityOptions.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -493,6 +575,21 @@ const LeadsManager = () => {
                           <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">
                             {lead.notes}
                           </p>
+                        )}
+                        {lead.customFields && Object.keys(lead.customFields).some((k) => lead.customFields[k]) && (
+                          <div className="flex flex-wrap gap-1 mt-1.5 pt-1.5 border-t border-slate-200/70">
+                            {customFieldMeta
+                              .filter((meta) => lead.customFields[meta.key])
+                              .map((meta) => (
+                                <span
+                                  key={meta.key}
+                                  className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-700"
+                                >
+                                  <strong className="text-slate-500">{meta.label}:</strong>{' '}
+                                  {String(lead.customFields[meta.key])}
+                                </span>
+                              ))}
+                          </div>
                         )}
                       </div>
 
@@ -680,6 +777,20 @@ const LeadsManager = () => {
                               {lead.notes}
                             </div>
                           )}
+                          {lead.customFields && Object.keys(lead.customFields).some((k) => lead.customFields[k]) && (
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {customFieldMeta
+                                .filter((meta) => lead.customFields[meta.key])
+                                .map((meta) => (
+                                  <span
+                                    key={meta.key}
+                                    className="px-1.5 py-0.5 rounded bg-indigo-50/70 border border-indigo-100 text-[10px] text-indigo-800"
+                                  >
+                                    {meta.label}: <strong>{String(lead.customFields[meta.key])}</strong>
+                                  </span>
+                                ))}
+                            </div>
+                          )}
                         </td>
 
                         {/* Estimated Value */}
@@ -762,152 +873,119 @@ const LeadsManager = () => {
         )}
       </div>
 
-      {/* ===================== CREATE / EDIT LEAD MODAL ===================== */}
+      {/* ===================== CREATE / EDIT LEAD MODAL (DYNAMIC FIELDS) ===================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto my-auto animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+            <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
                   <HiOutlineUserGroup className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-sm">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-slate-900 text-sm truncate">
                     {editingLead ? 'Edit Lead Inquiry' : 'Add New Lead Inquiry'}
                   </h3>
-                  <p className="text-xs text-slate-500">Record sales prospect and inquiry details</p>
+                  <p className="text-xs text-slate-500 truncate">Record sales prospect and inquiry details</p>
                 </div>
               </div>
-              <button
-                onClick={() => setIsCreateModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
-              >
-                <HiOutlineXMark className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsFieldBuilderOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors"
+                  title="Customize Dynamic Form Fields"
+                >
+                  <HiOutlineAdjustmentsHorizontal className="w-3.5 h-3.5" />
+                  <span>Customize Fields</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateModalOpen(false)}
+                  className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                >
+                  <HiOutlineXMark className="w-5 h-5" />
+                </button>
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                    Contact Person Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder="e.g. Rahul Sharma"
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                  />
-                </div>
+            <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                {activeLeadFields.map((field) => {
+                  const spanCls =
+                    field.colSpan === 'full'
+                      ? 'sm:col-span-6'
+                      : field.colSpan === 'third'
+                      ? 'sm:col-span-2'
+                      : 'sm:col-span-3';
 
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                    Organization / Company
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.companyName}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, companyName: e.target.value }))}
-                    placeholder="e.g. Apex Tech Solutions"
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                  />
-                </div>
-              </div>
+                  const fieldValue = field.isSystem
+                    ? formData[field.key] ?? ''
+                    : formData.customFields?.[field.key] ?? '';
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
-                    placeholder="client@company.com"
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                  />
-                </div>
+                  const setFieldValue = (val) => {
+                    if (field.isSystem) {
+                      setFormData((prev) => ({
+                        ...prev,
+                        [field.key]: field.type === 'number' ? Number(val) : val,
+                      }));
+                    } else {
+                      setFormData((prev) => ({
+                        ...prev,
+                        customFields: {
+                          ...(prev.customFields || {}),
+                          [field.key]: val,
+                        },
+                      }));
+                    }
+                  };
 
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Phone Number</label>
-                  <input
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-                    placeholder="+91 98765 43210"
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                  />
-                </div>
-              </div>
+                  const commonInputCls =
+                    'w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white';
 
-              <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">
-                  Inquiry Title / Requirement
-                </label>
-                <input
-                  type="text"
-                  value={formData.title}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                  placeholder="e.g. Enterprise Cloud ERP Setup for 50 Users"
-                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                />
-              </div>
+                  return (
+                    <div key={field.key} className={spanCls}>
+                      <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+                        {field.label} {field.required && <span className="text-rose-500">*</span>}
+                      </label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Estimated Value (₹)</label>
-                  <input
-                    type="number"
-                    value={formData.value}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, value: Number(e.target.value) }))}
-                    min="0"
-                    step="1000"
-                    className="w-full py-2 px-3 font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Lead Channel</label>
-                  <select
-                    value={formData.source}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, source: e.target.value }))}
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white cursor-pointer"
-                  >
-                    <option value="Website">Website</option>
-                    <option value="LinkedIn">LinkedIn</option>
-                    <option value="Referral">Referral</option>
-                    <option value="Cold Call">Cold Call</option>
-                    <option value="Google Ads">Google Ads</option>
-                    <option value="Social Media">Social Media</option>
-                    <option value="Email Campaign">Email Campaign</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-semibold text-slate-700 block mb-1">Priority</label>
-                  <select
-                    value={formData.priority}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
-                    className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white cursor-pointer"
-                  >
-                    <option value="Low">Low</option>
-                    <option value="Medium">Medium</option>
-                    <option value="High">High</option>
-                    <option value="Urgent">Urgent</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Internal Notes</label>
-                <textarea
-                  rows="2"
-                  value={formData.notes}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
-                  placeholder="Additional context about client requirement, timeline, or decision maker..."
-                  className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:border-indigo-500 focus:bg-white"
-                />
+                      {field.type === 'textarea' ? (
+                        <textarea
+                          rows="2"
+                          required={Boolean(field.required)}
+                          value={fieldValue}
+                          onChange={(e) => setFieldValue(e.target.value)}
+                          placeholder={field.placeholder || ''}
+                          className={commonInputCls}
+                        />
+                      ) : field.type === 'select' ? (
+                        <select
+                          required={Boolean(field.required)}
+                          value={fieldValue}
+                          onChange={(e) => setFieldValue(e.target.value)}
+                          className={`${commonInputCls} cursor-pointer`}
+                        >
+                          {!field.required && <option value="">Select {field.label}</option>}
+                          {(field.options || []).map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type={field.type || 'text'}
+                          required={Boolean(field.required)}
+                          value={fieldValue}
+                          onChange={(e) => setFieldValue(e.target.value)}
+                          placeholder={field.placeholder || ''}
+                          min={field.type === 'number' ? '0' : undefined}
+                          className={`${commonInputCls} ${field.type === 'number' ? 'font-mono' : ''}`}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
@@ -1024,6 +1102,12 @@ const LeadsManager = () => {
           </div>
         </div>
       )}
+      {/* ===================== DYNAMIC LEAD FORM FIELD BUILDER ===================== */}
+      <LeadFieldBuilderModal
+        isOpen={isFieldBuilderOpen}
+        onClose={() => setIsFieldBuilderOpen(false)}
+        initialFields={leadFields}
+      />
     </div>
   );
 };
