@@ -242,6 +242,13 @@ const UserPermissionsModal = ({ user, isOpen, onClose }) => {
           </button>
         </div>
 
+        {['ticket solver', 'support agent'].includes((user.role || '').toLowerCase()) &&
+          currentUser?.role !== 'Super Admin' && (
+            <div className="px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 font-medium">
+              Restricted Role: <strong>Ticket Solver</strong> accounts only access assigned tickets by default. Unlocking additional non-ticket tasks/modules requires <strong>Super Admin</strong> approval.
+            </div>
+          )}
+
         {/* Action Controls & Summary Banner */}
         <div className="p-4 sm:p-5 bg-white border-b border-slate-100 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

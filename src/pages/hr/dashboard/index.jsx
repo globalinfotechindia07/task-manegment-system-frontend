@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import api from '../../../api/axios';
 import { useMemo } from 'react';
+import SubscriptionExpiryBadge from '../../../components/SubscriptionExpiryBadge';
 import {
   HiOutlineUsers,
   HiOutlineBriefcase,
@@ -100,7 +101,7 @@ const HRDashboard = () => {
     <div className="space-y-5 sm:space-y-6">
 
       {/* ===================== HEADER BANNER ===================== */}
-      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
             <HiOutlineBriefcase className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -113,6 +114,9 @@ const HRDashboard = () => {
               Monitor organization workforce, attendance, deadlines, and staff announcements.
             </p>
           </div>
+        </div>
+        <div className="shrink-0">
+          <SubscriptionExpiryBadge variant="light" />
         </div>
       </div>
 

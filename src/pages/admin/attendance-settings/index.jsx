@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { HiOutlineMapPin, HiOutlineClock, HiOutlineGlobeAsiaAustralia } from 'react-icons/hi2';
 import api from '../../../api/axios';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 
 const AttendanceSettings = () => {
   const queryClient = useQueryClient();
@@ -115,6 +116,7 @@ const AttendanceSettings = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
+      <ModuleComplianceAlert moduleKey="attendance" />
 
       {/* Page Header */}
       <div>

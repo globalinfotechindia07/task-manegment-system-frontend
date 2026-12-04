@@ -15,6 +15,11 @@ const DashboardDispatcher = () => {
     return <Navigate to="/client/portal" replace />;
   }
 
+  // 0.05 Ticket Solver Console
+  if (roleLower === 'ticket solver' || roleLower === 'support agent') {
+    return <Navigate to="/ticket-solver" replace />;
+  }
+
   // 0.1 Accountant / Finance
   if (role === 'Accountant' || roleLower.includes('accountant') || roleLower.includes('finance')) {
     return <Navigate to="/accountant/billing" replace />;

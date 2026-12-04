@@ -16,6 +16,8 @@ export const getRoleDashboard = (user) => {
     return '/super-admin/dashboard';
   } else if (role === 'client') {
     return '/client/portal';
+  } else if (role === 'ticket solver' || role === 'support agent') {
+    return '/ticket-solver';
   } else if (role.includes('accountant') || role.includes('finance')) {
     return '/accountant/billing';
   } else if (role === 'hr manager' || role === 'hr' || role.includes('human resource')) {

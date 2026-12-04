@@ -10,8 +10,11 @@ import {
   HiOutlineSquares2X2,
   HiOutlineArrowRight,
   HiOutlineChartPie,
+  HiOutlineExclamationTriangle,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
+import { BlinkingRedDot } from '../../../components/SubscriptionExpiryBadge';
+import { getSubscriptionExpiryMeta } from '../../../utils/subscriptionExpiry';
 import {
   PieChart,
   Pie,
@@ -300,6 +303,7 @@ const SuperAdminDashboard = () => {
                   const maxLimit = comp.subscription?.maxEmployees || 20;
                   const currentCount = comp.currentEmployeeCount || 0;
                   const usagePercent = Math.min(100, Math.round((currentCount / maxLimit) * 100));
+                  const expMeta = getSubscriptionExpiryMeta(comp.subscription);
 
                   return (
                     <div key={comp._id} className="p-4 hover:bg-slate-50/60 transition-colors">
@@ -341,6 +345,21 @@ const SuperAdminDashboard = () => {
                           <span className="text-slate-800 font-medium truncate block">
                             {comp.subscription?.planName || 'Standard'}
                           </span>
+                          {expMeta.hasEndDate && (
+                            <div className="mt-1 flex items-center gap-1 flex-wrap text-[10px]">
+                              {expMeta.isExpiringSoon && <BlinkingRedDot />}
+                              <span
+                                className={
+                                  expMeta.isExpiringSoon
+                                    ? 'text-rose-700 font-bold animate-pulse'
+                                    : 'text-slate-500 font-medium'
+                                }
+                              >
+                                {expMeta.isExpired ? 'Expired' : 'Exp'}: {expMeta.formattedDate}
+                                {expMeta.isExpiringSoon && !expMeta.isExpired ? ` (${expMeta.daysLeft}d)` : ''}
+                              </span>
+                            </div>
+                          )}
                         </div>
                         <div className="col-span-2">
                           <div className="flex items-center gap-2">
@@ -378,6 +397,7 @@ const SuperAdminDashboard = () => {
                       <th className="py-3 px-3 lg:px-4 font-semibold whitespace-nowrap">Office & Code</th>
                       <th className="py-3 px-3 lg:px-4 font-semibold whitespace-nowrap">Admin</th>
                       <th className="py-3 px-3 lg:px-4 font-semibold whitespace-nowrap">Plan & Capacity</th>
+                      <th className="py-3 px-3 lg:px-4 font-semibold whitespace-nowrap">Expiry Date</th>
                       <th className="py-3 px-3 lg:px-4 font-semibold whitespace-nowrap">Status</th>
                       <th className="py-3 px-3 lg:px-4 font-semibold text-right whitespace-nowrap">Actions</th>
                     </tr>
@@ -387,6 +407,7 @@ const SuperAdminDashboard = () => {
                       const maxLimit = comp.subscription?.maxEmployees || 20;
                       const currentCount = comp.currentEmployeeCount || 0;
                       const usagePercent = Math.min(100, Math.round((currentCount / maxLimit) * 100));
+                      const expMeta = getSubscriptionExpiryMeta(comp.subscription);
 
                       return (
                         <tr key={comp._id} className="hover:bg-slate-50/80 transition-colors">
@@ -425,6 +446,40 @@ const SuperAdminDashboard = () => {
                                 {currentCount}/{maxLimit}
                               </span>
                             </div>
+                          </td>
+                          <td className="py-3 px-3 lg:px-4">
+                            {expMeta.hasEndDate ? (
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                                  {expMeta.isExpiringSoon && (
+                                    <>
+                                      <BlinkingRedDot />
+                                      <HiOutlineExclamationTriangle className="w-3.5 h-3.5 text-rose-600 animate-pulse shrink-0" />
+                                    </>
+                                  )}
+                                  <span
+                                    className={`text-xs font-mono ${
+                                      expMeta.isExpiringSoon
+                                        ? 'text-rose-700 font-bold'
+                                        : 'text-slate-700 font-medium'
+                                    }`}
+                                  >
+                                    {expMeta.formattedDate}
+                                  </span>
+                                </div>
+                                {expMeta.isExpiringSoon && (
+                                  <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-600 text-white animate-pulse">
+                                    {expMeta.isExpired
+                                      ? 'Expired'
+                                      : expMeta.daysLeft <= 0
+                                      ? 'Expires Today'
+                                      : `${expMeta.daysLeft}d left`}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-400">Not set</span>
+                            )}
                           </td>
                           <td className="py-3 px-3 lg:px-4">
                             <span

@@ -7,9 +7,11 @@ import {
   HiOutlineBuildingOffice2, 
   HiOutlinePencilSquare, 
   HiOutlineTrash, 
-  HiOutlineXMark 
+  HiOutlineXMark,
+  HiOutlineExclamationTriangle,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
+import { BlinkingRedDot } from '../../../components/SubscriptionExpiryBadge';
 
 const OfficesManager = () => {
   const queryClient = useQueryClient();
@@ -332,25 +334,34 @@ const OfficesManager = () => {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2 mb-1.5">
+                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                               isExpired
-                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                ? 'bg-rose-50 text-rose-700 border-rose-300'
                                 : comp.status === 'Active'
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-amber-50 text-amber-700 border-amber-200'
                             }`}
                           >
+                            {isExpired && <BlinkingRedDot />}
                             {isExpired ? 'Expired' : comp.status}
                           </span>
                           {remainingDays !== null && !isExpired && (
-                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${
-                              remainingDays <= 5
-                                ? 'bg-amber-50 text-amber-700 border-amber-200 animate-pulse'
-                                : 'bg-slate-100 text-slate-600 border-slate-200'
-                            }`}>
-                              {remainingDays} days left
+                            <span
+                              className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                remainingDays <= 5
+                                  ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200'
+                              }`}
+                            >
+                              {remainingDays <= 5 && (
+                                <>
+                                  <BlinkingRedDot />
+                                  <HiOutlineExclamationTriangle className="w-3 h-3 text-rose-600" />
+                                </>
+                              )}
+                              {remainingDays <= 0 ? 'Expires today' : `${remainingDays} days left`}
                             </span>
                           )}
                         </div>
@@ -363,7 +374,16 @@ const OfficesManager = () => {
                           </div>
                           <div className="text-slate-500 flex items-center justify-between gap-2">
                             <span>Expires:</span>
-                            <span className={`font-medium font-mono ${isExpired ? 'text-rose-600 font-bold' : 'text-slate-700'}`}>
+                            <span
+                              className={`font-medium font-mono inline-flex items-center gap-1 ${
+                                isExpired || (remainingDays !== null && remainingDays <= 5)
+                                  ? 'text-rose-600 font-bold'
+                                  : 'text-slate-700'
+                              }`}
+                            >
+                              {(isExpired || (remainingDays !== null && remainingDays <= 5)) && (
+                                <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
+                              )}
                               {expiryDate ? expiryDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A'}
                             </span>
                           </div>

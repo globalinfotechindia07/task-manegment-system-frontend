@@ -1,7 +1,8 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, getRoleDashboard } from '../context/AuthContext';
 
 const ROUTE_SUBMENU_MAP = [
+  { prefix: '/ticket-solver', id: 'ticket_solver_dashboard' },
   { prefix: '/admin/projects', id: 'work_projects' },
   { prefix: '/projects', id: 'work_projects' },
   { prefix: '/user/projects', id: 'work_projects' },
@@ -48,6 +49,7 @@ const ROUTE_SUBMENU_MAP = [
   { prefix: '/company-support', id: 'support_company' },
   { prefix: '/software-support', id: 'support_software' },
   { prefix: '/support-tickets', id: 'support_system' },
+  { prefix: '/government-updates', id: 'gov_updates' },
 ];
 
 const ProtectedRoute = ({ allowedRoles, requiredPermission, children }) => {
@@ -133,7 +135,7 @@ const ProtectedRoute = ({ allowedRoles, requiredPermission, children }) => {
   }
 
   if (!hasAccess) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to={getRoleDashboard(user)} replace />;
   }
 
   return children ? children : <Outlet />;

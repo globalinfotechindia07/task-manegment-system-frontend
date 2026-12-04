@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../../api/axios';
 import { API_BASE_URL } from '../../../config';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 import {
   HiOutlineSparkles,
   HiOutlineDocumentChartBar,
@@ -440,6 +441,7 @@ const PayrollSettings = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
+      <ModuleComplianceAlert moduleKey="payroll" />
       {/* ===================== PAGE HEADER ===================== */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">

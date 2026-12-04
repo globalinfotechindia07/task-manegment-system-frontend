@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import AnnouncementsWidget from '../../../components/AnnouncementsWidget';
+import SubscriptionExpiryBadge from '../../../components/SubscriptionExpiryBadge';
 import {
   HiOutlineUsers,
   HiOutlineClipboardDocumentList,
@@ -203,13 +204,18 @@ const TeamLeadDashboard = () => {
   return (
     <div className="w-full max-w-full space-y-4 sm:space-y-6">
       {/* ===================== HEADER ===================== */}
-      <div className={`${tokens.card} p-4 sm:p-6`}>
-        <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
-          Team Operations Dashboard
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Welcome back, <strong className="text-slate-700">{user?.name}</strong>. Real-time tracking of team members and deliverables.
-        </p>
+      <div className={`${tokens.card} p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3`}>
+        <div>
+          <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Team Operations Dashboard
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Welcome back, <strong className="text-slate-700">{user?.name}</strong>. Real-time tracking of team members and deliverables.
+          </p>
+        </div>
+        <div className="shrink-0">
+          <SubscriptionExpiryBadge variant="light" />
+        </div>
       </div>
 
       {/* ===================== KPI CARDS ===================== */}

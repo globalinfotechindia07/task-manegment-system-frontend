@@ -28,10 +28,15 @@ import PlansManager from './pages/super-admin/plans';
 import SuperAdminCMS from './pages/super-admin/cms';
 import AuditLogs from './pages/super-admin/audit-logs';
 import SuperAdminTickets from './pages/super-admin/tickets';
+import SuperAdminDirectMessages from './pages/super-admin/direct-messages';
+import SuperAdminPermissionRequests from './pages/super-admin/permission-requests';
+import SuperAdminGovernmentUpdates from './pages/super-admin/government-updates';
 import SuperAdminBilling from './pages/super-admin/billing';
 import SupportTickets from './pages/common/SupportTickets';
 import CompanySupport from './pages/common/CompanySupport';
 import SoftwareSupport from './pages/common/SoftwareSupport';
+import TicketSolverDashboard from './pages/ticket-solver';
+import GovernmentUpdates from './pages/common/GovernmentUpdates';
 
 // Admin Pages
 import AdminDashboard from './pages/admin/dashboard';
@@ -128,6 +133,8 @@ const App = () => {
             <Route path="/support-tickets" element={<SupportTickets />} />
             <Route path="/company-support" element={<CompanySupport />} />
             <Route path="/software-support" element={<SoftwareSupport />} />
+            <Route path="/ticket-solver" element={<TicketSolverDashboard />} />
+            <Route path="/government-updates" element={<GovernmentUpdates />} />
             <Route path="/client/portal" element={<ClientPortal />} />
             <Route path="/client/projects" element={<ClientPortal />} />
             <Route path="/client/invoices" element={<ClientPortal />} />
@@ -143,6 +150,9 @@ const App = () => {
             <Route path="/super-admin/plans" element={<PlansManager />} />
             <Route path="/super-admin/billing" element={<SuperAdminBilling />} />
             <Route path="/super-admin/cms" element={<SuperAdminCMS />} />
+            <Route path="/super-admin/direct-messages" element={<SuperAdminDirectMessages />} />
+            <Route path="/super-admin/permission-requests" element={<SuperAdminPermissionRequests />} />
+            <Route path="/super-admin/government-updates" element={<SuperAdminGovernmentUpdates />} />
             <Route path="/super-admin/audit-logs" element={<AuditLogs />} />
             <Route path="/super-admin/tickets" element={<SuperAdminTickets />} />
             <Route path="/super-admin/profile" element={<Profile />} />

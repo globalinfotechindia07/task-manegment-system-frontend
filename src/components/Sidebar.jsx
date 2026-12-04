@@ -43,6 +43,9 @@ import {
   HiOutlineServer,
   HiOutlineMagnifyingGlass,
   HiOutlineBookOpen,
+  HiOutlineChatBubbleBottomCenterText,
+  HiOutlineKey,
+  HiOutlineScale,
 } from 'react-icons/hi2';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
@@ -119,6 +122,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             { name: 'Offices & Branches', path: '/super-admin/offices', icon: HiOutlineBuildingOffice2 },
             { name: 'Subscription Plans', path: '/super-admin/plans', icon: HiOutlineCreditCard },
             { name: 'Platform Billing & Invoices', path: '/super-admin/billing', icon: HiOutlineBanknotes },
+            { name: 'Access Permission Requests', path: '/super-admin/permission-requests', icon: HiOutlineKey },
           ],
         },
         {
@@ -128,6 +132,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           section: 'Platform Operations',
           children: [
             { name: 'Website CMS & Gateway', path: '/super-admin/cms', icon: HiOutlineGlobeAlt },
+            { name: 'Direct Messages', path: '/super-admin/direct-messages', icon: HiOutlineChatBubbleBottomCenterText },
+            { name: 'Govt Rules & Compliance', path: '/super-admin/government-updates', icon: HiOutlineScale },
             { name: 'Audit Logs & Security', path: '/super-admin/audit-logs', icon: HiOutlineCommandLine },
             { name: 'Support Tickets Desk', path: '/super-admin/tickets', icon: HiOutlineLifebuoy },
           ],
@@ -139,11 +145,6 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           section: 'Enterprise Management',
           children: [
             { name: 'E-Agreements & Contracts', path: '/admin/e-agreements', icon: HiOutlineDocumentCheck },
-            { name: 'Reports & Export Hub', path: '/admin/reports-center', icon: HiOutlineDocumentArrowDown },
-            { name: 'Employee Documents Hub', path: '/admin/documents', icon: HiOutlineFolderArrowDown },
-            { name: 'Salary Process & Status', path: '/salary-process', icon: HiOutlineBanknotes },
-            { name: 'Company Time Logs', path: '/time-tracker', icon: HiOutlineClock },
-            { name: 'Company Backup & Restore', path: '/admin/backup', icon: HiOutlineServer },
           ],
         },
         {
@@ -247,6 +248,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             { name: 'E-Agreements & Contracts', path: '/admin/e-agreements', icon: HiOutlineDocumentCheck },
             { name: 'Document Management', path: '/admin/documents', icon: HiOutlineFolderArrowDown },
             { name: 'Reports & Export Hub', path: '/admin/reports-center', icon: HiOutlineDocumentArrowDown },
+            { name: 'Govt Rules & Compliance', path: '/government-updates', icon: HiOutlineScale },
           ],
         },
         {
@@ -280,7 +282,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
 
     let dashboardPath = '/admin/dashboard';
     if (!isAdmin) {
-      if (r === 'hr manager' || r === 'hr' || r.includes('human resource')) {
+      if (r === 'ticket solver' || r === 'support agent') {
+        dashboardPath = '/ticket-solver';
+      } else if (r === 'hr manager' || r === 'hr' || r.includes('human resource')) {
         dashboardPath = '/hr/dashboard';
       } else if (r === 'team head' || r === 'team lead' || r.includes('lead')) {
         dashboardPath = '/team-lead/dashboard';
@@ -666,8 +670,16 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       });
     }
 
-    // 4.3 Help & Support (Manual, Company Support, Software Support, Ticket Desk)
+    // 4.3 Help & Support (Manual, Ticket Solver Console, Company Support, Software Support, Ticket Desk)
+    const isTicketSolver = r === 'ticket solver' || r === 'support agent';
     const supportChildren = [];
+    if (hasSubmenuAccess('ticket_solver_dashboard', isTicketSolver)) {
+      supportChildren.push({
+        name: 'Ticket Solver Desk & Access',
+        path: '/ticket-solver',
+        icon: HiOutlineShieldCheck,
+      });
+    }
     if (hasSubmenuAccess('self_user_manual', true)) {
       supportChildren.push({
         name: 'User Manual & Operating Guide',
@@ -694,6 +706,13 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         name: 'System Support Desk',
         path: '/support-tickets',
         icon: HiOutlineLifebuoy,
+      });
+    }
+    if (hasSubmenuAccess('gov_updates', true)) {
+      supportChildren.push({
+        name: 'Govt Rules & Compliance',
+        path: '/government-updates',
+        icon: HiOutlineScale,
       });
     }
     if (supportChildren.length > 0) {

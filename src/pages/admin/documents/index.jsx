@@ -7,6 +7,7 @@ import api from '../../../api/axios';
 import { API_BASE_URL } from '../../../config';
 import { useAuth } from '../../../context/AuthContext';
 import useViewMode from '../../../hooks/useViewMode';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 import {
   HiOutlineDocumentCheck,
   HiOutlineFolderArrowDown,
@@ -610,6 +611,7 @@ const AdminDocumentsManagement = () => {
 
   return (
     <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+      <ModuleComplianceAlert moduleKey="documents" />
       {/* Top Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-6 lg:p-8 shadow-xl border border-indigo-900/40">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">

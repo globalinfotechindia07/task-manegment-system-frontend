@@ -67,10 +67,13 @@ const CompanySupport = () => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { socket } = useSocket();
+  const isTicketSolver = ['ticket solver', 'support agent'].includes(
+    (user?.role || '').trim().toLowerCase()
+  );
 
   // Selected ticket & views
   const [selectedTicketId, setSelectedTicketId] = useState(null);
-  const [viewFilter, setViewFilter] = useState('all'); // 'all', 'my', 'assigned', 'active', 'resolved'
+  const [viewFilter, setViewFilter] = useState(isTicketSolver ? 'assigned' : 'all'); // 'all', 'my', 'assigned', 'active', 'resolved'
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -524,13 +527,15 @@ const CompanySupport = () => {
             </span>
           </Link>
 
-          <Link
-            to="/support-tickets"
-            className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <HiOutlineGlobeAlt className="w-4 h-4 text-slate-400" />
-            <span>System Support</span>
-          </Link>
+          {(user?.role === 'Admin' || user?.role === 'Super Admin' || user?.permissions?.submenus?.support_system) && (
+            <Link
+              to="/support-tickets"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <HiOutlineGlobeAlt className="w-4 h-4 text-slate-400" />
+              <span>System Support</span>
+            </Link>
+          )}
         </div>
 
         <div className="text-right hidden xl:block pr-3">
@@ -563,13 +568,15 @@ const CompanySupport = () => {
             Refresh
           </button>
 
-          <button
-            onClick={() => setIsRaiseModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <HiOutlinePlus className="w-4 h-4" />
-            Raise Internal Ticket
-          </button>
+          {!isTicketSolver && (
+            <button
+              onClick={() => setIsRaiseModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <HiOutlinePlus className="w-4 h-4" />
+              Raise Internal Ticket
+            </button>
+          )}
         </div>
       </div>
 
@@ -637,13 +644,20 @@ const CompanySupport = () => {
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* View Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-          {[
-            { id: 'all', label: 'All Tickets' },
-            { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
-            { id: 'my', label: 'My Tickets', badge: stats.myRaised },
-            { id: 'active', label: 'Active In Progress' },
-            { id: 'resolved', label: 'Resolved / Closed' },
-          ].map((tab) => (
+          {(isTicketSolver
+            ? [
+                { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
+                { id: 'active', label: 'Active In Progress' },
+                { id: 'resolved', label: 'Resolved / Closed' },
+              ]
+            : [
+                { id: 'all', label: 'All Tickets' },
+                { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
+                { id: 'my', label: 'My Tickets', badge: stats.myRaised },
+                { id: 'active', label: 'Active In Progress' },
+                { id: 'resolved', label: 'Resolved / Closed' },
+              ]
+          ).map((tab) => (
             <button
               key={tab.id}
               onClick={() => setViewFilter(tab.id)}
@@ -831,16 +845,18 @@ const CompanySupport = () => {
                       <option value="Closed">Status: Closed</option>
                     </select>
 
-                    <button
-                      onClick={() => {
-                        setNewAssigneeId(selectedTicket.assignedTo?._id || selectedTicket.assignedTo || '');
-                        setIsReassignModalOpen(true);
-                      }}
-                      className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                      title="Re-assign to another team member"
-                    >
-                      Reassign
-                    </button>
+                    {!isTicketSolver && (
+                      <button
+                        onClick={() => {
+                          setNewAssigneeId(selectedTicket.assignedTo?._id || selectedTicket.assignedTo || '');
+                          setIsReassignModalOpen(true);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                        title="Re-assign to another team member"
+                      >
+                        Reassign
+                      </button>
+                    )}
 
                     {selectedTicket.status !== 'Resolved' && selectedTicket.status !== 'Closed' && (
                       <button

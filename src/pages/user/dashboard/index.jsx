@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import api from '../../../api/axios';
 import AnnouncementsWidget from '../../../components/AnnouncementsWidget';
+import SubscriptionExpiryBadge from '../../../components/SubscriptionExpiryBadge';
 import {
   HiOutlineClipboardDocumentList,
   HiOutlineClock,
@@ -225,7 +226,8 @@ const UserDashboard = () => {
               <span className="text-slate-400">({user?.designation || user?.role})</span>
             </p>
           </div>
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <SubscriptionExpiryBadge variant="light" />
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Active Shift

@@ -29,6 +29,7 @@ import api from '../../../api/axios';
 import UserPermissionsModal from '../../../components/permissions/UserPermissionsModal';
 import StaffDetailsModal from '../../../components/users/StaffDetailsModal';
 import DeactivateStaffModal from '../../../components/users/DeactivateStaffModal';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 
 const fallbackRoleTypes = {
   User: [
@@ -42,6 +43,7 @@ const fallbackRoleTypes = {
   ],
   'Team Head': ['Project Manager', 'Marketing Manager', 'Technical Lead'],
   'HR Manager': ['HR Manager', 'Talent Acquisition'],
+  'Ticket Solver': ['Ticket Solver', 'Support Executive', 'Technical Support', 'Client Support Agent'],
 };
 
 const getRoleStyle = (role) => {
@@ -52,6 +54,8 @@ const getRoleStyle = (role) => {
       return 'bg-purple-50 text-purple-700 border border-purple-200';
     case 'HR Manager':
       return 'bg-pink-50 text-pink-700 border border-pink-200';
+    case 'Ticket Solver':
+      return 'bg-amber-50 text-amber-700 border border-amber-200';
     case 'User':
       return 'bg-blue-50 text-blue-700 border border-blue-200';
     default:
@@ -123,14 +127,20 @@ const UsersPage = () => {
     },
   });
 
-  const availableRoles =
-    rolesData && Array.isArray(rolesData) && rolesData.length > 0
-      ? rolesData.filter((r) => r.name !== 'Super Admin' && r.name !== 'Admin')
-      : [
-        { name: 'User', displayName: 'User' },
-        { name: 'Team Head', displayName: 'Team Head' },
-        { name: 'HR Manager', displayName: 'HR Manager' },
-      ];
+  const availableRoles = (() => {
+    const baseList =
+      rolesData && Array.isArray(rolesData) && rolesData.length > 0
+        ? rolesData.filter((r) => r.name !== 'Super Admin' && r.name !== 'Admin')
+        : [
+            { name: 'User', displayName: 'User' },
+            { name: 'Team Head', displayName: 'Team Head' },
+            { name: 'HR Manager', displayName: 'HR Manager' },
+          ];
+    if (!baseList.some((r) => r.name === 'Ticket Solver')) {
+      return [...baseList, { name: 'Ticket Solver', displayName: 'Ticket Solver (Support Only)' }];
+    }
+    return baseList;
+  })();
 
   const { data: settings } = useQuery({
     queryKey: ['settings'],
@@ -263,6 +273,7 @@ const UsersPage = () => {
 
   return (
     <div className="space-y-5 sm:space-y-6">
+      <ModuleComplianceAlert moduleKey="users" />
 
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">

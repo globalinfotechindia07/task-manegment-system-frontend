@@ -149,6 +149,29 @@ export const ROLE_TEMPLATES = [
       settings: { view: false, create: false, edit: false, delete: false },
     },
   },
+  {
+    key: 'Ticket Solver',
+    name: 'Ticket Solver',
+    displayName: 'Ticket Solver / Support Agent',
+    badge: 'Support',
+    icon: HiOutlineShieldCheck,
+    category: 'Ticket Support',
+    desc: 'Restricted to solving and chatting on assigned tickets only. Extra tasks require Super Admin approval.',
+    colorClass: 'emerald',
+    permissions: {
+      users: { view: false, create: false, edit: false, delete: false },
+      projects: { view: false, create: false, edit: false, delete: false },
+      tasks: { view: false, create: false, edit: false, delete: false },
+      attendance: { view: false, create: false, edit: false, delete: false },
+      payroll: { view: false, create: false, edit: false, delete: false },
+      performance: { view: false, create: false, edit: false, delete: false },
+      announcements: { view: false, create: false, edit: false, delete: false },
+      chat: { view: false, create: false, edit: false, delete: false },
+      reports: { view: false, create: false, edit: false, delete: false },
+      documents: { view: false, create: false, edit: false, delete: false },
+      settings: { view: false, create: false, edit: false, delete: false },
+    },
+  },
 ];
 
 /* ============================================================

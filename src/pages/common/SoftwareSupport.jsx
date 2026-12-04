@@ -68,9 +68,13 @@ const SoftwareSupport = () => {
   const { user } = useAuth();
   const { socket } = useSocket();
   const [searchParams, setSearchParams] = useSearchParams();
+  const isTicketSolver = ['ticket solver', 'support agent'].includes(
+    (user?.role || '').trim().toLowerCase()
+  );
 
   // Top navigation sub-tab ('tickets', 'apps', 'docs')
-  const activeMainTab = searchParams.get('tab') || 'tickets';
+  const rawMainTab = searchParams.get('tab') || 'tickets';
+  const activeMainTab = isTicketSolver ? 'tickets' : rawMainTab;
   const setActiveMainTab = (tab) => setSearchParams({ tab });
 
   // Filtering state
@@ -545,13 +549,15 @@ const SoftwareSupport = () => {
             </span>
           </button>
 
-          <Link
-            to="/support-tickets"
-            className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <HiOutlineGlobeAlt className="w-4 h-4 text-slate-400" />
-            <span>System Support</span>
-          </Link>
+          {(user?.role === 'Admin' || user?.role === 'Super Admin' || user?.permissions?.submenus?.support_system) && (
+            <Link
+              to="/support-tickets"
+              className="flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <HiOutlineGlobeAlt className="w-4 h-4 text-slate-400" />
+              <span>System Support</span>
+            </Link>
+          )}
         </div>
 
         <div className="text-right hidden xl:block pr-3">
@@ -587,21 +593,23 @@ const SoftwareSupport = () => {
             Refresh
           </button>
 
-          <button
-            onClick={() => {
-              setEditingApp(null);
-              setAppName('');
-              setSoftwareIdInput('');
-              setAppDescription('');
-              setAppWebhookUrl('');
-              setAppAssignedLead('');
-              setIsRegisterAppModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <HiOutlinePlus className="w-4 h-4" />
-            Register New Software
-          </button>
+          {!isTicketSolver && (
+            <button
+              onClick={() => {
+                setEditingApp(null);
+                setAppName('');
+                setSoftwareIdInput('');
+                setAppDescription('');
+                setAppWebhookUrl('');
+                setAppAssignedLead('');
+                setIsRegisterAppModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <HiOutlinePlus className="w-4 h-4" />
+              Register New Software
+            </button>
+          )}
         </div>
       </div>
 
@@ -665,11 +673,14 @@ const SoftwareSupport = () => {
 
       {/* 4. MAIN TABS (Tickets Queue | Registered Softwares | API Docs) */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-        {[
-          { id: 'tickets', label: 'Tickets Queue', icon: HiOutlineTicket, count: stats.activeTickets },
-          { id: 'apps', label: 'Registered Softwares', icon: HiOutlineComputerDesktop, count: stats.totalSoftwares },
-          { id: 'docs', label: 'REST API Documentation & Code', icon: HiOutlineCodeBracket },
-        ].map((tab) => {
+        {(isTicketSolver
+          ? [{ id: 'tickets', label: 'Assigned Tickets Queue', icon: HiOutlineTicket, count: stats.activeTickets }]
+          : [
+              { id: 'tickets', label: 'Tickets Queue', icon: HiOutlineTicket, count: stats.activeTickets },
+              { id: 'apps', label: 'Registered Softwares', icon: HiOutlineComputerDesktop, count: stats.totalSoftwares },
+              { id: 'docs', label: 'REST API Documentation & Code', icon: HiOutlineCodeBracket },
+            ]
+        ).map((tab) => {
           const IconComp = tab.icon;
           const isActive = activeMainTab === tab.id;
           return (
@@ -786,12 +797,14 @@ const SoftwareSupport = () => {
                         ? 'No external tickets match your filters.'
                         : 'No client applications have pushed tickets to the API yet.'}
                     </p>
-                    <button
-                      onClick={() => setActiveMainTab('docs')}
-                      className="mt-3 text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
-                    >
-                      View API Integration Docs ➔
-                    </button>
+                    {!isTicketSolver && (
+                      <button
+                        onClick={() => setActiveMainTab('docs')}
+                        className="mt-3 text-xs font-semibold text-indigo-600 hover:underline cursor-pointer"
+                      >
+                        View API Integration Docs ➔
+                      </button>
+                    )}
                   </div>
                 ) : (
                   tickets.map((t) => {
@@ -887,15 +900,17 @@ const SoftwareSupport = () => {
                           <option value="Closed">Status: Closed</option>
                         </select>
 
-                        <button
-                          onClick={() => {
-                            setNewAssigneeId(selectedTicket.assignedTo?._id || selectedTicket.assignedTo || '');
-                            setIsAssignModalOpen(true);
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs cursor-pointer"
-                        >
-                          Assign Agent
-                        </button>
+                        {!isTicketSolver && (
+                          <button
+                            onClick={() => {
+                              setNewAssigneeId(selectedTicket.assignedTo?._id || selectedTicket.assignedTo || '');
+                              setIsAssignModalOpen(true);
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs cursor-pointer"
+                          >
+                            Assign Agent
+                          </button>
+                        )}
 
                         {selectedTicket.status !== 'Resolved' && selectedTicket.status !== 'Closed' && (
                           <button

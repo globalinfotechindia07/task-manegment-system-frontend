@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import AnnouncementsWidget from '../../../components/AnnouncementsWidget';
+import SubscriptionExpiryBadge from '../../../components/SubscriptionExpiryBadge';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
@@ -325,6 +327,7 @@ const AdminDashboard = () => {
               <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-slate-800/80 text-slate-300 border border-slate-700">
                 {user?.roleRef?.displayName || user?.role || 'Administrator'}
               </span>
+              <SubscriptionExpiryBadge variant="dark" showRenewLink={isOfficeAdmin} />
               <span className="text-xs text-slate-400 hidden sm:inline">• {currentDateFormatted}</span>
             </div>
 
@@ -428,6 +431,12 @@ const AdminDashboard = () => {
           </Link>
         </div>
       </div>
+
+      {/* ===================== SUBSCRIPTION EXPIRY ALERT BANNER (<= 5 DAYS) ===================== */}
+      <SubscriptionExpiryBadge variant="banner" onlyWhenExpiringSoon showRenewLink={isOfficeAdmin} />
+
+      {/* ===================== MODULE GOVERNMENT RULE ALERTS ===================== */}
+      <ModuleComplianceAlert moduleKey="ALL" maxItems={3} />
 
       {/* ===================== AI INSIGHTS & ANOMALY BANNER ===================== */}
       {(highPriorityTasks > 0 || (documentStats?.pending ?? 0) > 0 || (ticketData?.urgent ?? 0) > 0 || currentlyWorking.length > 0) && (

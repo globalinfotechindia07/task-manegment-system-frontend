@@ -387,10 +387,10 @@ const AgreementCanvasEditor = ({
                   }}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="">-- Select Employee --</option>
+                  <option value="">-- Select Recipient --</option>
                   {employees.map((emp) => (
                     <option key={emp._id} value={emp._id}>
-                      {emp.name} ({emp.role || 'Staff'} • {emp.email})
+                      {emp.name} ({emp.company?.name ? `${emp.company.name} • ` : ''}{emp.role || 'Staff'} • {emp.email})
                     </option>
                   ))}
                 </select>

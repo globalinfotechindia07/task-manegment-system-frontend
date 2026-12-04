@@ -19,6 +19,7 @@ import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
 import AgreementCanvasEditor from '../../../components/e-agreements/AgreementCanvasEditor';
 import AgreementViewerSignModal from '../../../components/e-agreements/AgreementViewerSignModal';
+import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
 
 const getStatusBadge = (status) => {
   switch (status) {
@@ -66,6 +67,9 @@ const EAgreementsHub = () => {
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [viewingAgreement, setViewingAgreement] = useState(null);
 
+  const isSuperAdmin = user?.role === 'Super Admin';
+  const [selectedCompanyFilter, setSelectedCompanyFilter] = useState('all');
+
   const isCreator = useMemo(() => {
     const r = (user?.role || '').toLowerCase();
     return (
@@ -75,15 +79,20 @@ const EAgreementsHub = () => {
   }, [user]);
 
   const { data: employeesResp } = useQuery({
-    queryKey: ['agreementEmployees'],
+    queryKey: ['agreementEmployees', selectedCompanyFilter],
     queryFn: async () => {
-      const { data } = await api.get('/agreements/employees');
+      const params = new URLSearchParams();
+      if (isSuperAdmin && selectedCompanyFilter !== 'all') {
+        params.append('companyId', selectedCompanyFilter);
+      }
+      const { data } = await api.get(`/agreements/employees?${params.toString()}`);
       return data;
     },
     enabled: isCreator,
   });
 
   const employees = employeesResp?.data || [];
+  const companiesList = employeesResp?.companies || [];
   const companyLetterhead = employeesResp?.companyLetterhead || '';
   const companyName = employeesResp?.companyName || '';
 
@@ -92,11 +101,12 @@ const EAgreementsHub = () => {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ['agreementsList', statusFilter, selectedEmployeeFilter],
+    queryKey: ['agreementsList', statusFilter, selectedEmployeeFilter, selectedCompanyFilter],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (statusFilter !== 'all') params.append('status', statusFilter);
       if (selectedEmployeeFilter !== 'all') params.append('employeeId', selectedEmployeeFilter);
+      if (isSuperAdmin && selectedCompanyFilter !== 'all') params.append('companyFilter', selectedCompanyFilter);
       const { data } = await api.get(`/agreements?${params.toString()}`);
       return data?.data || [];
     },
@@ -154,6 +164,7 @@ const EAgreementsHub = () => {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      {!isSuperAdmin && <ModuleComplianceAlert moduleKey="agreements" />}
       {/* Header */}
       <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -242,16 +253,33 @@ const EAgreementsHub = () => {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            {isSuperAdmin && companiesList.length > 0 && (
+              <select
+                value={selectedCompanyFilter}
+                onChange={(e) => {
+                  setSelectedCompanyFilter(e.target.value);
+                  setSelectedEmployeeFilter('all');
+                }}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
+              >
+                <option value="all">All Companies</option>
+                {companiesList.map((comp) => (
+                  <option key={comp._id} value={comp._id}>
+                    {comp.name} ({comp.companyCode})
+                  </option>
+                ))}
+              </select>
+            )}
             {isCreator && (
               <select
                 value={selectedEmployeeFilter}
                 onChange={(e) => setSelectedEmployeeFilter(e.target.value)}
                 className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
               >
-                <option value="all">All Employees</option>
+                <option value="all">{isSuperAdmin ? 'All Recipients' : 'All Employees'}</option>
                 {employees.map((emp) => (
                   <option key={emp._id} value={emp._id}>
-                    {emp.name}
+                    {emp.name}{emp.company?.name ? ` (${emp.company.name})` : ''}
                   </option>
                 ))}
               </select>
@@ -302,6 +330,8 @@ const EAgreementsHub = () => {
                 filteredAgreements.map((agr) => {
                   const isLocked = agr.status === 'Signed' || agr.employeeSignature?.isLocked;
                   const openObjs = (agr.objections || []).filter((o) => o.status === 'Open');
+                  const isIssuedBySuperAdmin = agr.createdBy?.role === 'Super Admin';
+                  const canManageThis = isCreator && (!isIssuedBySuperAdmin || isSuperAdmin);
 
                   return (
                     <tr key={agr._id} className="hover:bg-slate-50/80 transition-colors">
@@ -318,6 +348,11 @@ const EAgreementsHub = () => {
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-slate-900">{agr.employeeName}</div>
                         <div className="text-[11px] text-slate-500">{agr.employeeEmail}</div>
+                        {agr.company?.name && (
+                          <div className="text-[10px] font-semibold text-indigo-600 mt-0.5">
+                            {agr.company.name}
+                          </div>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -369,7 +404,7 @@ const EAgreementsHub = () => {
                             <span>View</span>
                           </button>
 
-                          {isCreator && !isLocked && (
+                          {canManageThis && !isLocked && (
                             <button
                               type="button"
                               onClick={() => handleOpenEdit(agr)}
@@ -389,7 +424,7 @@ const EAgreementsHub = () => {
                             <HiOutlinePrinter className="w-4 h-4" />
                           </button>
 
-                          {isCreator && !isLocked && (
+                          {canManageThis && !isLocked && (
                             <button
                               type="button"
                               onClick={() => {
