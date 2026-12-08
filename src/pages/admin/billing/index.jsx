@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -20,6 +20,8 @@ import {
   HiOutlineQrCode,
   HiOutlineBuildingLibrary,
   HiOutlineArrowPath,
+  HiOutlineSquares2X2,
+  HiOutlineTag,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
 import { useAuth } from '../../../context/AuthContext';
@@ -44,6 +46,13 @@ const AdminBilling = () => {
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [selectedUpgradePlanId, setSelectedUpgradePlanId] = useState('');
   const [isUpgradingPlan, setIsUpgradingPlan] = useState(false);
+
+  // Custom module plan builder states
+  const [isCustomPlanModalOpen, setIsCustomPlanModalOpen] = useState(false);
+  const [customSelectedModules, setCustomSelectedModules] = useState([]);
+  const [customSeatsCount, setCustomSeatsCount] = useState(15);
+  const [customBillingCycle, setCustomBillingCycle] = useState('Monthly');
+  const [isPurchasingCustomPlan, setIsPurchasingCustomPlan] = useState(false);
 
   // 1. Fetch Company Billing Data & Subscription
   const { data: billingData, isLoading, error, refetch: refetchBilling } = useQuery({
@@ -70,6 +79,29 @@ const AdminBilling = () => {
       const { data } = await api.get('/site-content/public');
       return data;
     },
+  });
+
+  // 4. Fetch Platform Modules Catalog (for Custom Plan Builder)
+  const { data: platformModulesData = [] } = useQuery({
+    queryKey: ['platformModulesPublic'],
+    queryFn: async () => {
+      const { data } = await api.get('/modules/public');
+      return data?.modules || [];
+    },
+  });
+
+  // 5. Live Custom Plan Quote Calculation
+  const { data: customQuoteData, isFetching: isQuotingCustom } = useQuery({
+    queryKey: ['customPlanQuote', customSelectedModules, customSeatsCount, customBillingCycle],
+    queryFn: async () => {
+      const { data } = await api.post('/modules/quote', {
+        selectedModuleKeys: customSelectedModules,
+        seatsCount: Math.max(1, Number(customSeatsCount) || 1),
+        billingCycle: customBillingCycle,
+      });
+      return data?.quote || null;
+    },
+    enabled: isCustomPlanModalOpen && customSelectedModules.length > 0,
   });
 
   const gatewayConfig = publicSiteData?.paymentGateway || {};
@@ -146,6 +178,8 @@ const AdminBilling = () => {
     type,
     seatsCount,
     newPlanId,
+    selectedModuleKeys,
+    billingCycle,
     paymentId,
     orderId,
     razorpaySignature,
@@ -167,6 +201,18 @@ const AdminBilling = () => {
         });
         responseData = data;
         toast.success(data.message || `Payment verified! Added ${seatsCount} extra seat(s).`);
+      } else if (type === 'CUSTOM_PLAN') {
+        const { data } = await api.post('/companies/activate-custom-plan', {
+          selectedModuleKeys,
+          seatsCount,
+          billingCycle,
+          paymentId,
+          orderId,
+          razorpaySignature,
+          paymentGateway,
+        });
+        responseData = data;
+        toast.success(data.message || 'Payment verified! Custom module plan activated.');
       } else {
         const { data } = await api.post('/companies/upgrade-plan', {
           newPlanId,
@@ -189,8 +235,9 @@ const AdminBilling = () => {
       });
       setPaymentStatus('success');
 
-      // Refresh billing data so updated seat count & invoice appear immediately
+      // Refresh billing & modules data so updated limits/modules appear immediately
       queryClient.invalidateQueries({ queryKey: ['companyBillingTransactions'] });
+      queryClient.invalidateQueries({ queryKey: ['platformModulesPublic'] });
     } catch (err) {
       console.error('Payment provisioning error:', err);
       setPaymentStatus('failed');
@@ -201,7 +248,14 @@ const AdminBilling = () => {
   };
 
   // Shared live gateway launcher (Cashfree / Razorpay) with Sandbox modal fallback
-  const launchCheckoutFlow = async ({ type, seatsCount, newPlanId, orderData }) => {
+  const launchCheckoutFlow = async ({
+    type,
+    seatsCount,
+    newPlanId,
+    selectedModuleKeys,
+    billingCycle,
+    orderData,
+  }) => {
     if (orderData.mode === 'CASHFREE' && orderData.paymentSessionId) {
       const cfOutcome = await openCashfreeCheckout({
         paymentSessionId: orderData.paymentSessionId,
@@ -212,6 +266,8 @@ const AdminBilling = () => {
           type,
           seatsCount,
           newPlanId,
+          selectedModuleKeys,
+          billingCycle,
           paymentId: orderData.orderId,
           orderId: orderData.orderId,
           paymentGateway: 'Cashfree',
@@ -246,6 +302,8 @@ const AdminBilling = () => {
               type,
               seatsCount,
               newPlanId,
+              selectedModuleKeys,
+              billingCycle,
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               razorpaySignature: response.razorpay_signature,
@@ -270,6 +328,8 @@ const AdminBilling = () => {
       type,
       seatsCount,
       newPlanId,
+      selectedModuleKeys,
+      billingCycle,
       orderData,
     });
     setPaymentStatus('ready');
@@ -333,6 +393,74 @@ const AdminBilling = () => {
     }
   };
 
+  // 2B. Custom Per-Employee Module Plan Builder
+  useEffect(() => {
+    if (isCustomPlanModalOpen && platformModulesData.length > 0 && customSelectedModules.length === 0) {
+      const existingEnabled = Array.isArray(subscription.enabledModules) ? subscription.enabledModules : [];
+      const coreKeys = platformModulesData.filter((m) => m.isCore).map((m) => m.key);
+      const initialKeys =
+        existingEnabled.length > 0
+          ? Array.from(new Set([...existingEnabled, ...coreKeys]))
+          : platformModulesData.map((m) => m.key);
+      setCustomSelectedModules(initialKeys);
+      setCustomSeatsCount(Math.max(1, currentCount || maxLimit || 15));
+      setCustomBillingCycle(subscription.billingCycle === 'Yearly' ? 'Yearly' : 'Monthly');
+    }
+  }, [isCustomPlanModalOpen, platformModulesData, subscription.enabledModules, subscription.billingCycle, currentCount, maxLimit, customSelectedModules.length]);
+
+  const toggleCustomModuleSelection = (mod) => {
+    if (mod.isCore) return;
+    setCustomSelectedModules((prev) =>
+      prev.includes(mod.key) ? prev.filter((k) => k !== mod.key) : [...prev, mod.key]
+    );
+  };
+
+  const handleOpenCustomPlanModal = () => {
+    const coreKeys = platformModulesData.filter((m) => m.isCore).map((m) => m.key);
+    const existingEnabled = Array.isArray(subscription.enabledModules) ? subscription.enabledModules : [];
+    const initialKeys =
+      existingEnabled.length > 0
+        ? Array.from(new Set([...existingEnabled, ...coreKeys]))
+        : platformModulesData.map((m) => m.key);
+    setCustomSelectedModules(initialKeys);
+    setCustomSeatsCount(Math.max(1, currentCount || maxLimit || 15));
+    setCustomBillingCycle(subscription.billingCycle === 'Yearly' ? 'Yearly' : 'Monthly');
+    setIsCustomPlanModalOpen(true);
+  };
+
+  const handleInitiateCustomPlanCheckout = async (e) => {
+    e.preventDefault();
+    if (!customSelectedModules.length) {
+      toast.error('Please select at least one platform module.');
+      return;
+    }
+    const seats = Math.max(1, Number(customSeatsCount) || 1);
+    try {
+      setIsPurchasingCustomPlan(true);
+      const { data: orderData } = await api.post('/companies/create-checkout-order', {
+        type: 'CUSTOM_PLAN',
+        seatsCount: seats,
+        selectedModuleKeys: customSelectedModules,
+        billingCycle: customBillingCycle,
+        gateway: selectedGateway || undefined,
+      });
+
+      setIsCustomPlanModalOpen(false);
+      await launchCheckoutFlow({
+        type: 'CUSTOM_PLAN',
+        seatsCount: seats,
+        selectedModuleKeys: customSelectedModules,
+        billingCycle: customBillingCycle,
+        orderData,
+      });
+    } catch (err) {
+      console.error('Failed to initiate custom plan checkout:', err);
+      toast.error(err.response?.data?.message || 'Could not start custom plan checkout. Please try again.');
+    } finally {
+      setIsPurchasingCustomPlan(false);
+    }
+  };
+
   // 3. User authorizes payment inside the Payment Gateway Modal
   const handleAuthorizeModalPayment = async () => {
     if (!checkoutSession) return;
@@ -362,6 +490,8 @@ const AdminBilling = () => {
         type: checkoutSession.type,
         seatsCount: checkoutSession.seatsCount,
         newPlanId: checkoutSession.newPlanId,
+        selectedModuleKeys: checkoutSession.selectedModuleKeys,
+        billingCycle: checkoutSession.billingCycle,
         paymentId: generatedPayId,
         orderId,
         paymentGateway,
@@ -560,7 +690,15 @@ const AdminBilling = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              onClick={handleOpenCustomPlanModal}
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <HiOutlineSquares2X2 className="w-4 h-4 text-emerald-400" />
+              Build Custom Plan
+            </button>
+
             <button
               onClick={() => setIsAddonModalOpen(true)}
               disabled={remainingAddons <= 0}
@@ -1024,6 +1162,289 @@ const AdminBilling = () => {
                     <>
                       <HiOutlineLockClosed className="w-3.5 h-3.5" />
                       Proceed to Pay & Upgrade Plan
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* ===================== CUSTOM PER-EMPLOYEE MODULE PLAN MODAL ===================== */}
+      {isCustomPlanModalOpen && createPortal(
+        <div
+          className="fixed inset-0 z-1000 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+          onClick={() => setIsCustomPlanModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
+                  <HiOutlineSquares2X2 className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Build Custom Module Subscription</h3>
+                  <p className="text-[11px] text-slate-500">Pick modules & seats (per-employee monthly or discounted yearly billing)</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCustomPlanModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg cursor-pointer"
+              >
+                <HiOutlineXMark className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleInitiateCustomPlanCheckout} className="p-5 overflow-y-auto space-y-4">
+              {/* Billing Cycle & Employee Seats */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
+                    Billing Cycle
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {['Monthly', 'Yearly'].map((cycle) => (
+                      <button
+                        key={cycle}
+                        type="button"
+                        onClick={() => setCustomBillingCycle(cycle)}
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
+                          customBillingCycle === cycle
+                            ? 'bg-slate-900 text-white shadow-xs'
+                            : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                        }`}
+                      >
+                        <span>{cycle}</span>
+                        {cycle === 'Yearly' && (
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">
+                            Save
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
+                    Employee Seats
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCustomSeatsCount((prev) => Math.max(1, Number(prev) - 1))}
+                      className="w-8 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      max={10000}
+                      value={customSeatsCount}
+                      onChange={(e) => setCustomSeatsCount(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-900 text-center"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCustomSeatsCount((prev) => Number(prev) + 5)}
+                      className="px-2.5 h-8 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer"
+                    >
+                      +5
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modules Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Select Platform Modules ({customSelectedModules.length}/{platformModulesData.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCustomSelectedModules(platformModulesData.map((m) => m.key))}
+                    className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                  >
+                    Select All Modules
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {platformModulesData.map((mod) => {
+                    const isSelected = customSelectedModules.includes(mod.key);
+                    const baseRate = Number(mod.pricePerEmployee) || 0;
+                    const modOff = Number(mod.discountPercent) || 0;
+                    const yrOff = customBillingCycle === 'Yearly' ? Number(mod.yearlyDiscountPercent) || 0 : 0;
+                    const afterMod = baseRate * (1 - modOff / 100);
+                    const effectiveRate = Math.round(afterMod * (1 - yrOff / 100) * 100) / 100;
+
+                    return (
+                      <div
+                        key={mod.key}
+                        onClick={() => toggleCustomModuleSelection(mod)}
+                        className={`p-3 rounded-xl border-2 transition cursor-pointer flex flex-col justify-between gap-2 ${
+                          isSelected
+                            ? 'border-indigo-600 bg-indigo-50/40'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        } ${mod.isCore ? 'opacity-95' : ''}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-xs font-bold text-slate-900 truncate">{mod.name}</span>
+                              {mod.isCore && (
+                                <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-bold uppercase">
+                                  Core
+                                </span>
+                              )}
+                            </div>
+                            {mod.description && (
+                              <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{mod.description}</p>
+                            )}
+                          </div>
+                          {isSelected && <HiOutlineCheckCircle className="w-5 h-5 text-indigo-600 shrink-0" />}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                          <span className="text-slate-500 font-medium">
+                            {(mod.menus || []).length} Menu{(mod.menus || []).length === 1 ? '' : 's'}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {effectiveRate < baseRate && (
+                              <span className="line-through text-slate-400 font-mono">₹{baseRate}</span>
+                            )}
+                            <span className="font-mono font-bold text-slate-900">
+                              {effectiveRate > 0 ? `₹${effectiveRate}/emp/mo` : 'Included'}
+                            </span>
+                            {(modOff > 0 || yrOff > 0) && baseRate > 0 && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">
+                                <HiOutlineTag className="w-2.5 h-2.5" />
+                                {modOff > 0 ? `${modOff}%` : ''}{modOff > 0 && yrOff > 0 ? '+' : ''}{yrOff > 0 ? `${yrOff}% Yr` : ''} OFF
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Live Quote Breakdown */}
+              <div className="p-3.5 bg-indigo-50/70 border border-indigo-200 rounded-xl space-y-1.5 text-indigo-950">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-slate-800">
+                    Billing Summary ({customSeatsCount} Seats × {customBillingCycle}):
+                  </span>
+                  <span className="font-mono font-bold text-indigo-700">
+                    {isQuotingCustom
+                      ? 'Calculating...'
+                      : `₹${(customQuoteData?.perEmployeeMonthlyEffective ?? 0).toLocaleString('en-IN')}/emp/mo`}
+                  </span>
+                </div>
+                {customQuoteData && (
+                  <>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-600">
+                        Gross Price ({customQuoteData.months} mo):
+                      </span>
+                      <span className="font-mono font-medium">
+                        ₹{(customQuoteData.grossSubtotal || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    {customQuoteData.totalDiscountAmount > 0 && (
+                      <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
+                        <span>Module &amp; Cycle Discount Savings:</span>
+                        <span className="font-mono">
+                          -₹{customQuoteData.totalDiscountAmount.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-600">Taxable Subtotal:</span>
+                      <span className="font-mono font-medium">
+                        ₹{(customQuoteData.basePrice || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-600">GST (18%):</span>
+                      <span className="font-mono font-medium">
+                        ₹{(customQuoteData.gstAmount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="pt-2 border-t border-indigo-200 flex items-center justify-between font-bold text-sm">
+                      <span className="text-slate-900">Total Payable Now:</span>
+                      <span className="font-mono text-indigo-700 text-base">
+                        ₹{(customQuoteData.totalAmount || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {availableGateways.length > 0 && (
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                    Payment Gateway
+                  </span>
+                  {availableGateways.length > 1 ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      {availableGateways.map((gw) => (
+                        <button
+                          key={gw}
+                          type="button"
+                          onClick={() => setPreferredGateway(gw)}
+                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
+                            selectedGateway === gw
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                          }`}
+                        >
+                          Pay via {gw}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-xs text-slate-700">
+                      <span className="font-semibold capitalize">{selectedGateway} Secure Checkout</span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                        Active
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsCustomPlanModalOpen(false)}
+                  className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!customSelectedModules.length || isPurchasingCustomPlan || isQuotingCustom}
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white rounded-lg text-xs font-semibold shadow-xs cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  {isPurchasingCustomPlan ? (
+                    <>
+                      <HiOutlineArrowPath className="w-3.5 h-3.5 animate-spin" />
+                      Loading Payment...
+                    </>
+                  ) : (
+                    <>
+                      <HiOutlineLockClosed className="w-3.5 h-3.5 text-emerald-400" />
+                      Pay &amp; Activate Custom Plan
                     </>
                   )}
                 </button>

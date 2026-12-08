@@ -22,10 +22,23 @@ const PlansManager = () => {
     billingCycle: 'Monthly',
     maxEmployees: 15,
     durationDays: 30,
+    discountPercent: 0,
+    originalPrice: 0,
+    perEmployeePricing: false,
+    includedModules: [],
     features: '',
     description: '',
     isActive: true
   });
+
+  const { data: platformModulesData } = useQuery({
+    queryKey: ['platformModulesPublic'],
+    queryFn: async () => {
+      const { data } = await api.get('/modules/public');
+      return data?.modules || [];
+    },
+  });
+  const platformModules = platformModulesData || [];
 
   const { data: plans, isLoading } = useQuery({
     queryKey: ['plansList'],
@@ -92,6 +105,10 @@ const PlansManager = () => {
       billingCycle: 'Monthly',
       maxEmployees: 15,
       durationDays: 30,
+      discountPercent: 0,
+      originalPrice: 0,
+      perEmployeePricing: false,
+      includedModules: platformModules.map((m) => m.key),
       features: '',
       description: '',
       isActive: true
@@ -111,11 +128,41 @@ const PlansManager = () => {
       billingCycle: plan.billingCycle || 'Monthly',
       maxEmployees: plan.maxEmployees,
       durationDays: plan.durationDays || 30,
+      discountPercent: plan.discountPercent || 0,
+      originalPrice: plan.originalPrice || 0,
+      perEmployeePricing: Boolean(plan.perEmployeePricing),
+      includedModules:
+        Array.isArray(plan.includedModules) && plan.includedModules.length > 0
+          ? plan.includedModules
+          : platformModules.map((m) => m.key),
       features: Array.isArray(plan.features) ? plan.features.join('\n') : '',
       description: plan.description || '',
       isActive: plan.isActive !== false
     });
     setIsModalOpen(true);
+  };
+
+  const handleAutoCalculatePlanPrice = async () => {
+    try {
+      const { data } = await api.post('/modules/quote', {
+        selectedModuleKeys: formData.includedModules,
+        seatsCount: formData.maxEmployees,
+        billingCycle: formData.billingCycle,
+        extraDiscountPercent: formData.discountPercent || 0,
+      });
+      if (data?.quote) {
+        setFormData((prev) => ({
+          ...prev,
+          price: data.quote.basePrice,
+          originalPrice: data.quote.grossSubtotal,
+          durationDays: data.quote.durationDays,
+          perEmployeePricing: true,
+        }));
+        toast.success(`Calculated ₹${data.quote.basePrice.toLocaleString('en-IN')} (${data.quote.billingCycle}) from selected modules!`);
+      }
+    } catch {
+      toast.error('Failed to compute price from modules');
+    }
   };
 
   const handleSubmit = (e) => {
@@ -203,9 +250,19 @@ const PlansManager = () => {
                 <p className="text-xs text-slate-500 min-h-[32px]">{plan.description || 'Full-featured enterprise plan.'}</p>
 
                 {/* Price Display */}
-                <div className="mt-4 mb-4 pb-4 border-b border-slate-100 flex items-baseline gap-1">
+                <div className="mt-4 mb-4 pb-4 border-b border-slate-100 flex items-baseline gap-2 flex-wrap">
                   <span className="text-3xl font-extrabold text-slate-900">₹{plan.price?.toLocaleString('en-IN')}</span>
+                  {plan.originalPrice > plan.price && (
+                    <span className="text-sm text-slate-400 line-through">
+                      ₹{plan.originalPrice?.toLocaleString('en-IN')}
+                    </span>
+                  )}
                   <span className="text-xs text-slate-500 font-medium">/ {plan.billingCycle?.toLowerCase() || 'month'}</span>
+                  {plan.discountPercent > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      {plan.discountPercent}% OFF
+                    </span>
+                  )}
                 </div>
 
                 {/* Quota Highlights */}
@@ -258,7 +315,7 @@ const PlansManager = () => {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setIsModalOpen(false)}></div>
-          <div className="relative bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 my-8">
+          <div className="relative bg-white border border-slate-200 rounded-2xl max-w-xl w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 my-8 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <h3 className="text-lg font-bold text-slate-900">
                 {editingPlan ? 'Edit Subscription Plan' : 'Create New Subscription Plan'}
@@ -281,7 +338,7 @@ const PlansManager = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Price (₹ INR) *</label>
                   <input
@@ -298,7 +355,14 @@ const PlansManager = () => {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Billing Cycle</label>
                   <select
                     value={formData.billingCycle}
-                    onChange={(e) => setFormData({ ...formData, billingCycle: e.target.value })}
+                    onChange={(e) => {
+                      const nextCycle = e.target.value;
+                      setFormData({
+                        ...formData,
+                        billingCycle: nextCycle,
+                        durationDays: nextCycle === 'Yearly' ? 365 : nextCycle === 'Quarterly' ? 90 : 30,
+                      });
+                    }}
                     className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="Monthly">Monthly</option>
@@ -306,7 +370,72 @@ const PlansManager = () => {
                     <option value="Yearly">Yearly</option>
                   </select>
                 </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Plan Off (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="95"
+                    value={formData.discountPercent}
+                    onChange={(e) =>
+                      setFormData({ ...formData, discountPercent: Math.min(95, Math.max(0, Number(e.target.value) || 0)) })
+                    }
+                    className="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
               </div>
+
+              {platformModules.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">
+                      Included Modules (Per-Employee Pricing)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAutoCalculatePlanPrice}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Auto-Calculate from Modules
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-36 overflow-y-auto">
+                    {platformModules.map((mod) => {
+                      const checked = formData.includedModules.includes(mod.key);
+                      return (
+                        <label
+                          key={mod.key}
+                          className={`flex items-center justify-between gap-2 p-2 rounded-lg border text-xs cursor-pointer ${
+                            checked
+                              ? 'bg-indigo-50 border-indigo-400 text-indigo-900 font-semibold'
+                              : 'bg-white border-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5 truncate">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  includedModules: checked
+                                    ? prev.includedModules.filter((k) => k !== mod.key)
+                                    : [...prev.includedModules, mod.key],
+                                }));
+                              }}
+                            />
+                            <span className="truncate">{mod.name}</span>
+                          </span>
+                          <span className="text-[10px] font-mono text-emerald-700 shrink-0">
+                            ₹{mod.pricePerEmployee}/emp
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>

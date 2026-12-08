@@ -27,6 +27,7 @@ import {
 import api from '../../../api/axios';
 import CompanyLetterheadSettings from './CompanyLetterheadSettings';
 import BackupAndRestore from '../backup';
+import CompanyLogoUploader from '../../../components/settings/CompanyLogoUploader';
 
 const SettingsPage = () => {
   const queryClient = useQueryClient();
@@ -330,6 +331,9 @@ const SettingsPage = () => {
           </button>
         )}
       </div>
+
+      {/* ===================== COMPANY LOGO BRANDING ===================== */}
+      <CompanyLogoUploader />
 
       {/* ===================== TABS NAVIGATION ===================== */}
       <div className="flex border-b border-slate-200 gap-2 sm:gap-6">

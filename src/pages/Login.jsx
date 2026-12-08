@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
+import api from '../api/axios';
 import { useAuth, getRoleDashboard } from '../context/AuthContext';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import {
   HiOutlineBuildingOffice2,
   HiOutlineEnvelope,
@@ -51,6 +54,19 @@ const Login = () => {
   const { user, login } = useAuth();
   const navigate = useNavigate();
 
+  const { data: siteContent } = useQuery({
+    queryKey: ['publicSiteContent'],
+    queryFn: async () => {
+      const { data } = await api.get('/site-content/public');
+      return data;
+    },
+    staleTime: 60 * 1000,
+  });
+
+  const platformBranding = siteContent?.branding || {};
+  const platformLogoSrc = platformBranding.logoUrl ? resolveMediaUrl(platformBranding.logoUrl) : '/favicon.png';
+  const platformName = platformBranding.platformName || 'Enterprise ERP';
+
   // If already authenticated, automatically redirect to user's dashboard
   useEffect(() => {
     if (user && user.token) {
@@ -94,12 +110,22 @@ const Login = () => {
           <Link
             to="/"
             aria-label="Back to home"
-            className="inline-flex p-3 bg-indigo-50 rounded-xl border border-indigo-200 mb-3 hover:bg-indigo-100 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+            className={`inline-flex rounded-xl border border-slate-200 mb-3 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 overflow-hidden ${
+              platformLogoSrc ? 'bg-slate-900 hover:opacity-95' : 'p-3 bg-indigo-50 hover:bg-indigo-100'
+            }`}
           >
-            <HiOutlineBuildingOffice2 className="w-7 h-7 sm:w-8 sm:h-8 text-indigo-600" />
+            {platformLogoSrc ? (
+              <img
+                src={platformLogoSrc}
+                alt={platformName}
+                className="w-12 h-12 sm:w-14 sm:h-14 object-cover"
+              />
+            ) : (
+              <HiOutlineBuildingOffice2 className="w-7 h-7 sm:w-8 sm:h-8 text-indigo-600" />
+            )}
           </Link>
           <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-            Enterprise ERP Sign In
+            {platformName} Sign In
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Sign in to your organization or test via public demo accounts

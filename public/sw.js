@@ -3,7 +3,8 @@ self.addEventListener('push', function(event) {
     const data = event.data.json();
     const options = {
       body: data.body,
-      icon: '/vite.svg', // Assuming there's an icon here, or replace with app icon
+      icon: '/favicon.png',
+      badge: '/favicon.png',
       data: {
         url: data.url || '/'
       }

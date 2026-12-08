@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth, getRoleDashboard } from '../context/AuthContext';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import CompanyOnboardingModal from '../components/subscription/CompanyOnboardingModal';
 import ModuleShowcase from '../components/landing/ModuleShowcase';
 import RoleWorkflows from '../components/landing/RoleWorkflows';
@@ -135,6 +136,11 @@ const Landing = () => {
     secondaryCta: 'Access Portal',
   };
 
+  const branding = siteData?.branding || {};
+  const platformLogoSrc = branding.logoUrl ? resolveMediaUrl(branding.logoUrl) : '/favicon.png';
+  const platformName = branding.platformName || 'Global Infotech';
+  const platformTagline = branding.tagline || 'Enterprise Cloud Hub';
+
   const aboutUs = siteData?.aboutUs || {
     badge: 'About Global Infotech',
     title: 'Pioneering Future-Ready Cloud Operating Systems for Growing Enterprises',
@@ -236,27 +242,41 @@ const Landing = () => {
         <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
-            <div className="w-8 h-8 sm:w-11 sm:h-11 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center shadow-md shadow-indigo-600/20 group-hover:scale-105 transition-transform shrink-0">
-              <svg
-                className="w-4 h-4 sm:w-6 sm:h-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+            <div
+              className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 overflow-hidden ${
+                platformLogoSrc
+                  ? 'bg-slate-900 border border-slate-200 shadow-xs'
+                  : 'bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-md shadow-indigo-600/20'
+              }`}
+            >
+              {platformLogoSrc ? (
+                <img
+                  src={platformLogoSrc}
+                  alt={platformName}
+                  className="w-full h-full object-cover"
                 />
-              </svg>
+              ) : (
+                <svg
+                  className="w-4 h-4 sm:w-6 sm:h-6 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                  />
+                </svg>
+              )}
             </div>
             <div className="min-w-0">
               <span className="font-heading font-extrabold text-sm sm:text-lg md:text-xl tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors block truncate">
-                Global Infotech
+                {platformName}
               </span>
               <span className="font-mono-tech text-[8px] sm:text-[10px] font-bold uppercase tracking-widest text-indigo-600 block -mt-0.5 sm:-mt-1 truncate">
-                Enterprise Cloud Hub
+                {platformTagline}
               </span>
             </div>
           </Link>
@@ -1571,11 +1591,25 @@ const Landing = () => {
             {/* Brand */}
             <div className="md:col-span-2">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-heading font-extrabold shadow-md shadow-indigo-600/30">
-                  GI
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden ${
+                    platformLogoSrc
+                      ? 'bg-slate-900'
+                      : 'bg-indigo-600 text-white font-heading font-extrabold shadow-md shadow-indigo-600/30'
+                  }`}
+                >
+                  {platformLogoSrc ? (
+                    <img
+                      src={platformLogoSrc}
+                      alt={platformName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    platformName.slice(0, 2).toUpperCase()
+                  )}
                 </div>
                 <span className="font-heading font-extrabold text-base sm:text-lg text-white">
-                  Global Infotech SaaS
+                  {platformName} SaaS
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-400 mt-3 max-w-sm leading-relaxed">

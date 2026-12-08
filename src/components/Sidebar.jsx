@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
+import api from '../api/axios';
+import { resolveIcon } from '../utils/iconRegistry';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import { API_BASE_URL } from '../config';
 import {
   HiOutlineSquares2X2,
@@ -52,6 +56,33 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   const { user, logout } = useAuth();
   const location = useLocation();
   const { unreadChatsCount, newTasksCount, meetingInvitesCount, getBadgeForPath } = useSocket();
+
+  const { data: platformModules = [] } = useQuery({
+    queryKey: ['platformModulesPublic'],
+    queryFn: async () => {
+      try {
+        const { data } = await api.get('/modules/public');
+        return data?.modules || [];
+      } catch {
+        return [];
+      }
+    },
+    staleTime: 30 * 1000,
+    enabled: Boolean(user),
+  });
+
+  const { data: publicSiteContent } = useQuery({
+    queryKey: ['publicSiteContent'],
+    queryFn: async () => {
+      try {
+        const { data } = await api.get('/site-content/public');
+        return data;
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 60 * 1000,
+  });
 
   const [openMenus, setOpenMenus] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
@@ -121,6 +152,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           children: [
             { name: 'Offices & Branches', path: '/super-admin/offices', icon: HiOutlineBuildingOffice2 },
             { name: 'Subscription Plans', path: '/super-admin/plans', icon: HiOutlineCreditCard },
+            { name: 'Sidebar & Modules Builder', path: '/super-admin/modules', icon: HiOutlineSquares2X2 },
             { name: 'Platform Billing & Invoices', path: '/super-admin/billing', icon: HiOutlineBanknotes },
             { name: 'Access Permission Requests', path: '/super-admin/permission-requests', icon: HiOutlineKey },
           ],
@@ -297,8 +329,130 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
 
     const structure = [];
 
+    const isTicketSolver = r === 'ticket solver' || r === 'support agent';
+
+    // Dynamic Modules / Menus / Submenus driven by Super Admin Platform Builder
+    if (Array.isArray(platformModules) && platformModules.length > 0) {
+      const evaluateRule = (rule) => {
+        switch (rule) {
+          case 'admin_only':
+            return isAdmin;
+          case 'all_staff':
+            return true;
+          case 'ticket_solver':
+            return isTicketSolver;
+          case 'perm_projects_or_staff':
+            return (
+              isAdmin ||
+              perms.projects?.view ||
+              r === 'user' ||
+              r === 'employee' ||
+              r === 'team head' ||
+              r.includes('lead')
+            );
+          case 'perm_sprints':
+            return isAdmin || perms.sprints?.view || perms.projects?.view || perms.tasks?.view;
+          case 'perm_tasks':
+            return isAdmin || perms.tasks?.view;
+          case 'perm_reports':
+            return isAdmin || perms.reports?.view;
+          case 'perm_crm':
+            return isAdmin || perms.crm?.view;
+          case 'perm_agreements':
+            return (
+              isAdmin ||
+              perms.agreements?.create ||
+              perms.agreements?.edit ||
+              r === 'hr manager' ||
+              r === 'hr'
+            );
+          case 'perm_users':
+            return isAdmin || perms.users?.view;
+          case 'perm_offer_letters':
+            return isAdmin || perms.users?.view || perms.payroll?.view;
+          case 'perm_documents':
+            return isAdmin || perms.documents?.view || perms.users?.view;
+          case 'perm_announcements':
+            return isAdmin || perms.announcements?.view;
+          case 'perm_attendance':
+            return isAdmin || perms.attendance?.view || perms.attendance?.edit;
+          case 'perm_leaves':
+            return isAdmin || perms.attendance?.view || perms.users?.view || perms.leaves?.view;
+          case 'perm_payroll':
+            return isAdmin || perms.payroll?.view;
+          case 'perm_client_portal':
+            return isAdmin || perms.projects?.edit || perms.projects?.create;
+          case 'perm_performance':
+            return isAdmin || perms.performance?.view;
+          case 'perm_chat':
+            return isAdmin || perms.chat?.view;
+          case 'perm_integrations':
+            return isAdmin || perms.settings?.view || perms.integrations?.view;
+          case 'perm_settings':
+            return isAdmin || perms.settings?.view;
+          default:
+            return true;
+        }
+      };
+
+      const companyEnabledModules = user?.company?.subscription?.enabledModules || [];
+      const visibleModules = platformModules.filter(
+        (mod) =>
+          mod.isActive !== false &&
+          (mod.isCore ||
+            companyEnabledModules.length === 0 ||
+            companyEnabledModules.includes(mod.key))
+      );
+
+      structure.push({
+        id: 'dashboard',
+        name: 'Dashboard',
+        path: dashboardPath,
+        icon: HiOutlineSquares2X2,
+        isDirect: true,
+        section: visibleModules[0]?.name || 'Work & Operations',
+      });
+
+      visibleModules.forEach((mod) => {
+        (mod.menus || []).forEach((mn) => {
+          if (mn.isEnabled === false) return;
+          const children = [];
+          (mn.submenus || []).forEach((sub) => {
+            if (sub.isEnabled === false) return;
+            const fallback = evaluateRule(sub.defaultPermissionRule);
+            if (!hasSubmenuAccess(sub.id, fallback)) return;
+            const liveBadge =
+              sub.badgeKey === 'tasks' && newTasksCount > 0
+                ? newTasksCount
+                : sub.badgeKey === 'chat' && unreadChatsCount > 0
+                ? unreadChatsCount
+                : sub.badgeKey === 'meetings' && meetingInvitesCount > 0
+                ? meetingInvitesCount
+                : null;
+            children.push({
+              name: sub.name,
+              path: sub.path,
+              icon: resolveIcon(sub.icon, HiOutlineDocumentText),
+              ...(liveBadge ? { badge: liveBadge } : {}),
+            });
+          });
+          if (children.length > 0) {
+            structure.push({
+              id: mn.id,
+              name: mn.name,
+              icon: resolveIcon(mn.icon, HiOutlineFolder),
+              section: mod.name,
+              children,
+            });
+          }
+        });
+      });
+
+      return structure;
+    }
+
     // ========================================================
-    // SECTION 1: WORK & OPERATIONS
+    // SECTION 1: WORK & OPERATIONS (Static Fallback Before Fetch)
     // ========================================================
     structure.push({
       id: 'dashboard',
@@ -671,7 +825,6 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     }
 
     // 4.3 Help & Support (Manual, Ticket Solver Console, Company Support, Software Support, Ticket Desk)
-    const isTicketSolver = r === 'ticket solver' || r === 'support agent';
     const supportChildren = [];
     if (hasSubmenuAccess('ticket_solver_dashboard', isTicketSolver)) {
       supportChildren.push({
@@ -744,7 +897,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       }
       return menu;
     });
-  }, [user, unreadChatsCount, newTasksCount, meetingInvitesCount, getBadgeForPath]);
+  }, [user, unreadChatsCount, newTasksCount, meetingInvitesCount, getBadgeForPath, platformModules]);
 
   // Flatten all accessible menu items for fast search
   const allSearchableItems = React.useMemo(() => {
@@ -827,23 +980,53 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       >
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 sm:px-5 border-b border-slate-200 bg-white shrink-0">
-          <Link
-            to="/"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-2.5 group min-w-0 flex-1"
-          >
-            <div className="w-9 h-9 rounded-lg bg-indigo-600 group-hover:bg-indigo-700 flex items-center justify-center transition-colors shadow-sm shrink-0">
-              <HiOutlineBuildingOffice2 className="w-5 h-5 text-white" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span className="font-bold text-slate-900 text-sm tracking-tight leading-tight group-hover:text-indigo-600 transition-colors truncate">
-                {user?.company?.name || 'Enterprise'}
-              </span>
-              <span className="text-[10px] text-slate-500 font-mono tracking-wider truncate">
-                {user?.company?.companyCode || 'CORP-ID'}
-              </span>
-            </div>
-          </Link>
+          {(() => {
+            const isSuperAdminRole = (user?.role || '').toLowerCase() === 'super admin';
+            const platformBranding = publicSiteContent?.branding || {};
+            const platformLogoSrc = platformBranding.logoUrl ? resolveMediaUrl(platformBranding.logoUrl) : '/favicon.png';
+            const companyLogoSrc = user?.company?.logo ? resolveMediaUrl(user.company.logo) : '';
+            const brandLogoSrc = isSuperAdminRole ? platformLogoSrc : (companyLogoSrc || platformLogoSrc);
+            const brandTitle = isSuperAdminRole
+              ? platformBranding.platformName || 'Global Infotech'
+              : user?.company?.name || platformBranding.platformName || 'Enterprise';
+            const brandSubtitle = isSuperAdminRole
+              ? 'SUPER ADMIN'
+              : user?.company?.companyCode || 'CORP-ID';
+
+            return (
+              <Link
+                to="/"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2.5 group min-w-0 flex-1"
+              >
+                <div
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors shadow-sm shrink-0 overflow-hidden ${
+                    brandLogoSrc
+                      ? 'bg-white border border-slate-200'
+                      : 'bg-indigo-600 group-hover:bg-indigo-700'
+                  }`}
+                >
+                  {brandLogoSrc ? (
+                    <img
+                      src={brandLogoSrc}
+                      alt={brandTitle}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <HiOutlineBuildingOffice2 className="w-5 h-5 text-white" />
+                  )}
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-slate-900 text-sm tracking-tight leading-tight group-hover:text-indigo-600 transition-colors truncate">
+                    {brandTitle}
+                  </span>
+                  <span className="text-[10px] text-slate-500 font-mono tracking-wider truncate">
+                    {brandSubtitle}
+                  </span>
+                </div>
+              </Link>
+            );
+          })()}
 
           <button
             type="button"

@@ -35,8 +35,8 @@ export const showDesktopNotification = (title, options = {}) => {
 
   try {
     const defaultOptions = {
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: '/favicon.png',
+      badge: '/favicon.png',
       vibrate: [200, 100, 200],
       requireInteraction: false,
       silent: false,

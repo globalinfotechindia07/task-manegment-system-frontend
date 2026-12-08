@@ -11,6 +11,8 @@ import {
   HiOutlineUserGroup,
   HiOutlineMagnifyingGlass,
   HiOutlinePencilSquare,
+  HiOutlinePencil,
+  HiOutlineCheck,
   HiOutlinePaperClip,
   HiOutlineMicrophone,
   HiOutlinePaperAirplane,
@@ -110,8 +112,10 @@ const Chat = () => {
   const queryClient = useQueryClient();
   const [selectedChat, setSelectedChat] = useState(null);
   const [messageText, setMessageText] = useState('');
+  const [editingMessage, setEditingMessage] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const messagesEndRef = useRef(null);
+  const messageInputRef = useRef(null);
 
   // Sync active conversation with layout to hide outer header on mobile
   useEffect(() => {
@@ -218,8 +222,8 @@ const Chat = () => {
         return data;
       }
     },
-    onSuccess: (newMessage) => {
-      queryClient.setQueryData(['chatMessages', selectedChat._id], (old) => {
+    onSuccess: (newMessage, variables) => {
+      queryClient.setQueryData(['chatMessages', selectedChat?._id], (old) => {
         if (!old || !old.pages) return old;
         const exists = old.pages.some((page) => page.some((m) => m._id === newMessage._id));
         if (exists) return old;
@@ -228,13 +232,110 @@ const Chat = () => {
         return { ...old, pages: newPages };
       });
 
-      updateConversationSidebar(selectedChat._id, newMessage);
+      if (selectedChat?._id) {
+        updateConversationSidebar(selectedChat._id, newMessage);
+      }
+      if (variables?.file || variables?.audio) {
+        setSelectedFile(null);
+        setAudioBlob(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      }
+      requestAnimationFrame(() => {
+        messageInputRef.current?.focus({ preventScroll: true });
+      });
+    },
+    onError: (error, variables) => {
+      if (variables?.text && !variables?.file && !variables?.audio) {
+        setMessageText((curr) => (curr ? curr : variables.text));
+      }
+      toast.error(error.response?.data?.message || 'Failed to send message');
+    },
+  });
+
+  const applyUpdatedMessageToCache = useCallback(
+    (updatedMessage) => {
+      if (!updatedMessage?._id) return;
+      const myUserId = user?._id || user?.id;
+      const isGroupMessage = Boolean(updatedMessage.groupId);
+      const senderId =
+        updatedMessage.sender && typeof updatedMessage.sender === 'object'
+          ? updatedMessage.sender._id || updatedMessage.sender.id
+          : updatedMessage.sender;
+      const receiverId =
+        updatedMessage.receiver && typeof updatedMessage.receiver === 'object'
+          ? updatedMessage.receiver._id || updatedMessage.receiver.id
+          : updatedMessage.receiver;
+      const isFromMe = Boolean(
+        myUserId && senderId && String(senderId) === String(myUserId)
+      );
+
+      const conversationId = isGroupMessage
+        ? updatedMessage.groupId
+        : isFromMe
+          ? receiverId
+          : senderId;
+
+      if (conversationId) {
+        queryClient.setQueryData(['chatMessages', conversationId], (old) => {
+          if (!old || !old.pages) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) =>
+              page.map((m) =>
+                String(m._id) === String(updatedMessage._id)
+                  ? { ...m, ...updatedMessage }
+                  : m
+              )
+            ),
+          };
+        });
+
+        queryClient.setQueryData(['chatConversations'], (oldConvos) => {
+          if (!oldConvos) return oldConvos;
+          return oldConvos.map((c) => {
+            if (String(c._id) !== String(conversationId)) return c;
+            const latest = c.latestMessage;
+            const sameMessageId =
+              latest?._id && String(latest._id) === String(updatedMessage._id);
+            const sameTimestamp =
+              latest?.createdAt &&
+              updatedMessage.createdAt &&
+              new Date(latest.createdAt).getTime() ===
+                new Date(updatedMessage.createdAt).getTime();
+            if (!sameMessageId && !sameTimestamp) return c;
+            return {
+              ...c,
+              latestMessage: {
+                ...latest,
+                _id: updatedMessage._id,
+                text: updatedMessage.text,
+                isEdited: Boolean(updatedMessage.isEdited),
+                editedAt: updatedMessage.editedAt || null,
+              },
+            };
+          });
+        });
+      }
+    },
+    [queryClient, user?._id, user?.id]
+  );
+
+  const editMessageMutation = useMutation({
+    mutationFn: async ({ messageId, text }) => {
+      const { data } = await api.put(`/chat/message/${messageId}`, { text });
+      return data;
+    },
+    onSuccess: (updatedMessage) => {
+      applyUpdatedMessageToCache(updatedMessage);
+      setEditingMessage(null);
       setMessageText('');
-      setSelectedFile(null);
-      setAudioBlob(null);
+      requestAnimationFrame(() => {
+        messageInputRef.current?.focus({ preventScroll: true });
+      });
+      toast.success('Message edited');
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || 'Failed to send message');
+      toast.error(error.response?.data?.message || 'Failed to update message');
     },
   });
 
@@ -286,10 +387,13 @@ const Chat = () => {
             ...c,
             unreadCount: incrementUnread ? (c.unreadCount || 0) + 1 : c.unreadCount,
             latestMessage: {
+              _id: newMessage._id,
               text: newMessage.text,
               mediaType: newMessage.mediaType,
               createdAt: newMessage.createdAt,
               sender: newMessage.sender,
+              isEdited: Boolean(newMessage.isEdited),
+              editedAt: newMessage.editedAt || null,
             },
             updatedAt: newMessage.createdAt,
           };
@@ -455,12 +559,14 @@ const Chat = () => {
 
     socket.on('receive_message', handleReceiveMessage);
     socket.on('messages_read', handleMessagesRead);
+    socket.on('message_updated', applyUpdatedMessageToCache);
 
     return () => {
       socket.off('receive_message', handleReceiveMessage);
       socket.off('messages_read', handleMessagesRead);
+      socket.off('message_updated', applyUpdatedMessageToCache);
     };
-  }, [socket, selectedChat, queryClient, user._id]);
+  }, [socket, selectedChat, queryClient, user._id, applyUpdatedMessageToCache]);
 
   /* ---------------- Scroll handling (UNCHANGED) ---------------- */
   const chatContainerRef = useRef(null);
@@ -530,8 +636,65 @@ const Chat = () => {
   /* ---------------- Handlers (UNCHANGED) ---------------- */
   const handleSend = (e) => {
     e.preventDefault();
-    if ((!messageText.trim() && !selectedFile && !audioBlob) || !selectedChat) return;
-    sendMessageMutation.mutate({ text: messageText, file: selectedFile, audio: audioBlob });
+    if (!selectedChat) return;
+
+    // Keep mobile virtual keyboard open across send/edit actions
+    messageInputRef.current?.focus({ preventScroll: true });
+
+    if (editingMessage) {
+      const trimmed = messageText.trim();
+      if (!trimmed || editMessageMutation.isPending) return;
+      if (trimmed === (editingMessage.text || '').trim()) {
+        setEditingMessage(null);
+        setMessageText('');
+        return;
+      }
+      editMessageMutation.mutate({
+        messageId: editingMessage._id,
+        text: trimmed,
+      });
+      requestAnimationFrame(() => {
+        messageInputRef.current?.focus({ preventScroll: true });
+      });
+      return;
+    }
+
+    if ((!messageText.trim() && !selectedFile && !audioBlob) || sendMessageMutation.isPending) {
+      return;
+    }
+
+    const payload = {
+      text: messageText,
+      file: selectedFile,
+      audio: audioBlob,
+    };
+
+    // Clear text synchronously on user gesture so mobile keyboard & IME stay active cleanly
+    if (!selectedFile && !audioBlob) {
+      setMessageText('');
+    }
+    sendMessageMutation.mutate(payload);
+    requestAnimationFrame(() => {
+      messageInputRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleStartEditMessage = (msg) => {
+    if (!msg?._id) return;
+    setEditingMessage(msg);
+    setMessageText(msg.text || '');
+    clearMedia();
+    requestAnimationFrame(() => {
+      messageInputRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMessage(null);
+    setMessageText('');
+    requestAnimationFrame(() => {
+      messageInputRef.current?.focus({ preventScroll: true });
+    });
   };
 
   const handleEditGroup = (e) => {
@@ -736,6 +899,8 @@ const Chat = () => {
                       type="button"
                       onClick={() => {
                         setSelectedChat(chat);
+                        setEditingMessage(null);
+                        setMessageText('');
                         if (chat.unreadCount > 0) {
                           queryClient.setQueryData(['chatConversations'], (old) => {
                             return old?.map((c) =>
@@ -786,6 +951,11 @@ const Chat = () => {
                             {chat.latestMessage.mediaType
                               ? `Sent a ${chat.latestMessage.mediaType}`
                               : chat.latestMessage.text}
+                            {chat.latestMessage.isEdited && (
+                              <span className="ml-1 text-[10px] italic text-amber-600 font-semibold">
+                                (edited)
+                              </span>
+                            )}
                           </p>
                         ) : (
                           <p className="text-xs text-slate-400 italic">
@@ -896,7 +1066,7 @@ const Chat = () => {
                         return (
                           <div
                             key={msg._id || index}
-                            className={`w-full flex items-end gap-1.5 ${isMine ? 'justify-end' : 'justify-start'}`}
+                            className={`group/msg w-full flex items-end gap-1.5 ${isMine ? 'justify-end' : 'justify-start'}`}
                           >
                             <div
                               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex-shrink-0 bg-slate-200 border border-slate-200 flex items-center justify-center overflow-hidden mt-auto ${isMine ? 'order-2' : 'order-1'}`}
@@ -934,12 +1104,31 @@ const Chat = () => {
                                   {senderName}
                                 </span>
                               )}
-                              <div
-                                className={`rounded-2xl px-3 py-2 shadow-sm relative text-xs leading-relaxed ${isMine
-                                  ? 'bg-indigo-600 text-white rounded-br-md'
-                                  : 'bg-white text-slate-800 rounded-bl-md border border-slate-200'
-                                  }`}
-                              >
+                              <div className={`flex items-center gap-1.5 ${isMine ? 'flex-row' : 'flex-row-reverse'}`}>
+                                {isMine && msg.text && !msg.text.includes('Room ID:') && (
+                                  <button
+                                    type="button"
+                                    onPointerDown={(e) => e.preventDefault()}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleStartEditMessage(msg)}
+                                    title="Edit message"
+                                    aria-label="Edit message"
+                                    className={`p-1.5 rounded-full transition-opacity shrink-0 cursor-pointer ${
+                                      editingMessage?._id === msg._id
+                                        ? 'opacity-100 bg-amber-100 text-amber-700'
+                                        : 'opacity-70 sm:opacity-0 sm:group-hover/msg:opacity-100 text-slate-400 hover:text-indigo-600 hover:bg-white shadow-2xs'
+                                    }`}
+                                  >
+                                    <HiOutlinePencil className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                                <div
+                                  className={`rounded-2xl px-3 py-2 shadow-sm relative text-xs leading-relaxed ${
+                                    isMine
+                                      ? 'bg-indigo-600 text-white rounded-br-md'
+                                      : 'bg-white text-slate-800 rounded-bl-md border border-slate-200'
+                                  } ${editingMessage?._id === msg._id ? 'ring-2 ring-amber-400 ring-offset-1' : ''}`}
+                                >
                                 {msg.mediaUrl && (
                                   <div className="mb-1 rounded-xl overflow-hidden max-w-[200px] sm:max-w-xs">
                                     {msg.mediaType === 'image' && (
@@ -1002,11 +1191,25 @@ const Chat = () => {
                                   </div>
                                 )}
                                 <div
-                                  className={`text-[10px] pt-1 flex items-center justify-end gap-1 ${isMine ? 'text-indigo-200' : 'text-slate-400'
+                                  className={`text-[10px] pt-1 flex items-center justify-end gap-1.5 ${isMine ? 'text-indigo-200' : 'text-slate-400'
                                     }`}
                                 >
-                                  {formatTime(msg.createdAt)}
+                                  {msg.isEdited && (
+                                    <span
+                                      title={msg.editedAt ? `Edited at ${formatTime(msg.editedAt)}` : 'Edited'}
+                                      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-semibold leading-none ${
+                                        isMine
+                                          ? 'bg-white/15 text-indigo-50 border border-white/20'
+                                          : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                      }`}
+                                    >
+                                      <HiOutlinePencil className="w-2.5 h-2.5" />
+                                      <span>Edited</span>
+                                    </span>
+                                  )}
+                                  <span>{formatTime(msg.createdAt)}</span>
                                 </div>
+                              </div>
                               </div>
                             </div>
                           </div>
@@ -1018,6 +1221,34 @@ const Chat = () => {
 
                   {/* ---------- INPUT AREA ---------- */}
                   <div className="px-2.5 py-2 sm:px-3 sm:py-2.5 bg-white border-t border-slate-200 flex flex-col gap-1.5 shrink-0 z-10 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]">
+                    {/* Active Edit Message Banner */}
+                    {editingMessage && (
+                      <div className="flex items-center justify-between gap-2 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <HiOutlinePencil className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 block leading-none">
+                              Editing Message
+                            </span>
+                            <p className="text-xs text-slate-700 truncate mt-0.5">
+                              {editingMessage.text}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.preventDefault()}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={handleCancelEdit}
+                          className="p-1 rounded-md text-amber-700 hover:bg-amber-100 shrink-0 cursor-pointer"
+                          aria-label="Cancel edit"
+                          title="Cancel edit (Esc)"
+                        >
+                          <HiOutlineXMark className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+
                     {/* Media preview chip */}
                     {(selectedFile || audioBlob) && (
                       <div className="flex items-center gap-2 bg-indigo-50/80 px-2.5 py-1.5 rounded-lg border border-indigo-100 w-fit max-w-full">
@@ -1055,31 +1286,51 @@ const Chat = () => {
                     )}
 
                     <form onSubmit={handleSend} className="flex gap-1.5 items-center w-full">
-                      <label className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer transition-colors flex-shrink-0">
-                        <input
-                          type="file"
-                          className="hidden"
-                          ref={fileInputRef}
-                          onChange={handleFileChange}
-                        />
-                        <HiOutlinePaperClip className="w-5 h-5" />
-                      </label>
+                      {!editingMessage && (
+                        <label
+                          onPointerDown={(e) => e.preventDefault()}
+                          onMouseDown={(e) => e.preventDefault()}
+                          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer transition-colors flex-shrink-0"
+                        >
+                          <input
+                            type="file"
+                            className="hidden"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                          />
+                          <HiOutlinePaperClip className="w-5 h-5" />
+                        </label>
+                      )}
 
                       <input
+                        ref={messageInputRef}
                         type="text"
+                        enterKeyHint={editingMessage ? 'done' : 'send'}
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape' && editingMessage) {
+                            e.preventDefault();
+                            handleCancelEdit();
+                          }
+                        }}
                         onFocus={handleInputFocus}
                         placeholder={
-                          isRecording ? 'Recording audio…' : 'Type a message…'
+                          isRecording
+                            ? 'Recording audio…'
+                            : editingMessage
+                              ? 'Edit your message…'
+                              : 'Type a message…'
                         }
                         disabled={isRecording}
                         className="flex-1 bg-slate-100/80 border border-slate-200 rounded-full px-4 py-2 sm:py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none min-w-0 disabled:opacity-50 transition-colors"
                       />
 
-                      {!messageText.trim() && !selectedFile && !audioBlob && (
+                      {!editingMessage && !messageText.trim() && !selectedFile && !audioBlob && (
                         <button
                           type="button"
+                          onPointerDown={(e) => e.preventDefault()}
+                          onMouseDown={(e) => e.preventDefault()}
                           onClick={isRecording ? stopRecording : startRecording}
                           className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-colors flex-shrink-0 cursor-pointer ${
                             isRecording
@@ -1094,14 +1345,35 @@ const Chat = () => {
 
                       <button
                         type="submit"
-                        disabled={
-                          (!messageText.trim() && !selectedFile && !audioBlob) ||
-                          sendMessageMutation.isPending
+                        onPointerDown={(e) => e.preventDefault()}
+                        onMouseDown={(e) => e.preventDefault()}
+                        aria-disabled={
+                          editingMessage
+                            ? !messageText.trim() || editMessageMutation.isPending
+                            : (!messageText.trim() && !selectedFile && !audioBlob) ||
+                              sendMessageMutation.isPending
                         }
-                        className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 flex items-center justify-center text-white transition-all active:scale-95 disabled:opacity-40 disabled:active:scale-100 flex-shrink-0 shadow-sm cursor-pointer"
-                        aria-label="Send message"
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white transition-all active:scale-95 flex-shrink-0 shadow-sm cursor-pointer ${
+                          editingMessage
+                            ? 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800'
+                            : 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800'
+                        } ${
+                          (
+                            editingMessage
+                              ? !messageText.trim() || editMessageMutation.isPending
+                              : (!messageText.trim() && !selectedFile && !audioBlob) ||
+                                sendMessageMutation.isPending
+                          )
+                            ? 'opacity-40 active:scale-100'
+                            : ''
+                        }`}
+                        aria-label={editingMessage ? 'Save edited message' : 'Send message'}
                       >
-                        <HiOutlinePaperAirplane className="w-4 h-4 ml-0.5" />
+                        {editingMessage ? (
+                          <HiOutlineCheck className="w-4 h-4" />
+                        ) : (
+                          <HiOutlinePaperAirplane className="w-4 h-4 ml-0.5" />
+                        )}
                       </button>
                     </form>
                   </div>

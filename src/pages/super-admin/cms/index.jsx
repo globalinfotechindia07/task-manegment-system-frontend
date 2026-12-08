@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -20,8 +20,12 @@ import {
   HiOutlineEye,
   HiOutlineEyeSlash,
   HiOutlineMagnifyingGlass,
+  HiOutlinePhoto,
+  HiOutlineArrowUpTray,
+  HiOutlineBuildingOffice2,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
+import { resolveMediaUrl } from '../../../utils/mediaUrl';
 
 const SuperAdminCMS = () => {
   const queryClient = useQueryClient();
@@ -165,6 +169,14 @@ const SuperAdminCMS = () => {
     currency: 'INR'
   });
 
+  const [branding, setBranding] = useState({
+    platformName: 'Global Infotech',
+    tagline: 'Enterprise Cloud Hub',
+    logoUrl: ''
+  });
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState('');
+
   const [aboutUs, setAboutUs] = useState({
     badge: '',
     title: '',
@@ -203,6 +215,11 @@ const SuperAdminCMS = () => {
       cashfreeMode: content.paymentGateway?.cashfreeMode || 'sandbox',
       isEnabled: !!content.paymentGateway?.isEnabled,
       currency: content.paymentGateway?.currency || 'INR'
+    });
+    setBranding({
+      platformName: content.branding?.platformName || 'Global Infotech',
+      tagline: content.branding?.tagline || 'Enterprise Cloud Hub',
+      logoUrl: content.branding?.logoUrl || ''
     });
     setAboutUs({
       badge: content.aboutUs?.badge || '',
@@ -243,6 +260,81 @@ const SuperAdminCMS = () => {
       toast.error(err.response?.data?.message || 'Failed to update content');
     }
   });
+
+  // Upload Platform Logo Mutation
+  useEffect(() => {
+    return () => {
+      if (logoPreview && logoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(logoPreview);
+      }
+    };
+  }, [logoPreview]);
+
+  const uploadLogoMutation = useMutation({
+    mutationFn: async () => {
+      if (!logoFile) {
+        throw new Error('Please choose a logo image file first.');
+      }
+      const formData = new FormData();
+      formData.append('platformLogo', logoFile);
+      formData.append('platformName', branding.platformName || 'Global Infotech');
+      formData.append('tagline', branding.tagline || 'Enterprise Cloud Hub');
+      const { data } = await api.post('/site-content/logo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message || 'Platform logo uploaded successfully!');
+      setBranding((prev) => ({
+        ...prev,
+        logoUrl: data.logoUrl || data.branding?.logoUrl || prev.logoUrl,
+      }));
+      setLogoFile(null);
+      setLogoPreview('');
+      queryClient.invalidateQueries({ queryKey: ['adminSiteContent'] });
+      queryClient.invalidateQueries({ queryKey: ['publicSiteContent'] });
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || err.message || 'Failed to upload platform logo');
+    },
+  });
+
+  const removeLogoMutation = useMutation({
+    mutationFn: async () => {
+      const { data } = await api.delete('/site-content/logo');
+      return data;
+    },
+    onSuccess: (data) => {
+      toast.success(data.message || 'Platform logo removed.');
+      setBranding((prev) => ({ ...prev, logoUrl: '' }));
+      setLogoFile(null);
+      setLogoPreview('');
+      queryClient.invalidateQueries({ queryKey: ['adminSiteContent'] });
+      queryClient.invalidateQueries({ queryKey: ['publicSiteContent'] });
+    },
+    onError: (err) => {
+      toast.error(err.response?.data?.message || 'Failed to remove platform logo');
+    },
+  });
+
+  const handleLogoFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+  };
+
+  const handleSaveBrandingText = (e) => {
+    e.preventDefault();
+    updateMutation.mutate({
+      branding: {
+        platformName: branding.platformName.trim() || 'Global Infotech',
+        tagline: branding.tagline.trim() || 'Enterprise Cloud Hub',
+        logoUrl: branding.logoUrl || '',
+      },
+    });
+  };
 
   const handleSelectGatewayMode = (mode) => {
     setPaymentGateway((prev) => ({
@@ -359,6 +451,7 @@ const SuperAdminCMS = () => {
   }
 
   const tabs = [
+    { id: 'branding', name: 'Platform Logo & Branding', icon: HiOutlinePhoto },
     { id: 'gateway', name: 'Payment Gateways', icon: HiOutlineCreditCard },
     { id: 'faqs', name: 'Website FAQs', icon: HiOutlineQuestionMarkCircle },
     { id: 'privacy', name: 'Privacy Policy', icon: HiOutlineShieldCheck },
@@ -405,6 +498,147 @@ const SuperAdminCMS = () => {
           );
         })}
       </div>
+
+      {/* TAB 0: PLATFORM LOGO & BRANDING */}
+      {activeTab === 'branding' && (
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs max-w-4xl space-y-6 animate-in fade-in">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Platform Logo &amp; Global Identity</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Upload the main platform logo shown on Landing Page, Login, Super Admin Sidebar, and Official Invoices.
+              </p>
+            </div>
+            {(branding.logoUrl || logoPreview) && (
+              <button
+                type="button"
+                onClick={() => removeLogoMutation.mutate()}
+                disabled={removeLogoMutation.isPending}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer disabled:opacity-50"
+              >
+                <HiOutlineTrash className="w-3.5 h-3.5" />
+                Remove Custom Logo
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            {/* Logo Uploader Card */}
+            <div className="md:col-span-5 space-y-3">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Platform Brand Logo
+              </label>
+
+              <div className="border-2 border-dashed border-slate-300 hover:border-indigo-400 rounded-2xl p-5 bg-slate-50/70 text-center space-y-3">
+                <div className="w-24 h-24 mx-auto rounded-2xl bg-slate-900 border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden">
+                  <img
+                    src={logoPreview || (branding.logoUrl ? resolveMediaUrl(branding.logoUrl) : '/favicon.png')}
+                    alt={branding.platformName || 'Platform Logo'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                <div>
+                  <p className="text-xs font-bold text-slate-800 truncate">
+                    {logoFile ? logoFile.name : branding.logoUrl ? 'Custom Platform Logo Active' : 'Default Platform Logo (/favicon.png)'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    PNG, JPG, WebP, or GIF (max 5MB)
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer shadow-2xs">
+                    <HiOutlineArrowUpTray className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>{branding.logoUrl || logoPreview ? 'Choose New Logo' : 'Upload Logo Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={handleLogoFileChange}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {logoFile && (
+                    <button
+                      type="button"
+                      onClick={() => uploadLogoMutation.mutate()}
+                      disabled={uploadLogoMutation.isPending}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer disabled:opacity-50 shadow-xs"
+                    >
+                      <HiOutlineCheck className="w-3.5 h-3.5" />
+                      <span>{uploadLogoMutation.isPending ? 'Uploading...' : 'Save Uploaded Logo'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Platform Title & Tagline Form */}
+            <form onSubmit={handleSaveBrandingText} className="md:col-span-7 space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Platform Brand Name
+                </label>
+                <input
+                  type="text"
+                  value={branding.platformName}
+                  onChange={(e) => setBranding((prev) => ({ ...prev, platformName: e.target.value }))}
+                  placeholder="Global Infotech"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                  Platform Tagline / Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={branding.tagline}
+                  onChange={(e) => setBranding((prev) => ({ ...prev, tagline: e.target.value }))}
+                  placeholder="Enterprise Cloud Hub"
+                  className="w-full bg-white border border-slate-300 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              {/* Live Mini Header Preview */}
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Live Header Preview
+                </span>
+                <div className="flex items-center gap-2.5 bg-white p-2.5 rounded-lg border border-slate-200">
+                  <div className="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
+                    <img
+                      src={logoPreview || (branding.logoUrl ? resolveMediaUrl(branding.logoUrl) : '/favicon.png')}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-slate-900 truncate">
+                      {branding.platformName || 'Global Infotech'}
+                    </div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 truncate">
+                      {branding.tagline || 'Enterprise Cloud Hub'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="submit"
+                  disabled={updateMutation.isPending}
+                  className="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                >
+                  {updateMutation.isPending ? 'Saving...' : 'Save Platform Name & Tagline'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* TAB 1: PAYMENT GATEWAY SETTINGS (RAZORPAY + CASHFREE) */}
       {activeTab === 'gateway' && (

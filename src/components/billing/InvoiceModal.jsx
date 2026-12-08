@@ -6,6 +6,7 @@ import {
   HiOutlineXMark,
   HiOutlineShieldCheck,
 } from 'react-icons/hi2';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const InvoiceModal = ({ isOpen, invoice, onClose }) => {
   // Listen for Escape key to close modal
@@ -109,11 +110,15 @@ const InvoiceModal = ({ isOpen, invoice, onClose }) => {
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between pb-5 border-b-2 border-slate-900 gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-black text-sm shrink-0">
-                  GI
+                <div className="w-9 h-9 rounded-lg border border-slate-200 bg-slate-900 flex items-center justify-center overflow-hidden shrink-0">
+                  <img
+                    src={invoice.seller?.logoUrl ? resolveMediaUrl(invoice.seller.logoUrl) : '/favicon.png'}
+                    alt={invoice.seller?.platformName || 'Platform Logo'}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <span className="text-base sm:text-xl font-black text-slate-900 tracking-tight">
-                  GLOBAL INFOTECH
+                <span className="text-base sm:text-xl font-black text-slate-900 tracking-tight uppercase">
+                  {invoice.seller?.platformName || 'GLOBAL INFOTECH'}
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-slate-600 font-semibold">{invoice.seller?.companyName}</p>
@@ -160,9 +165,18 @@ const InvoiceModal = ({ isOpen, invoice, onClose }) => {
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                 Billed To (Tenant)
               </span>
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">
-                {invoice.buyer?.companyName}
-              </h4>
+              <div className="flex items-center gap-2">
+                {invoice.buyer?.logo && (
+                  <img
+                    src={resolveMediaUrl(invoice.buyer.logo)}
+                    alt={invoice.buyer?.companyName}
+                    className="w-7 h-7 rounded border border-slate-200 bg-white object-contain p-0.5 shrink-0"
+                  />
+                )}
+                <h4 className="text-xs sm:text-sm font-bold text-slate-900 break-words">
+                  {invoice.buyer?.companyName}
+                </h4>
+              </div>
               <p className="text-slate-600 mt-0.5 break-words">{invoice.buyer?.address}</p>
               {invoice.buyer?.location && (
                 <p className="text-slate-500 break-words">Location: {invoice.buyer.location}</p>
