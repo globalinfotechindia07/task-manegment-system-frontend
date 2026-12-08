@@ -50,6 +50,7 @@ import {
   HiOutlineChatBubbleBottomCenterText,
   HiOutlineKey,
   HiOutlineScale,
+  HiOutlineBugAnt,
 } from 'react-icons/hi2';
 
 const Sidebar = ({ isOpen, setIsOpen }) => {
@@ -488,6 +489,14 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         icon: HiOutlineClipboardDocumentList,
         badge: newTasksCount > 0 ? newTasksCount : null,
       });
+    }
+    if (
+      hasSubmenuAccess(
+        'work_project_problems',
+        isAdmin || perms.projects?.view || perms.tasks?.view || r === 'user' || r === 'employee' || r === 'team head' || r.includes('lead')
+      )
+    ) {
+      workChildren.push({ name: 'Problems & Features', path: '/admin/project-problems', icon: HiOutlineBugAnt });
     }
     if (hasSubmenuAccess('work_task_reports', isAdmin || perms.reports?.view)) {
       workChildren.push({ name: 'Task Progress Reports', path: '/admin/reports', icon: HiOutlineDocumentText });

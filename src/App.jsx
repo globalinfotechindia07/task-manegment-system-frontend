@@ -58,6 +58,7 @@ import PayrollSettings from './pages/admin/payroll-settings';
 import AdminBilling from './pages/admin/billing';
 import RolesPage from './pages/admin/roles';
 import AdminTasks from './pages/admin/tasks';
+import ProjectProblemsPage from './pages/admin/project-problems';
 import SprintsManager from './pages/admin/sprints';
 import CRMOverview from './pages/admin/crm';
 import LeadsManager from './pages/admin/crm/leads';
@@ -182,6 +183,7 @@ const App = () => {
             <Route path="/team-lead/projects" element={<ProtectedRoute requiredPermission={['projects', 'view']}><AdminProjects /></ProtectedRoute>} />
             <Route path="/admin/client-portal" element={<ProtectedRoute requiredPermission={['projects', 'view']}><AdminClientPortal /></ProtectedRoute>} />
             <Route path="/admin/sprints" element={<ProtectedRoute requiredPermission={['projects', 'view']}><SprintsManager /></ProtectedRoute>} />
+            <Route path="/admin/project-problems" element={<ProjectProblemsPage />} />
             <Route path="/admin/tasks" element={<ProtectedRoute requiredPermission={['tasks', 'view']}><AdminTasks /></ProtectedRoute>} />
             <Route path="/admin/crm" element={<ProtectedRoute requiredPermission={['crm', 'view']}><CRMOverview /></ProtectedRoute>} />
             <Route path="/admin/crm/leads" element={<ProtectedRoute requiredPermission={['crm', 'view']}><LeadsManager /></ProtectedRoute>} />

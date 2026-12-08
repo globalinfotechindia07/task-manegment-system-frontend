@@ -35,6 +35,7 @@ import {
   HiOutlineServer,
   HiOutlineBookOpen,
   HiOutlineScale,
+  HiOutlineBugAnt,
 } from 'react-icons/hi2';
 
 export const ICON_REGISTRY = {
@@ -74,6 +75,7 @@ export const ICON_REGISTRY = {
   HiOutlineServer,
   HiOutlineBookOpen,
   HiOutlineScale,
+  HiOutlineBugAnt,
 };
 
 export const ICON_OPTIONS = [
@@ -86,6 +88,7 @@ export const ICON_OPTIONS = [
   { key: 'HiOutlineClock', label: 'Time / Tracker' },
   { key: 'HiOutlineCalendarDays', label: 'Attendance / Calendar' },
   { key: 'HiOutlineClipboardDocumentList', label: 'Tasks / Lists' },
+  { key: 'HiOutlineBugAnt', label: 'Bugs / Problems' },
   { key: 'HiOutlineDocumentCheck', label: 'Agreements / Compliance' },
   { key: 'HiOutlineDocumentChartBar', label: 'Analytics / GST' },
   { key: 'HiOutlineChatBubbleLeftRight', label: 'Chat / Messages' },
