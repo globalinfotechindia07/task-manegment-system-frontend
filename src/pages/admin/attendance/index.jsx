@@ -200,7 +200,7 @@ const AdminAttendance = () => {
   // Monthly View State
   const [selectedMonth, setSelectedMonth] = useState(now.getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(now.getFullYear());
-  const [monthlySubView, setMonthlySubView] = useState('summary'); // 'summary' | 'logs'
+  const [monthlySubView, setMonthlySubView] = useState('logs'); // 'logs' | 'summary'
   const [employeeFilter, setEmployeeFilter] = useState('All');
 
   // Shared Search & Filters
@@ -521,6 +521,31 @@ const AdminAttendance = () => {
       return true;
     });
   }, [rawMonthlyLogs, employeeFilter, departmentFilter, searchTerm, statusFilter]);
+
+  // Group Monthly Day-wise Logs by Date for Day-by-Day Cards
+  const groupedMonthlyDays = useMemo(() => {
+    const map = new Map();
+    filteredMonthlyLogs.forEach((rec) => {
+      const key = rec.date;
+      if (!map.has(key)) {
+        map.set(key, {
+          date: rec.date,
+          day: rec.day || '',
+          records: [],
+          counts: { total: 0, present: 0, late: 0, halfDay: 0, absent: 0, leave: 0 },
+        });
+      }
+      const group = map.get(key);
+      group.records.push(rec);
+      group.counts.total += 1;
+      if (rec.status === 'Present') group.counts.present += 1;
+      else if (rec.status === 'Late') group.counts.late += 1;
+      else if (rec.status === 'Half Day') group.counts.halfDay += 1;
+      else if (rec.status === 'Absent') group.counts.absent += 1;
+      else if (rec.status === 'On Leave') group.counts.leave += 1;
+    });
+    return Array.from(map.values());
+  }, [filteredMonthlyLogs]);
 
   // Compute Filtered Monthly KPIs dynamically
   const monthlyKpis = useMemo(() => {
@@ -1487,9 +1512,22 @@ const AdminAttendance = () => {
               </div>
             </div>
 
-            {/* Sub-View Switcher (Staff Monthly Summary vs Detailed Day-wise Logs) */}
+            {/* Sub-View Switcher (Day-by-Day Cards vs Staff Monthly Summary) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
               <div className="inline-flex items-center bg-slate-100 p-1 rounded-xl w-fit">
+                <button
+                  type="button"
+                  onClick={() => setMonthlySubView('logs')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    effectiveMonthlyView === 'logs'
+                      ? 'bg-white text-indigo-700 shadow-2xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <HiOutlineDocumentText className="w-3.5 h-3.5" />
+                  <span>Day-by-Day Cards ({groupedMonthlyDays.length} Days)</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1505,19 +1543,6 @@ const AdminAttendance = () => {
                   <HiOutlineUserGroup className="w-3.5 h-3.5" />
                   <span>Staff Monthly Summary ({filteredMonthlySummaries.length})</span>
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setMonthlySubView('logs')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                    effectiveMonthlyView === 'logs'
-                      ? 'bg-white text-indigo-700 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <HiOutlineDocumentText className="w-3.5 h-3.5" />
-                  <span>Day-by-Day Attendance ({filteredMonthlyLogs.length})</span>
-                </button>
               </div>
 
               <p className="text-[11px] text-slate-500">
@@ -1526,7 +1551,8 @@ const AdminAttendance = () => {
             </div>
           </div>
 
-          {/* MONTHLY TABLE VIEW */}
+          {/* MONTHLY VIEW: DAY-BY-DAY CARDS OR STAFF SUMMARY TABLE */}
+          {effectiveMonthlyView === 'summary' ? (
           <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
             <div className="sm:hidden flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-3 py-2 border-b border-slate-200">
               <span className="flex items-center gap-1 font-medium">
@@ -1536,7 +1562,6 @@ const AdminAttendance = () => {
             </div>
 
             <div className="overflow-x-auto touch-scroll">
-              {effectiveMonthlyView === 'summary' ? (
                 <table className="w-full text-left text-xs text-slate-700 min-w-[900px]">
                   <thead>
                     <tr className="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-200 font-bold tracking-wider">
@@ -1665,188 +1690,216 @@ const AdminAttendance = () => {
                     )}
                   </tbody>
                 </table>
+            </div>
+          </div>
               ) : (
-                <table className="w-full text-left text-xs text-slate-700 min-w-[920px]">
-                  <thead>
-                    <tr className="bg-slate-50 text-[10px] uppercase text-slate-500 border-b border-slate-200 font-bold tracking-wider">
-                      <th className="px-4 py-3.5">Date</th>
-                      <th className="px-3 py-3.5">Employee</th>
-                      <th className="px-3 py-3.5 text-center">Status</th>
-                      <th className="px-3 py-3.5">Punch In</th>
-                      <th className="px-3 py-3.5">Punch Out</th>
-                      <th className="px-3 py-3.5 text-center">Duration</th>
-                      <th className="px-3 py-3.5">Audit / Remarks</th>
-                      <th className="px-4 py-3.5 text-center">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {loadingMonthly ? (
-                      <tr>
-                        <td colSpan="8" className="p-12 text-center">
-                          <div className="inline-block w-8 h-8 border-[3px] border-indigo-100 border-t-indigo-600 rounded-full animate-spin" />
-                          <p className="text-xs text-slate-400 mt-2 font-medium">Loading {formattedMonthLabel} logs...</p>
-                        </td>
-                      </tr>
-                    ) : filteredMonthlyLogs.length === 0 ? (
-                      <tr>
-                        <td colSpan="8" className="p-10 text-center">
-                          <p className="text-sm font-bold text-slate-700">No attendance logs match your filter for {formattedMonthLabel}</p>
-                          <p className="text-xs text-slate-400 mt-0.5">Try selecting another employee, status, or month.</p>
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredMonthlyLogs.map((rec) => {
-                        const u = rec.user;
-                        const isEdited = rec.isManuallyEdited;
-                        const canEdit = rec.status !== 'Weekend' && rec.status !== 'Upcoming';
+                <div className="space-y-4">
+                  {loadingMonthly ? (
+                    <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm">
+                      <div className="inline-block w-8 h-8 border-[3px] border-indigo-100 border-t-indigo-600 rounded-full animate-spin" />
+                      <p className="text-xs text-slate-400 mt-2 font-medium">Loading {formattedMonthLabel} day-wise cards...</p>
+                    </div>
+                  ) : groupedMonthlyDays.length === 0 ? (
+                    <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
+                      <p className="text-sm font-bold text-slate-700">No attendance logs match your filter for {formattedMonthLabel}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">Try selecting another employee, status, or month.</p>
+                    </div>
+                  ) : (
+                    groupedMonthlyDays.map((dayGroup) => (
+                      <div
+                        key={dayGroup.date}
+                        className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm"
+                      >
+                        {/* Day Info Header */}
+                        <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <span className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono font-bold text-xs shadow-2xs">
+                              {dayGroup.date}
+                            </span>
+                            <div>
+                              <h4 className="text-xs sm:text-sm font-bold text-slate-900">{dayGroup.day || 'Working Day'}</h4>
+                              <p className="text-[11px] text-slate-500">
+                                {dayGroup.counts.total} {dayGroup.counts.total === 1 ? 'Employee' : 'Employees'}
+                              </p>
+                            </div>
+                          </div>
 
-                        return (
-                          <tr key={`${u._id}_${rec.date}`} className="hover:bg-slate-50/80 transition-colors">
-                            <td className="px-4 py-3 whitespace-nowrap">
-                              <p className="font-mono font-bold text-slate-900">{rec.date}</p>
-                              <p className="text-[10px] text-slate-400 font-semibold">{rec.day}</p>
-                            </td>
-
-                            <td className="px-3 py-3">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-[11px] flex items-center justify-center overflow-hidden shrink-0">
-                                  {u.profilePicture ? (
-                                    <img
-                                      src={`${API_BASE_URL}${u.profilePicture}`}
-                                      className="w-full h-full object-cover"
-                                      alt={u.name}
-                                    />
-                                  ) : (
-                                    u.name?.charAt(0) || 'U'
-                                  )}
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="font-bold text-slate-900 truncate max-w-[140px]">{u.name}</p>
-                                  <p className="text-[10px] text-slate-500 truncate max-w-[140px]">
-                                    {u.department || u.designation || 'Staff'}
-                                  </p>
-                                </div>
-                              </div>
-                            </td>
-
-                            <td className="px-3 py-3 text-center whitespace-nowrap">
-                              <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border ${
-                                  rec.status === 'Present'
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                    : rec.status === 'Late'
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : rec.status === 'Half Day'
-                                    ? 'bg-orange-50 text-orange-800 border-orange-200'
-                                    : rec.status === 'On Leave'
-                                    ? 'bg-purple-50 text-purple-800 border-purple-200'
-                                    : rec.status === 'Weekend'
-                                    ? 'bg-slate-100 text-slate-600 border-slate-200'
-                                    : rec.status === 'Upcoming'
-                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
-                                    : 'bg-rose-50 text-rose-800 border-rose-200'
-                                }`}
-                              >
-                                {rec.status}
-                                {rec.status === 'Late' && rec.lateByMinutes > 0 && (
-                                  <span className="font-mono lowercase text-[9px] font-normal">
-                                    ({rec.lateByMinutes}m)
-                                  </span>
-                                )}
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                            {dayGroup.counts.present > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Present: {dayGroup.counts.present}
                               </span>
-                            </td>
+                            )}
+                            {dayGroup.counts.late > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                Late: {dayGroup.counts.late}
+                              </span>
+                            )}
+                            {dayGroup.counts.halfDay > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200">
+                                Half Day: {dayGroup.counts.halfDay}
+                              </span>
+                            )}
+                            {dayGroup.counts.absent > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                                Absent: {dayGroup.counts.absent}
+                              </span>
+                            )}
+                            {dayGroup.counts.leave > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+                                Leave: {dayGroup.counts.leave}
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
-                            <td className="px-3 py-3 whitespace-nowrap">
-                              <div className="flex items-center gap-1.5 font-mono font-semibold text-slate-800">
-                                <span>{formatTime(rec.punchIn)}</span>
-                                {rec.punchInPhoto && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewPhoto(`${API_BASE_URL}${rec.punchInPhoto}`)}
-                                    className="text-indigo-600 hover:text-indigo-800 text-[10px] underline cursor-pointer"
-                                  >
-                                    [Photo]
-                                  </button>
-                                )}
-                              </div>
-                            </td>
+                        {/* Users Attendance Cards Grid for this Day */}
+                        <div className="p-3.5 sm:p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                          {dayGroup.records.map((rec) => {
+                            const u = rec.user || {};
+                            const isEdited = rec.isManuallyEdited;
+                            const canEdit = rec.status !== 'Weekend' && rec.status !== 'Upcoming';
+                            const statusBadgeClass =
+                              rec.status === 'Present'
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : rec.status === 'Late'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : rec.status === 'Half Day'
+                                ? 'bg-orange-50 text-orange-800 border-orange-200'
+                                : rec.status === 'On Leave'
+                                ? 'bg-purple-50 text-purple-800 border-purple-200'
+                                : rec.status === 'Weekend'
+                                ? 'bg-slate-100 text-slate-600 border-slate-200'
+                                : rec.status === 'Upcoming'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : 'bg-rose-50 text-rose-800 border-rose-200';
 
-                            <td className="px-3 py-3 whitespace-nowrap">
-                              <div className="flex items-center gap-1.5 font-mono font-semibold text-slate-800">
-                                <span>{formatTime(rec.punchOut)}</span>
-                                {rec.punchOutPhoto && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewPhoto(`${API_BASE_URL}${rec.punchOutPhoto}`)}
-                                    className="text-indigo-600 hover:text-indigo-800 text-[10px] underline cursor-pointer"
-                                  >
-                                    [Photo]
-                                  </button>
-                                )}
-                              </div>
-                            </td>
+                            return (
+                              <div
+                                key={`${u._id}_${rec.date}`}
+                                className="rounded-xl border border-slate-200 bg-white hover:border-indigo-200 p-3 flex flex-col justify-between gap-2.5 shadow-2xs transition"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden shrink-0">
+                                      {u.profilePicture ? (
+                                        <img
+                                          src={`${API_BASE_URL}${u.profilePicture}`}
+                                          className="w-full h-full object-cover"
+                                          alt={u.name}
+                                        />
+                                      ) : (
+                                        u.name?.charAt(0) || 'U'
+                                      )}
+                                    </div>
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-bold text-slate-900 truncate">{u.name || 'Employee'}</p>
+                                      <p className="text-[11px] text-slate-500 truncate">
+                                        {u.department || u.designation || 'Staff'}
+                                      </p>
+                                    </div>
+                                  </div>
 
-                            <td className="px-3 py-3 text-center font-mono font-bold text-slate-700 whitespace-nowrap">
-                              {rec.workDuration || calculateDuration(rec.punchIn, rec.punchOut)}
-                            </td>
-
-                            <td className="px-3 py-3 whitespace-nowrap">
-                              {isEdited ? (
-                                <div className="flex items-center gap-1.5">
                                   <span
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200"
-                                    title={rec.editRemarks || 'Manually modified by admin'}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border shrink-0 ${statusBadgeClass}`}
                                   >
-                                    <HiOutlinePencilSquare className="w-3 h-3 text-indigo-600" />
-                                    <span>{rec.lastEditedBy?.name || 'Admin'}</span>
+                                    {rec.status}
+                                    {rec.status === 'Late' && rec.lateByMinutes > 0 && (
+                                      <span className="font-mono lowercase text-[9px] font-normal">
+                                        ({rec.lateByMinutes}m)
+                                      </span>
+                                    )}
                                   </span>
-                                  {(rec.editHistory || []).length > 0 && (
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2 bg-slate-50 rounded-lg p-2 border border-slate-100 text-[11px]">
+                                  <div>
+                                    <p className="text-[9px] uppercase font-bold text-slate-400">Punch In</p>
+                                    <p className="font-mono font-semibold text-slate-800">{formatTime(rec.punchIn)}</p>
+                                    {rec.punchInPhoto && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPreviewPhoto(`${API_BASE_URL}${rec.punchInPhoto}`)}
+                                        className="text-[10px] text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+                                      >
+                                        Photo
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="text-[9px] uppercase font-bold text-slate-400">Punch Out</p>
+                                    <p className="font-mono font-semibold text-slate-800">{formatTime(rec.punchOut)}</p>
+                                    {rec.punchOutPhoto && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setPreviewPhoto(`${API_BASE_URL}${rec.punchOutPhoto}`)}
+                                        className="text-[10px] text-indigo-600 hover:text-indigo-800 underline cursor-pointer"
+                                      >
+                                        Photo
+                                      </button>
+                                    )}
+                                  </div>
+                                  <div className="text-right">
+                                    <p className="text-[9px] uppercase font-bold text-slate-400">Duration</p>
+                                    <p className="font-mono font-bold text-slate-800">
+                                      {rec.workDuration || calculateDuration(rec.punchIn, rec.punchOut)}
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2 pt-0.5 text-[10px]">
+                                  <div className="min-w-0 truncate">
+                                    {isEdited ? (
+                                      <div className="flex items-center gap-1.5">
+                                        <span
+                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold"
+                                          title={rec.editRemarks || 'Manually modified by admin'}
+                                        >
+                                          <HiOutlinePencilSquare className="w-3 h-3" />
+                                          <span>{rec.lastEditedBy?.name || 'Admin'}</span>
+                                        </span>
+                                        {(rec.editHistory || []).length > 0 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setHistoryTargetDate(rec.date);
+                                              setViewHistoryRecord(rec);
+                                            }}
+                                            className="text-indigo-600 hover:text-indigo-800 underline font-semibold cursor-pointer"
+                                          >
+                                            Log ({rec.editHistory.length})
+                                          </button>
+                                        )}
+                                      </div>
+                                    ) : rec.leaveDetails?.type ? (
+                                      <span className="text-purple-700 font-semibold">{rec.leaveDetails.type}</span>
+                                    ) : (
+                                      <span className="text-slate-400 italic">
+                                        {rec.hasPunched ? 'Biometric / Web' : 'No punch record'}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {canEdit && (
                                     <button
                                       type="button"
-                                      onClick={() => {
-                                        setHistoryTargetDate(rec.date);
-                                        setViewHistoryRecord(rec);
-                                      }}
-                                      className="text-[10px] text-indigo-600 hover:text-indigo-800 underline font-semibold cursor-pointer"
+                                      onClick={() => handleOpenEditModal(rec, rec.date)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold transition cursor-pointer shrink-0"
                                     >
-                                      Log ({rec.editHistory.length})
+                                      <HiOutlinePencilSquare className="w-3 h-3" />
+                                      <span>{rec.hasPunched ? 'Edit' : 'Mark'}</span>
                                     </button>
                                   )}
                                 </div>
-                              ) : rec.leaveDetails?.type ? (
-                                <span className="text-[10px] text-purple-700 font-semibold">
-                                  {rec.leaveDetails.type}
-                                </span>
-                              ) : (
-                                <span className="text-[10px] text-slate-400 font-medium italic">
-                                  {rec.hasPunched ? 'Biometric / Web' : '—'}
-                                </span>
-                              )}
-                            </td>
-
-                            <td className="px-4 py-3 text-center whitespace-nowrap">
-                              {canEdit ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEditModal(rec, rec.date)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[11px] font-bold transition cursor-pointer"
-                                >
-                                  <HiOutlinePencilSquare className="w-3 h-3" />
-                                  <span>{rec.hasPunched ? 'Edit' : 'Mark'}</span>
-                                </button>
-                              ) : (
-                                <span className="text-[10px] text-slate-400">—</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               )}
-            </div>
-          </div>
         </div>
       )}
 

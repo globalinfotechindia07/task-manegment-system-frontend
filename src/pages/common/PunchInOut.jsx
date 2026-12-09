@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import {
@@ -13,6 +13,7 @@ import {
   HiOutlineDevicePhoneMobile,
   HiOutlineVideoCamera,
   HiOutlineComputerDesktop,
+  HiOutlineClock,
 } from 'react-icons/hi2';
 
 const MOBILE_BREAKPOINT_QUERY = '(max-width: 767px)';
@@ -356,6 +357,18 @@ const PunchInOut = () => {
     };
   }, [requestLocation, stopCameraStream, revokePreviewUrl]);
 
+  // Today's Attendance Status (controls Punch In vs Punch Out visibility)
+  const { data: todayStatus, isLoading: isStatusLoading } = useQuery({
+    queryKey: ['todayAttendanceStatus'],
+    queryFn: async () => {
+      const { data } = await api.get('/attendance/today-status');
+      return data;
+    },
+  });
+
+  const hasPunchedIn = Boolean(todayStatus?.hasPunchedIn);
+  const hasPunchedOut = Boolean(todayStatus?.hasPunchedOut);
+
   // ===================== PUNCH IN / OUT MUTATIONS =====================
   const punchInMutation = useMutation({
     mutationFn: async () => {
@@ -376,6 +389,7 @@ const PunchInOut = () => {
       previewUrlRef.current = null;
       setCapturedPhoto(null);
       setPhotoPreviewUrl(null);
+      queryClient.invalidateQueries({ queryKey: ['todayAttendanceStatus'] });
       queryClient.invalidateQueries({ queryKey: ['myAttendanceReport'] });
     },
     onError: (error) => {
@@ -402,6 +416,7 @@ const PunchInOut = () => {
       previewUrlRef.current = null;
       setCapturedPhoto(null);
       setPhotoPreviewUrl(null);
+      queryClient.invalidateQueries({ queryKey: ['todayAttendanceStatus'] });
       queryClient.invalidateQueries({ queryKey: ['myAttendanceReport'] });
     },
     onError: (error) => {
@@ -513,69 +528,130 @@ const PunchInOut = () => {
             )}
           </div>
 
+          {/* Today's Shift Status Pill */}
+          {!isStatusLoading && hasPunchedIn && !hasPunchedOut && (
+            <div className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+              <span className="inline-flex items-center gap-1.5 font-bold">
+                <HiOutlineClock className="w-4 h-4 text-emerald-600" />
+                Active Shift Started
+              </span>
+              {todayStatus?.punchInTime && (
+                <span className="font-mono font-bold">
+                  {new Date(todayStatus.punchInTime).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="w-full space-y-2.5 sm:space-y-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (!capturedPhoto) {
-                  toast.error('Please capture verification selfie first.');
-                  return;
-                }
-                punchInMutation.mutate();
-              }}
-              disabled={punchInMutation.isPending || !capturedPhoto}
-              className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {punchInMutation.isPending ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Processing Punch In...</span>
-                </>
-              ) : (
-                <>
-                  <HiOutlineFingerPrint className="w-5 h-5" />
-                  <span>PUNCH IN (WORK SHIFT)</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (!capturedPhoto) {
-                  toast.error('Please capture verification selfie first.');
-                  return;
-                }
-                punchOutMutation.mutate();
-              }}
-              disabled={punchOutMutation.isPending || !capturedPhoto}
-              className="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {punchOutMutation.isPending ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Processing Punch Out...</span>
-                </>
-              ) : (
-                <>
-                  <HiOutlineFingerPrint className="w-5 h-5" />
-                  <span>PUNCH OUT (END SHIFT)</span>
-                </>
-              )}
-            </button>
+            {isStatusLoading ? (
+              <div className="w-full py-3.5 bg-slate-100 text-slate-500 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
+                <span className="w-4 h-4 border-2 border-slate-300 border-t-indigo-600 rounded-full animate-spin" />
+                <span>Checking today&apos;s attendance status...</span>
+              </div>
+            ) : !hasPunchedIn ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!capturedPhoto) {
+                    toast.error('Please capture verification selfie first.');
+                    return;
+                  }
+                  punchInMutation.mutate();
+                }}
+                disabled={punchInMutation.isPending || !capturedPhoto}
+                className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {punchInMutation.isPending ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>Processing Punch In...</span>
+                  </>
+                ) : (
+                  <>
+                    <HiOutlineFingerPrint className="w-5 h-5" />
+                    <span>PUNCH IN (WORK SHIFT)</span>
+                  </>
+                )}
+              </button>
+            ) : !hasPunchedOut ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!capturedPhoto) {
+                    toast.error('Please capture verification selfie first.');
+                    return;
+                  }
+                  punchOutMutation.mutate();
+                }}
+                disabled={punchOutMutation.isPending || !capturedPhoto}
+                className="w-full py-3.5 bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white rounded-xl font-bold text-xs sm:text-sm shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {punchOutMutation.isPending ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span>Processing Punch Out...</span>
+                  </>
+                ) : (
+                  <>
+                    <HiOutlineFingerPrint className="w-5 h-5" />
+                    <span>PUNCH OUT (END SHIFT)</span>
+                  </>
+                )}
+              </button>
+            ) : (
+              <div className="w-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+                <div className="inline-flex items-center gap-1.5 text-emerald-700 font-bold text-xs sm:text-sm">
+                  <HiOutlineCheckCircle className="w-5 h-5" />
+                  <span>Today&apos;s Shift Completed</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-600">
+                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                    <span className="block text-[10px] text-slate-400 uppercase font-bold">Punch In</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {todayStatus?.punchInTime
+                        ? new Date(todayStatus.punchInTime).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : '—'}
+                    </span>
+                  </div>
+                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                    <span className="block text-[10px] text-slate-400 uppercase font-bold">Punch Out</span>
+                    <span className="font-mono font-bold text-slate-800">
+                      {todayStatus?.punchOutTime
+                        ? new Date(todayStatus.punchOutTime).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Helper hint */}
-          {!capturedPhoto ? (
-            <p className="text-[11px] text-slate-400 text-center leading-relaxed">
-              Capture a selfie photo using your camera to enable the punch in/out buttons.
-            </p>
-          ) : (
-            <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
-              <HiOutlineCheckCircle className="w-4 h-4" />
-              <span>Selfie verified! You can now punch in/out.</span>
-            </div>
+          {!isStatusLoading && (!hasPunchedIn || !hasPunchedOut) && (
+            !capturedPhoto ? (
+              <p className="text-[11px] text-slate-400 text-center leading-relaxed">
+                Capture a selfie photo using your camera to enable the{' '}
+                {!hasPunchedIn ? 'punch in' : 'punch out'} button.
+              </p>
+            ) : (
+              <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                <HiOutlineCheckCircle className="w-4 h-4" />
+                <span>
+                  Selfie verified! You can now {!hasPunchedIn ? 'punch in' : 'punch out'}.
+                </span>
+              </div>
+            )
           )}
         </div>
 

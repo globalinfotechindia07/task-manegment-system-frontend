@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -23,13 +23,18 @@ import {
   HiOutlineSquares2X2,
   HiOutlineArrowsRightLeft,
   HiOutlineEye,
+  HiOutlineEyeSlash,
   HiOutlineComputerDesktop,
+  HiOutlineCamera,
+  HiOutlineAcademicCap,
+  HiOutlineBriefcase,
 } from 'react-icons/hi2';
 import api from '../../../api/axios';
 import UserPermissionsModal from '../../../components/permissions/UserPermissionsModal';
 import StaffDetailsModal from '../../../components/users/StaffDetailsModal';
 import DeactivateStaffModal from '../../../components/users/DeactivateStaffModal';
 import ModuleComplianceAlert from '../../../components/ModuleComplianceAlert';
+import { resolveMediaUrl } from '../../../utils/mediaUrl';
 
 const fallbackRoleTypes = {
   User: [
@@ -71,6 +76,14 @@ const UsersPage = () => {
   const [detailsModalUser, setDetailsModalUser] = useState(null);
   const [deactivateModalUser, setDeactivateModalUser] = useState(null);
   const [seatLimitWarning, setSeatLimitWarning] = useState(null);
+  const [modalTab, setModalTab] = useState('basic');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [profilePhotoFile, setProfilePhotoFile] = useState(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState('');
+  const [removeProfilePhoto, setRemoveProfilePhoto] = useState(false);
+  const [educationList, setEducationList] = useState([]);
+  const [experienceList, setExperienceList] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileView, setMobileView] = useViewMode('users_mobile_view', 'cards'); // 'cards' | 'table' (cached in localStorage)
   const itemsPerPage = 5;
@@ -100,16 +113,29 @@ const UsersPage = () => {
     defaultValues: {
       name: '',
       email: '',
+      phone: '',
       password: '',
+      confirmPassword: '',
       role: 'User',
       designation: 'Full Stack Developer',
       department: 'IT',
       teamHead: '',
       status: 'Active',
+      totalExperienceYears: '',
+      skills: '',
     },
   });
 
   const selectedRole = watch('role');
+  const watchedPassword = watch('password');
+
+  useEffect(() => {
+    return () => {
+      if (profilePhotoPreview && profilePhotoPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(profilePhotoPreview);
+      }
+    };
+  }, [profilePhotoPreview]);
 
   const { data: users, isLoading } = useQuery({
     queryKey: ['users'],
@@ -151,12 +177,14 @@ const UsersPage = () => {
   });
 
   const addMutation = useMutation({
-    mutationFn: async (userData) => {
-      const { data } = await api.post('/users', userData);
+    mutationFn: async (formData) => {
+      const { data } = await api.post('/users', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
       return data;
     },
     onSuccess: () => {
-      toast.success('User added successfully');
+      toast.success('Staff member added successfully');
       queryClient.invalidateQueries({ queryKey: ['users'] });
       closeModal();
     },
@@ -170,12 +198,16 @@ const UsersPage = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (userData) => {
-      const { data } = await api.put(`/users/${userData._id}`, userData);
+    mutationFn: async ({ id, payload }) => {
+      const config =
+        payload instanceof FormData
+          ? { headers: { 'Content-Type': 'multipart/form-data' } }
+          : undefined;
+      const { data } = await api.put(`/users/${id}`, payload, config);
       return data;
     },
     onSuccess: () => {
-      toast.success('User updated successfully');
+      toast.success('Staff member updated successfully');
       queryClient.invalidateQueries({ queryKey: ['users'] });
       closeModal();
     },
@@ -198,13 +230,49 @@ const UsersPage = () => {
     },
   });
 
+  const buildUserFormData = (data, overrideStatus) => {
+    const fd = new FormData();
+    fd.append('name', data.name || '');
+    fd.append('email', data.email || '');
+    if (data.phone !== undefined) fd.append('phone', data.phone || '');
+    if (data.password) {
+      fd.append('password', data.password);
+      fd.append('confirmPassword', data.confirmPassword || '');
+    }
+    fd.append('role', data.role || 'User');
+    fd.append('designation', data.designation || 'Staff');
+    fd.append('department', data.department || 'IT');
+    fd.append('teamHead', data.teamHead || '');
+    fd.append('status', overrideStatus || data.status || 'Active');
+    fd.append('totalExperienceYears', data.totalExperienceYears || '');
+    fd.append('skills', data.skills || '');
+    fd.append(
+      'education',
+      JSON.stringify(
+        educationList.filter((e) => (e.degree || '').trim() || (e.institution || '').trim())
+      )
+    );
+    fd.append(
+      'experience',
+      JSON.stringify(
+        experienceList.filter((ex) => (ex.company || '').trim() || (ex.role || '').trim())
+      )
+    );
+    if (profilePhotoFile) {
+      fd.append('profilePicture', profilePhotoFile);
+    } else if (removeProfilePhoto) {
+      fd.append('removeProfilePicture', 'true');
+    }
+    return fd;
+  };
+
   const onSubmit = (data) => {
     if (editingUser) {
       if (editingUser.status !== 'Inactive' && data.status === 'Inactive') {
         const target = editingUser;
-        // Save profile field updates without bypassing asset recovery clearance
+        const fd = buildUserFormData(data, target.status || 'Active');
         updateMutation.mutate(
-          { ...data, status: target.status || 'Active', _id: target._id },
+          { id: target._id, payload: fd },
           {
             onSuccess: () => {
               setDeactivateModalUser(target);
@@ -213,28 +281,60 @@ const UsersPage = () => {
         );
         return;
       }
-      updateMutation.mutate({ ...data, _id: editingUser._id });
+      const fd = buildUserFormData(data);
+      updateMutation.mutate({ id: editingUser._id, payload: fd });
     } else {
-      addMutation.mutate(data);
+      const fd = buildUserFormData(data);
+      addMutation.mutate(fd);
     }
   };
 
   const handleEdit = (user) => {
     setEditingUser(user);
-    setValue('name', user.name);
-    setValue('email', user.email);
-    setValue('role', user.role);
-    setValue('designation', user.designation);
+    setModalTab('basic');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setValue('name', user.name || '');
+    setValue('email', user.email || '');
+    setValue('phone', user.phone || '');
+    setValue('role', user.role || 'User');
+    setValue('designation', user.designation || 'Staff');
     setValue('department', user.department || 'IT');
     setValue('teamHead', user.teamHead?._id || user.teamHead || '');
     setValue('status', user.status || 'Active');
     setValue('password', '');
+    setValue('confirmPassword', '');
+    setValue('totalExperienceYears', user.totalExperienceYears || '');
+    setValue('skills', Array.isArray(user.skills) ? user.skills.join(', ') : user.skills || '');
+    setProfilePhotoFile(null);
+    setProfilePhotoPreview(user.profilePicture ? resolveMediaUrl(user.profilePicture) : '');
+    setRemoveProfilePhoto(false);
+    setEducationList(
+      Array.isArray(user.education)
+        ? user.education.map((e) => ({
+            degree: e.degree || '',
+            institution: e.institution || '',
+            year: e.year || '',
+            grade: e.grade || '',
+          }))
+        : []
+    );
+    setExperienceList(
+      Array.isArray(user.experience)
+        ? user.experience.map((ex) => ({
+            company: ex.company || '',
+            role: ex.role || '',
+            duration: ex.duration || '',
+            description: ex.description || '',
+          }))
+        : []
+    );
     setIsModalOpen(true);
   };
 
   const handleToggleStatus = (user) => {
     if (user.status === 'Inactive') {
-      updateMutation.mutate({ _id: user._id, status: 'Active' });
+      updateMutation.mutate({ id: user._id, payload: { status: 'Active' } });
     } else {
       // Open Asset Clearance checklist modal before marking staff Inactive
       setDeactivateModalUser(user);
@@ -245,16 +345,37 @@ const UsersPage = () => {
     setIsModalOpen(false);
     setEditingUser(null);
     setSeatLimitWarning(null);
+    setModalTab('basic');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setProfilePhotoFile(null);
+    setProfilePhotoPreview('');
+    setRemoveProfilePhoto(false);
+    setEducationList([]);
+    setExperienceList([]);
     reset({
       name: '',
       email: '',
+      phone: '',
       password: '',
+      confirmPassword: '',
       role: 'User',
       designation: 'Full Stack Developer',
       department: 'IT',
       teamHead: '',
       status: 'Active',
+      totalExperienceYears: '',
+      skills: '',
     });
+  };
+
+  const handleProfilePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setProfilePhotoFile(file);
+    setProfilePhotoPreview(URL.createObjectURL(file));
+    setRemoveProfilePhoto(false);
+    e.target.value = '';
   };
 
   const usersList = Array.isArray(users) ? users : [];
@@ -362,15 +483,28 @@ const UsersPage = () => {
                     }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="min-w-0 flex-1">
-                      <button
-                        type="button"
-                        onClick={() => setDetailsModalUser(user)}
-                        className="font-semibold text-indigo-700 hover:underline text-xs truncate text-left block cursor-pointer"
-                      >
-                        {user.name}
-                      </button>
-                      <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 border border-indigo-200">
+                        {user.profilePicture ? (
+                          <img
+                            src={resolveMediaUrl(user.profilePicture)}
+                            alt={user.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          (user.name || '?').charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          onClick={() => setDetailsModalUser(user)}
+                          className="font-semibold text-indigo-700 hover:underline text-xs truncate text-left block cursor-pointer"
+                        >
+                          {user.name}
+                        </button>
+                        <p className="text-[10px] text-slate-500 truncate">{user.email}</p>
+                      </div>
                     </div>
                     <span
                       className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold shrink-0 ${getRoleStyle(
@@ -553,14 +687,27 @@ const UsersPage = () => {
                         }`}
                     >
                       <td className="px-4 lg:px-6 py-3.5">
-                        <button
-                          type="button"
-                          onClick={() => setDetailsModalUser(user)}
-                          className="font-semibold text-indigo-700 hover:underline text-xs truncate max-w-[140px] block text-left cursor-pointer"
-                          title="Click to inspect particular info & assigned assets"
-                        >
-                          {user.name}
-                        </button>
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center overflow-hidden shrink-0 border border-indigo-200">
+                            {user.profilePicture ? (
+                              <img
+                                src={resolveMediaUrl(user.profilePicture)}
+                                alt={user.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              (user.name || '?').charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDetailsModalUser(user)}
+                            className="font-semibold text-indigo-700 hover:underline text-xs truncate max-w-[140px] block text-left cursor-pointer"
+                            title="Click to inspect particular info, education, experience & assigned assets"
+                          >
+                            {user.name}
+                          </button>
+                        </div>
                       </td>
                       <td className="px-4 lg:px-6 py-3.5">
                         <span className="text-slate-600 text-xs truncate max-w-[180px] block">
@@ -787,12 +934,12 @@ const UsersPage = () => {
             onClick={closeModal}
             aria-hidden="true"
           />
-          <div className="relative bg-white sm:rounded-2xl rounded-t-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm:max-w-md max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
+          <div className="relative bg-white sm:rounded-2xl rounded-t-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
 
             {/* Modal Header */}
             <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 bg-slate-50 shrink-0">
               <h3 className="text-base font-bold text-slate-900 truncate">
-                {editingUser ? 'Edit Staff Member' : 'Add New Staff Member'}
+                {editingUser ? 'Edit Staff Member Profile' : 'Add New Staff Member'}
               </h3>
               <button
                 type="button"
@@ -802,6 +949,27 @@ const UsersPage = () => {
               >
                 <HiOutlineXMark className="w-5 h-5" />
               </button>
+            </div>
+
+            {/* Modal Tabs */}
+            <div className="px-4 sm:px-5 py-2 border-b border-slate-200 bg-white flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+              {[
+                { id: 'basic', label: 'Profile & Credentials' },
+                { id: 'qualifications', label: `Education & Experience (${educationList.length + experienceList.length})` },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setModalTab(t.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
+                    modalTab === t.id
+                      ? 'bg-indigo-600 text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             {/* Modal Form */}
@@ -837,43 +1005,362 @@ const UsersPage = () => {
                 </div>
               )}
 
-              <div>
-                <label className={labelBase}>Full Name *</label>
-                <input
-                  type="text"
-                  className={inputBase}
-                  placeholder="John Doe"
-                  {...register('name', { required: 'Name is required' })}
-                />
-                {errors.name && <p className="text-[11px] text-rose-600 mt-1">{errors.name.message}</p>}
-              </div>
+              {modalTab === 'basic' && (
+                <div className="space-y-4">
+                  {/* Profile Photo Picker */}
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-14 h-14 rounded-full bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center overflow-hidden shrink-0 text-indigo-700 font-bold text-lg">
+                        {profilePhotoPreview ? (
+                          <img
+                            src={profilePhotoPreview}
+                            alt="Profile Preview"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <HiOutlineCamera className="w-6 h-6 text-indigo-500" />
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold text-slate-800 block">Staff Profile Photo</span>
+                        <span className="text-[11px] text-slate-500">
+                          PNG, JPG, or WebP (shown in directory, chat &amp; attendance)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 cursor-pointer">
+                        <HiOutlineCamera className="w-4 h-4 text-indigo-600" />
+                        <span>{profilePhotoPreview ? 'Change Photo' : 'Upload Photo'}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          onChange={handleProfilePhotoChange}
+                          className="hidden"
+                        />
+                      </label>
+                      {profilePhotoPreview && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfilePhotoFile(null);
+                            setProfilePhotoPreview('');
+                            setRemoveProfilePhoto(true);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-              <div>
-                <label className={labelBase}>Email Address *</label>
-                <input
-                  type="email"
-                  className={inputBase}
-                  placeholder="john@globalinfotech.com"
-                  {...register('email', { required: 'Email is required' })}
-                />
-                {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email.message}</p>}
-              </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelBase}>Full Name *</label>
+                      <input
+                        type="text"
+                        className={inputBase}
+                        placeholder="John Doe"
+                        {...register('name', { required: 'Name is required' })}
+                      />
+                      {errors.name && <p className="text-[11px] text-rose-600 mt-1">{errors.name.message}</p>}
+                    </div>
 
-              <div>
-                <label className={labelBase}>
-                  Password {editingUser && <span className="text-slate-400 text-[10px] font-normal normal-case">(leave blank to keep current)</span>}
-                </label>
-                <input
-                  type="password"
-                  className={inputBase}
-                  placeholder="••••••••"
-                  {...register('password', {
-                    required: editingUser ? false : 'Password is required',
-                    minLength: { value: 6, message: 'Minimum 6 characters' },
-                  })}
-                />
-                {errors.password && <p className="text-[11px] text-rose-600 mt-1">{errors.password.message}</p>}
-              </div>
+                    <div>
+                      <label className={labelBase}>Phone Number</label>
+                      <input
+                        type="text"
+                        className={inputBase}
+                        placeholder="+91 98765 43210"
+                        {...register('phone')}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className={labelBase}>Email Address *</label>
+                    <input
+                      type="email"
+                      className={inputBase}
+                      placeholder="john@globalinfotech.com"
+                      {...register('email', { required: 'Email is required' })}
+                    />
+                    {errors.email && <p className="text-[11px] text-rose-600 mt-1">{errors.email.message}</p>}
+                  </div>
+
+                  {/* Password & Confirm Password */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelBase}>
+                        Password {editingUser ? <span className="text-slate-400 text-[10px] font-normal normal-case">(optional)</span> : '*'}
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          className={`${inputBase} pr-9`}
+                          placeholder="••••••••"
+                          {...register('password', {
+                            required: editingUser ? false : 'Password is required',
+                            minLength: { value: 6, message: 'Minimum 6 characters' },
+                          })}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                        >
+                          {showPassword ? <HiOutlineEyeSlash className="w-4 h-4" /> : <HiOutlineEye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {errors.password && <p className="text-[11px] text-rose-600 mt-1">{errors.password.message}</p>}
+                    </div>
+
+                    <div>
+                      <label className={labelBase}>
+                        Confirm Password {(!editingUser || watchedPassword) ? '*' : ''}
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          className={`${inputBase} pr-9`}
+                          placeholder="••••••••"
+                          {...register('confirmPassword', {
+                            validate: (val) => {
+                              const pw = watchedPassword || '';
+                              if (!editingUser && !val) return 'Please confirm password';
+                              if (pw && val !== pw) return 'Passwords do not match';
+                              return true;
+                            },
+                          })}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowConfirmPassword((v) => !v)}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                        >
+                          {showConfirmPassword ? <HiOutlineEyeSlash className="w-4 h-4" /> : <HiOutlineEye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {errors.confirmPassword && (
+                        <p className="text-[11px] text-rose-600 mt-1">{errors.confirmPassword.message}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {modalTab === 'qualifications' && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelBase}>Total Experience (Years)</label>
+                      <input
+                        type="text"
+                        className={inputBase}
+                        placeholder="e.g. 3.5 Years / Fresher"
+                        {...register('totalExperienceYears')}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelBase}>Key Skills (Comma Separated)</label>
+                      <input
+                        type="text"
+                        className={inputBase}
+                        placeholder="e.g. React, Node.js, Project Management"
+                        {...register('skills')}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Education Entries */}
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <HiOutlineAcademicCap className="w-4 h-4 text-indigo-600" />
+                        <span>Education Details</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEducationList((prev) => [
+                            ...prev,
+                            { degree: '', institution: '', year: '', grade: '' },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold cursor-pointer"
+                      >
+                        <HiOutlinePlus className="w-3.5 h-3.5" />
+                        <span>Add Education</span>
+                      </button>
+                    </div>
+
+                    {educationList.length === 0 ? (
+                      <p className="text-xs text-slate-400 italic">No education added yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {educationList.map((edu, idx) => (
+                          <div key={idx} className="p-2.5 bg-white rounded-lg border border-slate-200 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-indigo-600">
+                                Education #{idx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEducationList((prev) => prev.filter((_, i) => i !== idx))}
+                                className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                              >
+                                <HiOutlineTrash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                value={edu.degree}
+                                onChange={(e) =>
+                                  setEducationList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, degree: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="Degree / Qualification (e.g. B.Tech CS)"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                              <input
+                                type="text"
+                                value={edu.institution}
+                                onChange={(e) =>
+                                  setEducationList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, institution: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="College / University"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                              <input
+                                type="text"
+                                value={edu.year}
+                                onChange={(e) =>
+                                  setEducationList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, year: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="Passing Year (e.g. 2022)"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                              <input
+                                type="text"
+                                value={edu.grade}
+                                onChange={(e) =>
+                                  setEducationList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, grade: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="CGPA / Percentage"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Work Experience Entries */}
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                        <HiOutlineBriefcase className="w-4 h-4 text-emerald-600" />
+                        <span>Previous Work Experience</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExperienceList((prev) => [
+                            ...prev,
+                            { company: '', role: '', duration: '', description: '' },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs font-bold cursor-pointer"
+                      >
+                        <HiOutlinePlus className="w-3.5 h-3.5" />
+                        <span>Add Experience</span>
+                      </button>
+                    </div>
+
+                    {experienceList.length === 0 ? (
+                      <p className="text-xs text-slate-400 italic">No previous experience added yet.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {experienceList.map((exp, idx) => (
+                          <div key={idx} className="p-2.5 bg-white rounded-lg border border-slate-200 space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-emerald-700">
+                                Experience #{idx + 1}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setExperienceList((prev) => prev.filter((_, i) => i !== idx))}
+                                className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                              >
+                                <HiOutlineTrash className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              <input
+                                type="text"
+                                value={exp.company}
+                                onChange={(e) =>
+                                  setExperienceList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, company: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="Company Name"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                              <input
+                                type="text"
+                                value={exp.role}
+                                onChange={(e) =>
+                                  setExperienceList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, role: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="Job Role / Title"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                              <input
+                                type="text"
+                                value={exp.duration}
+                                onChange={(e) =>
+                                  setExperienceList((prev) =>
+                                    prev.map((item, i) => (i === idx ? { ...item, duration: e.target.value } : item))
+                                  )
+                                }
+                                placeholder="Duration (e.g. 2021 - 2024)"
+                                className="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              value={exp.description}
+                              onChange={(e) =>
+                                setExperienceList((prev) =>
+                                  prev.map((item, i) => (i === idx ? { ...item, description: e.target.value } : item))
+                                )
+                              }
+                              placeholder="Key responsibilities / summary..."
+                              className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {modalTab === 'basic' && (
+                <>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -962,6 +1449,8 @@ const UsersPage = () => {
                     <option value="Inactive">Inactive</option>
                   </select>
                 </div>
+              )}
+                </>
               )}
 
               <div className="pt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 border-t border-slate-200">

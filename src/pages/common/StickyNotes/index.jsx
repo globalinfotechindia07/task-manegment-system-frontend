@@ -121,54 +121,81 @@ const STICKY_THEMES = {
 // 6 Fancy & Stylish Typography Options
 // ==========================================
 const FONT_STYLES = {
+  quicksand: {
+    id: 'quicksand',
+    name: 'Clean Modern',
+    fontFamily: "'Plus Jakarta Sans', 'Quicksand', -apple-system, sans-serif",
+    fontSizeClass: 'text-sm leading-relaxed font-medium',
+    titleSizeClass: 'text-base font-bold tracking-tight',
+    sample: 'Clean Modern',
+  },
   caveat: {
     id: 'caveat',
     name: 'Casual Pen',
     fontFamily: "'Caveat', cursive, sans-serif",
-    fontSizeClass: 'text-base sm:text-lg leading-snug',
-    titleSizeClass: 'text-lg sm:text-xl font-bold tracking-tight',
+    fontSizeClass: 'text-lg sm:text-xl leading-snug',
+    titleSizeClass: 'text-xl sm:text-2xl font-bold tracking-tight',
     sample: 'Handwritten Pen',
   },
   kalam: {
     id: 'kalam',
     name: 'Diary Script',
     fontFamily: "'Kalam', cursive, sans-serif",
-    fontSizeClass: 'text-xs sm:text-sm leading-relaxed',
-    titleSizeClass: 'text-sm sm:text-base font-bold',
+    fontSizeClass: 'text-sm sm:text-base leading-relaxed',
+    titleSizeClass: 'text-base sm:text-lg font-bold',
     sample: 'Casual Diary',
   },
   marker: {
     id: 'marker',
     name: 'Bold Marker',
     fontFamily: "'Permanent Marker', cursive, Impact, sans-serif",
-    fontSizeClass: 'text-xs sm:text-sm leading-normal tracking-wide',
-    titleSizeClass: 'text-sm sm:text-base font-extrabold',
+    fontSizeClass: 'text-sm leading-snug tracking-wide',
+    titleSizeClass: 'text-base font-extrabold',
     sample: 'Marker Pen',
   },
   typewriter: {
     id: 'typewriter',
     name: 'Typewriter',
     fontFamily: "'Courier Prime', 'Courier New', Courier, monospace",
-    fontSizeClass: 'text-xs leading-relaxed',
-    titleSizeClass: 'text-xs sm:text-sm font-bold',
+    fontSizeClass: 'text-[13px] leading-relaxed',
+    titleSizeClass: 'text-sm font-bold',
     sample: 'Typewriter Memo',
   },
   playfair: {
     id: 'playfair',
     name: 'Classic Serif',
     fontFamily: "'Playfair Display', Georgia, serif",
-    fontSizeClass: 'text-xs sm:text-sm leading-relaxed italic',
-    titleSizeClass: 'text-sm sm:text-base font-bold not-italic',
+    fontSizeClass: 'text-sm leading-relaxed',
+    titleSizeClass: 'text-base font-bold',
     sample: 'Editorial Serif',
   },
-  quicksand: {
-    id: 'quicksand',
-    name: 'Clean Modern',
-    fontFamily: "'Quicksand', -apple-system, sans-serif",
-    fontSizeClass: 'text-xs sm:text-sm leading-relaxed font-semibold',
-    titleSizeClass: 'text-sm sm:text-base font-bold',
-    sample: 'Rounded Sans',
-  },
+};
+
+const toLocalDateStr = (d = new Date()) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const toLocalTimeStr = (d = new Date()) => {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+const validateFutureReminder = (dateStr, timeStr) => {
+  if (!dateStr) return { ok: true, dateObj: null };
+  const timePart = timeStr || '09:00';
+  const target = new Date(`${dateStr}T${timePart}`);
+  if (Number.isNaN(target.getTime())) {
+    return { ok: false, message: 'Please select a valid reminder date and time.' };
+  }
+  if (target.getTime() < Date.now() - 30 * 1000) {
+    return {
+      ok: false,
+      message: 'Reminder date and time cannot be in the past. Please choose a future time.',
+    };
+  }
+  return { ok: true, dateObj: target };
 };
 
 // ==========================================
@@ -294,7 +321,7 @@ const StickyNotesPage = () => {
     title: '',
     content: '',
     color: 'yellow',
-    fontStyle: 'caveat',
+    fontStyle: 'quicksand',
     textColor: '#0f172a',
     tags: '',
     priority: 'Medium',
@@ -310,7 +337,7 @@ const StickyNotesPage = () => {
     title: '',
     content: '',
     color: 'yellow',
-    fontStyle: 'caveat',
+    fontStyle: 'quicksand',
     textColor: '#0f172a',
     tags: '',
     priority: 'Medium',
@@ -396,7 +423,7 @@ const StickyNotesPage = () => {
         title: '',
         content: '',
         color: 'yellow',
-        fontStyle: 'caveat',
+        fontStyle: 'quicksand',
         textColor: '#0f172a',
         tags: '',
         priority: 'Medium',
@@ -744,11 +771,12 @@ const StickyNotesPage = () => {
       return;
     }
 
-    let reminderAt = null;
-    if (newForm.reminderDate) {
-      const timePart = newForm.reminderTime || '09:00';
-      reminderAt = new Date(`${newForm.reminderDate}T${timePart}`);
+    const reminderCheck = validateFutureReminder(newForm.reminderDate, newForm.reminderTime);
+    if (!reminderCheck.ok) {
+      toast.error(reminderCheck.message);
+      return;
     }
+    const reminderAt = reminderCheck.dateObj;
 
     const payload = {
       title: newForm.title,
@@ -792,6 +820,15 @@ const StickyNotesPage = () => {
     if (editForm.reminderDate) {
       const timePart = editForm.reminderTime || '09:00';
       reminderAt = new Date(`${editForm.reminderDate}T${timePart}`);
+      const prevTime = editingNote?.reminderAt ? new Date(editingNote.reminderAt).getTime() : null;
+      const isChanged = prevTime === null || Math.abs(prevTime - reminderAt.getTime()) > 60 * 1000;
+      if (isChanged) {
+        const reminderCheck = validateFutureReminder(editForm.reminderDate, editForm.reminderTime);
+        if (!reminderCheck.ok) {
+          toast.error(reminderCheck.message);
+          return;
+        }
+      }
     }
 
     updateMutation.mutate({
@@ -820,8 +857,12 @@ const StickyNotesPage = () => {
       return;
     }
 
-    const timePart = reminderForm.time || '09:00';
-    const reminderAt = new Date(`${reminderForm.date}T${timePart}`);
+    const reminderCheck = validateFutureReminder(reminderForm.date, reminderForm.time);
+    if (!reminderCheck.ok) {
+      toast.error(reminderCheck.message);
+      return;
+    }
+    const reminderAt = reminderCheck.dateObj;
 
     updateMutation.mutate({
       id: reminderModalNote._id,
@@ -836,30 +877,30 @@ const StickyNotesPage = () => {
   // Preset reminder helper
   const applyReminderPreset = (minutesFromNow, targetFormSetter) => {
     const target = new Date(Date.now() + minutesFromNow * 60 * 1000);
-    const dateStr = target.toISOString().split('T')[0];
-    const timeStr = `${String(target.getHours()).padStart(2, '0')}:${String(target.getMinutes()).padStart(2, '0')}`;
+    const dateStr = toLocalDateStr(target);
+    const timeStr = toLocalTimeStr(target);
     targetFormSetter((prev) => ({ ...prev, reminderDate: dateStr, reminderTime: timeStr }));
   };
 
   const currentTheme = BOARD_THEMES[boardTheme] || BOARD_THEMES.corkboard;
 
   return (
-    <div className="space-y-4 max-w-[1600px] mx-auto select-none">
+    <div className="w-full max-w-7xl mx-auto space-y-5 pb-12 select-none min-w-0">
       {/* ========================================================
           1. TOP APP BAR: TITLE, STATS, ACTIONS & VIEW SWITCHER
           ======================================================== */}
       <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Left: Branding & Tagline */}
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/25">
             <HiOutlineSquare3Stack3D className="w-6 h-6 stroke-[2]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                3D Sticky Notes Studio
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                Sticky Notes &amp; Reminders
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300 font-mono shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs">
                 {stats.total || 0} Notes
               </span>
             </div>
@@ -2128,7 +2169,7 @@ const StickyNotesPage = () => {
                           const tmrw = new Date(Date.now() + 24 * 60 * 60 * 1000);
                           setNewForm((prev) => ({
                             ...prev,
-                            reminderDate: tmrw.toISOString().split('T')[0],
+                            reminderDate: toLocalDateStr(tmrw),
                             reminderTime: '09:30',
                           }));
                         }}
@@ -2143,6 +2184,7 @@ const StickyNotesPage = () => {
                         <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Date</label>
                         <input
                           type="date"
+                          min={toLocalDateStr()}
                           value={newForm.reminderDate}
                           onChange={(e) => setNewForm({ ...newForm, reminderDate: e.target.value })}
                           className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -2152,6 +2194,7 @@ const StickyNotesPage = () => {
                         <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Time</label>
                         <input
                           type="time"
+                          min={newForm.reminderDate === toLocalDateStr() ? toLocalTimeStr() : undefined}
                           value={newForm.reminderTime}
                           onChange={(e) => setNewForm({ ...newForm, reminderTime: e.target.value })}
                           className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -2577,7 +2620,7 @@ const StickyNotesPage = () => {
                           const tmrw = new Date(Date.now() + 24 * 60 * 60 * 1000);
                           setEditForm((prev) => ({
                             ...prev,
-                            reminderDate: tmrw.toISOString().split('T')[0],
+                            reminderDate: toLocalDateStr(tmrw),
                             reminderTime: '09:30',
                           }));
                         }}
@@ -2592,6 +2635,7 @@ const StickyNotesPage = () => {
                         <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Date</label>
                         <input
                           type="date"
+                          min={toLocalDateStr()}
                           value={editForm.reminderDate}
                           onChange={(e) => setEditForm({ ...editForm, reminderDate: e.target.value })}
                           className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -2601,6 +2645,7 @@ const StickyNotesPage = () => {
                         <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">Time</label>
                         <input
                           type="time"
+                          min={editForm.reminderDate === toLocalDateStr() ? toLocalTimeStr() : undefined}
                           value={editForm.reminderTime}
                           onChange={(e) => setEditForm({ ...editForm, reminderTime: e.target.value })}
                           className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -2735,7 +2780,7 @@ const StickyNotesPage = () => {
                     const tmrw = new Date(Date.now() + 24 * 60 * 60 * 1000);
                     setReminderForm((prev) => ({
                       ...prev,
-                      date: tmrw.toISOString().split('T')[0],
+                      date: toLocalDateStr(tmrw),
                       time: '09:30',
                     }));
                   }}
@@ -2755,6 +2800,7 @@ const StickyNotesPage = () => {
                   <input
                     type="date"
                     required
+                    min={toLocalDateStr()}
                     value={reminderForm.date}
                     onChange={(e) => setReminderForm({ ...reminderForm, date: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 font-semibold"
@@ -2767,6 +2813,7 @@ const StickyNotesPage = () => {
                   <input
                     type="time"
                     required
+                    min={reminderForm.date === toLocalDateStr() ? toLocalTimeStr() : undefined}
                     value={reminderForm.time}
                     onChange={(e) => setReminderForm({ ...reminderForm, time: e.target.value })}
                     className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 font-semibold"

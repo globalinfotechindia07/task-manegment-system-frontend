@@ -16,8 +16,11 @@ import {
   HiOutlineUser,
   HiOutlineNoSymbol,
   HiOutlineArrowPath,
+  HiOutlineAcademicCap,
+  HiOutlineBriefcase,
 } from 'react-icons/hi2';
 import api from '../../api/axios';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const ASSET_CATEGORIES = [
   'Laptop',
@@ -180,8 +183,16 @@ const StaffDetailsModal = ({ user, isOpen, onClose, canEdit, onOpenDeactivate })
         {/* Header */}
         <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/90 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm">
-              {staff.name?.charAt(0) || 'U'}
+            <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm overflow-hidden border border-indigo-200">
+              {staff.profilePicture ? (
+                <img
+                  src={resolveMediaUrl(staff.profilePicture)}
+                  alt={staff.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                staff.name?.charAt(0) || 'U'
+              )}
             </div>
             <div className="min-w-0">
               <div className="flex items-center flex-wrap gap-2">
@@ -238,6 +249,77 @@ const StaffDetailsModal = ({ user, isOpen, onClose, canEdit, onOpenDeactivate })
             </div>
           ) : (
             <>
+              {/* Education, Work Experience & Skills */}
+              {(staff.education?.length > 0 || staff.experience?.length > 0 || staff.skills?.length > 0) && (
+                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                  {staff.skills?.length > 0 && (
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1.5">
+                        Key Skills
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {staff.skills.map((sk, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold"
+                          >
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {staff.education?.length > 0 && (
+                      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                          <HiOutlineAcademicCap className="w-4 h-4 text-indigo-600" />
+                          <span>Education ({staff.education.length})</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {staff.education.map((edu, idx) => (
+                            <div key={edu._id || idx} className="text-xs border-b last:border-b-0 border-slate-100 pb-1.5 last:pb-0">
+                              <div className="font-bold text-slate-900">{edu.degree || 'Qualification'}</div>
+                              <div className="text-[11px] text-slate-600">{edu.institution || '—'}</div>
+                              {(edu.year || edu.grade) && (
+                                <div className="text-[10px] text-slate-400">
+                                  {[edu.year, edu.grade].filter(Boolean).join(' • ')}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {staff.experience?.length > 0 && (
+                      <div className="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                          <HiOutlineBriefcase className="w-4 h-4 text-emerald-600" />
+                          <span>Work Experience ({staff.experience.length})</span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {staff.experience.map((exp, idx) => (
+                            <div key={exp._id || idx} className="text-xs border-b last:border-b-0 border-slate-100 pb-1.5 last:pb-0">
+                              <div className="font-bold text-slate-900">
+                                {exp.role || 'Role'} {exp.company ? `@ ${exp.company}` : ''}
+                              </div>
+                              {exp.duration && (
+                                <div className="text-[10px] font-semibold text-emerald-700">{exp.duration}</div>
+                              )}
+                              {exp.description && (
+                                <div className="text-[11px] text-slate-600 mt-0.5">{exp.description}</div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Inactivation Clearance Banner (Shown when Inactive or previously offboarded) */}
               {staff.status === 'Inactive' && clearance?.deactivatedAt && (
                 <div
@@ -281,6 +363,10 @@ const StaffDetailsModal = ({ user, isOpen, onClose, canEdit, onOpenDeactivate })
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Role:</span>
                       <span className="font-semibold text-slate-800">{staff.roleRef?.displayName || staff.role}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-slate-500">Total Exp:</span>
+                      <span className="font-semibold text-slate-800">{staff.totalExperienceYears || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
                       <span className="text-slate-500">Team Head:</span>

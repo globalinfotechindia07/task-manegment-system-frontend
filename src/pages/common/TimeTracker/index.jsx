@@ -836,25 +836,25 @@ const TimeTracker = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="w-full max-w-7xl mx-auto space-y-5 sm:space-y-6 pb-12 min-w-0">
       {/* ===================== PAGE HEADER ===================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md">
-              <HiOutlineClock className="w-6 h-6 stroke-[2]" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shrink-0">
+              <HiOutlineClock className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2]" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
                   Time Tracker
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[11px] font-bold tracking-wide uppercase">
+                <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] sm:text-[11px] font-bold tracking-wide uppercase">
                   Productivity Engine
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                Precision time recording, dynamic timeline targets & company audit logs
+                Precision time recording, dynamic timeline targets &amp; company audit logs
               </p>
             </div>
           </div>
@@ -882,11 +882,11 @@ const TimeTracker = () => {
       </div>
 
       {/* ===================== NAVIGATION TABS ===================== */}
-      <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 bg-slate-200/70 rounded-2xl max-w-full overflow-x-auto no-scrollbar touch-scroll text-xs sm:text-sm font-bold">
+      <div className="inline-flex w-full sm:w-fit max-w-full items-center gap-1.5 sm:gap-2 p-1.5 bg-slate-200/70 rounded-2xl overflow-x-auto no-scrollbar touch-scroll text-xs sm:text-sm font-bold">
         <button
           type="button"
           onClick={() => setActiveTab('timer')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'timer'
               ? 'bg-white text-slate-900 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
@@ -906,7 +906,7 @@ const TimeTracker = () => {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
             activeTab === 'history'
               ? 'bg-white text-slate-900 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
@@ -920,7 +920,7 @@ const TimeTracker = () => {
           <button
             type="button"
             onClick={() => setActiveTab('admin_logs')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'admin_logs'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-700 hover:text-indigo-600'
@@ -958,8 +958,8 @@ const TimeTracker = () => {
                 }`}
               />
 
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10 relative z-10">
-                <div className="space-y-2">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-white/10 relative z-10">
+                <div className="space-y-2 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     {activeSession.status === 'running' ? (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold tracking-wide uppercase">
@@ -997,7 +997,7 @@ const TimeTracker = () => {
                     )}
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight break-words">
                     {activeSession.taskTitle}
                   </h2>
                   {activeSession.description && (
@@ -1088,7 +1088,7 @@ const TimeTracker = () => {
                   </div>
 
                   {/* Large High-Contrast Digital Readout */}
-                  <div className="text-5xl sm:text-7xl font-mono font-black tracking-tight text-white drop-shadow-lg tabular-nums">
+                  <div className="text-4xl sm:text-6xl xl:text-7xl font-mono font-black tracking-tight text-white drop-shadow-lg tabular-nums">
                     {formatDurationHMS(liveSeconds)}
                   </div>
 
@@ -1185,14 +1185,14 @@ const TimeTracker = () => {
               </div>
             </div>
           ) : (
-            /* START NEW WORK SESSION CARD (Precision Form with Dynamic Target) */
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
-              <div className="max-w-3xl">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center">
+            /* START NEW WORK SESSION CARD (Balanced Full-Width 12-Col Layout) */
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+              <div className="lg:col-span-8 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 sm:p-7 shadow-sm min-w-0">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
                     <HiOutlineBolt className="w-5 h-5 stroke-[2]" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-lg sm:text-xl font-bold text-slate-900">
                       Start a New Work Session
                     </h2>
@@ -1491,13 +1491,77 @@ const TimeTracker = () => {
                     <button
                       type="submit"
                       disabled={startMutation.isPending || !newSessionForm.taskTitle.trim()}
-                      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-black text-sm sm:text-base shadow-md disabled:opacity-50 transition-all cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-black text-sm sm:text-base shadow-md disabled:opacity-50 transition-all cursor-pointer"
                     >
                       <HiOutlinePlay className="w-5 h-5 stroke-[2.5]" />
                       <span>{startMutation.isPending ? 'Starting...' : 'Start Work Timer'}</span>
                     </button>
                   </div>
                 </form>
+              </div>
+
+              {/* Right Column: Live Session Preview & Productivity Guidelines */}
+              <div className="lg:col-span-4 space-y-4 min-w-0">
+                <div className="bg-slate-900 text-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-800 space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">
+                      Session Preview
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-semibold text-slate-200">
+                      {newSessionForm.mode === 'timeline' ? 'Timeline Target' : 'Open Stopwatch'}
+                    </span>
+                  </div>
+
+                  <div className="text-3xl sm:text-4xl font-mono font-black tracking-tight tabular-nums text-white">
+                    {newSessionForm.mode === 'timeline'
+                      ? `${String(Math.floor(dynamicTotalTargetMinutes / 60)).padStart(2, '0')}:${String(dynamicTotalTargetMinutes % 60).padStart(2, '0')}:00`
+                      : '00:00:00'}
+                  </div>
+
+                  <div className="pt-3 border-t border-white/10 space-y-2 text-xs text-slate-300">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Task:</span>
+                      <span className="font-semibold text-white truncate max-w-[190px]">
+                        {newSessionForm.taskTitle.trim() || 'Not entered yet'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-400">Project:</span>
+                      <span className="font-semibold text-indigo-200 truncate max-w-[190px]">
+                        {newSessionForm.projectName || 'Internal Work'}
+                      </span>
+                    </div>
+                    {newSessionForm.mode === 'timeline' && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-slate-400">Target:</span>
+                        <span className="font-mono font-bold text-emerald-300">
+                          {dynamicTotalTargetMinutes} mins
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <HiOutlineSparkles className="w-4 h-4 text-indigo-600" />
+                    <span>Tracking Tips</span>
+                  </h3>
+                  <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
+                    <li className="flex items-start gap-2">
+                      <HiOutlineCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Link an assigned task for automatic task time tracking.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <HiOutlineCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Use Pause reasons for breaks so productive hours stay accurate.</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <HiOutlineCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>Log checkpoints anytime to record milestones on your timeline.</span>
+                    </li>
+                  </ul>
+                </div>
               </div>
             </div>
           )}
@@ -1607,18 +1671,18 @@ const TimeTracker = () => {
               <p className="text-xs text-slate-500">Your personal work records, break durations and timeline details.</p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <input
                 type="text"
                 placeholder="Search my tasks..."
                 value={historySearch}
                 onChange={(e) => setHistorySearch(e.target.value)}
-                className="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 sm:w-64 px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 type="button"
                 onClick={() => refetchHistory()}
-                className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+                className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer shrink-0"
                 title="Refresh"
               >
                 <HiOutlineArrowPath className="w-4 h-4" />
@@ -1921,9 +1985,9 @@ const TimeTracker = () => {
             </div>
 
             {/* Logs Table */}
-            <div className="overflow-x-auto touch-scroll">
+            <div className="overflow-x-auto touch-scroll rounded-2xl border border-slate-200/80">
               <div className="md:hidden px-3 py-1.5 bg-indigo-50/70 border-b border-indigo-100 text-[11px] text-indigo-700 font-semibold flex items-center justify-between">
-                <span>👉 Swipe horizontally for work session details</span>
+                <span>Swipe horizontally for work session details</span>
                 <span>{(adminLogsData?.sessions || []).length} sessions</span>
               </div>
               <table className="w-full text-left text-xs border-collapse min-w-[780px]">

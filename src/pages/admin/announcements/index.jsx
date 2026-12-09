@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import {
   HiOutlinePlus,
   HiOutlinePencilSquare,
@@ -135,8 +136,26 @@ const AdminAnnouncements = () => {
     }
   };
 
+  const getMinDateTimeLocal = () => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    const graceNow = new Date(Date.now() - 60 * 1000);
+    if (formData.scheduledDate && new Date(formData.scheduledDate) < graceNow) {
+      toast.error('Previous date/time cannot be selected for Schedule For');
+      return;
+    }
+    if (formData.expireDate && new Date(formData.expireDate) < graceNow) {
+      toast.error('Previous date/time cannot be selected for Expire Date');
+      return;
+    }
+    if (formData.scheduledDate && formData.expireDate && new Date(formData.expireDate) <= new Date(formData.scheduledDate)) {
+      toast.error('Expire date must be after scheduled date');
+      return;
+    }
     if (isEditing) {
       updateMutation.mutate({ ...formData, attachments });
     } else {
@@ -373,6 +392,7 @@ const AdminAnnouncements = () => {
                   <label className={labelBase}>Schedule For (Optional)</label>
                   <input
                     type="datetime-local"
+                    min={getMinDateTimeLocal()}
                     value={formData.scheduledDate}
                     onChange={(e) => setFormData({ ...formData, scheduledDate: e.target.value })}
                     className={inputBase}
@@ -382,6 +402,11 @@ const AdminAnnouncements = () => {
                   <label className={labelBase}>Expire Date (Optional)</label>
                   <input
                     type="datetime-local"
+                    min={
+                      formData.scheduledDate && formData.scheduledDate > getMinDateTimeLocal()
+                        ? formData.scheduledDate
+                        : getMinDateTimeLocal()
+                    }
                     value={formData.expireDate}
                     onChange={(e) => setFormData({ ...formData, expireDate: e.target.value })}
                     className={inputBase}
