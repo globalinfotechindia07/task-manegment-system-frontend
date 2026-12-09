@@ -65,7 +65,7 @@ const Login = () => {
 
   const platformBranding = siteContent?.branding || {};
   const platformLogoSrc = platformBranding.logoUrl ? resolveMediaUrl(platformBranding.logoUrl) : '/favicon.png';
-  const platformName = platformBranding.platformName || 'Enterprise ERP';
+  const platformName = platformBranding.platformName || 'Nexora';
 
   // If already authenticated, automatically redirect to user's dashboard
   useEffect(() => {

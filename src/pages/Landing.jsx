@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -100,6 +100,8 @@ const Landing = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedFaqId, setExpandedFaqId] = useState(null);
   const [activeFaqCategory, setActiveFaqCategory] = useState('All');
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const landingRef = useRef(null);
 
   const [inquiryForm, setInquiryForm] = useState({
     name: '',
@@ -138,11 +140,11 @@ const Landing = () => {
 
   const branding = siteData?.branding || {};
   const platformLogoSrc = branding.logoUrl ? resolveMediaUrl(branding.logoUrl) : '/favicon.png';
-  const platformName = branding.platformName || 'Global Infotech';
+  const platformName = branding.platformName || 'Nexora';
   const platformTagline = branding.tagline || 'Enterprise Cloud Hub';
 
   const aboutUs = siteData?.aboutUs || {
-    badge: 'About Global Infotech',
+    badge: 'About Nexora',
     title: 'Pioneering Future-Ready Cloud Operating Systems for Growing Enterprises',
     description:
       'We build enterprise-grade software architectures engineered to eliminate administrative overhead, guarantee compliance, and unify multi-branch offices seamlessly.',
@@ -212,6 +214,47 @@ const Landing = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Scroll Progress Bar + IntersectionObserver Scroll-Reveal Animations
+  useEffect(() => {
+    const handleScrollProgress = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      setScrollProgress(pct);
+    };
+
+    handleScrollProgress();
+    window.addEventListener('scroll', handleScrollProgress, { passive: true });
+
+    const rootEl = landingRef.current;
+    if (!rootEl) {
+      return () => window.removeEventListener('scroll', handleScrollProgress);
+    }
+
+    const targets = rootEl.querySelectorAll(
+      '.scroll-reveal, .scroll-reveal-left, .scroll-reveal-right, .scroll-reveal-scale, section[data-scroll-section]'
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+
+    return () => {
+      window.removeEventListener('scroll', handleScrollProgress);
+      observer.disconnect();
+    };
+  }, [plans?.length ?? 0, testimonials?.length ?? 0, displayedFaqs?.length ?? 0]);
+
   const handleInquirySubmit = async (e) => {
     e.preventDefault();
     setIsSubmittingInquiry(true);
@@ -236,7 +279,15 @@ const Landing = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans-modern selection:bg-indigo-500/20 selection:text-indigo-900 pt-[15px] pb-[30px] sm:pt-0 sm:pb-0 overflow-x-hidden w-full">
+    <div
+      ref={landingRef}
+      className="min-h-screen bg-slate-50 text-slate-800 font-sans-modern selection:bg-indigo-500/20 selection:text-indigo-900 pt-[15px] pb-[30px] sm:pt-0 sm:pb-0 overflow-x-hidden w-full"
+    >
+      {/* Top Reading / Scroll Progress Indicator */}
+      <div
+        className="fixed top-0 left-0 z-50 h-[3px] bg-gradient-to-r from-indigo-600 via-violet-500 to-sky-500 transition-[width] duration-100 ease-out pointer-events-none"
+        style={{ width: `${scrollProgress}%` }}
+      />
       {/* ===================== 1. HEADER ===================== */}
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
@@ -656,9 +707,13 @@ const Landing = () => {
             </div>
           </div>
 
-          <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6  mx-auto pt-6 sm:pt-10 border-t border-slate-200/80 px-2">
+          <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 mx-auto pt-6 sm:pt-10 border-t border-slate-200/80 px-2">
             {aboutUs.stats?.map((st, i) => (
-              <div key={i} className="text-center">
+              <div
+                key={i}
+                className="text-center scroll-reveal"
+                style={{ transitionDelay: `${i * 90}ms` }}
+              >
                 <div className="text-xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900">
                   {st.value}
                 </div>
@@ -680,7 +735,7 @@ const Landing = () => {
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-indigo-500/10 blur-3xl pointer-events-none rounded-full" />
 
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 scroll-reveal">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100/80 px-3.5 py-1.5 rounded-full border border-indigo-200 inline-flex items-center gap-1.5 shadow-xs">
               <HiOutlineSparkles className="w-3.5 h-3.5 text-indigo-600" />
               Transparent Multi-Branch Pricing
@@ -728,7 +783,7 @@ const Landing = () => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 items-stretch">
-              {plans?.map((plan) => {
+              {plans?.map((plan, planIdx) => {
                 const isPro = plan.name.toLowerCase().includes('pro') || plan.name.toLowerCase().includes('growth') || plan.name.toLowerCase().includes('premium');
                 const basePrice = plan.price || 0;
                 const displayPrice = billingInterval === 'annual' ? Math.round(basePrice * 0.8) : basePrice;
@@ -736,7 +791,8 @@ const Landing = () => {
                 return (
                   <div
                     key={plan._id}
-                    className={`rounded-3xl p-5 sm:p-8 transition-all flex flex-col justify-between relative bg-white hover:-translate-y-1 duration-200 ${isPro
+                    style={{ transitionDelay: `${planIdx * 100}ms` }}
+                    className={`scroll-reveal-scale rounded-3xl p-5 sm:p-8 transition-all flex flex-col justify-between relative bg-white hover:-translate-y-1 duration-200 ${isPro
                       ? 'border-2 border-indigo-600 ring-4 ring-indigo-500/10 shadow-2xl shadow-indigo-600/15 lg:scale-105 lg:z-10 bg-gradient-to-b from-indigo-50/40 via-white to-white'
                       : 'border border-slate-200/90 shadow-lg shadow-slate-200/50 hover:shadow-xl hover:border-slate-300'
                       }`}
@@ -837,16 +893,24 @@ const Landing = () => {
       </section>
 
       {/* ===================== LIVE DEMO ACCOUNTS & SANDBOX ===================== */}
-      <DemoCredentialsSection />
+      <div className="scroll-reveal">
+        <DemoCredentialsSection />
+      </div>
 
       {/* ===================== 4. INTERACTIVE MODULES SHOWCASE ===================== */}
-      <ModuleShowcase />
+      <div className="scroll-reveal">
+        <ModuleShowcase />
+      </div>
 
       {/* ===================== 4. HOW IT WORKS (WORKFLOW) ===================== */}
-      <HowItWorks />
+      <div className="scroll-reveal">
+        <HowItWorks />
+      </div>
 
       {/* ===================== 5. ROLE-BASED WORKFLOWS ===================== */}
-      <RoleWorkflows />
+      <div className="scroll-reveal">
+        <RoleWorkflows />
+      </div>
 
       {/* ===================== 6. FEATURES ===================== */}
       <section
@@ -854,7 +918,7 @@ const Landing = () => {
         className="py-16 sm:py-20 lg:py-28 bg-white border-y border-slate-200/80"
       >
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16 scroll-reveal">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
               Complete Operational Suite
             </span>
@@ -1089,7 +1153,7 @@ const Landing = () => {
       >
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
-            <div>
+            <div className="scroll-reveal-left">
               <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
                 {aboutUs.badge}
               </span>
@@ -1124,7 +1188,7 @@ const Landing = () => {
             </div>
 
             {/* Right image */}
-            <div className="relative">
+            <div className="relative scroll-reveal-right">
               <div className="rounded-3xl overflow-hidden shadow-2xl shadow-indigo-900/10 border-4 border-white">
                 <img
                   src={aboutUs.imageUrl}
@@ -1155,7 +1219,7 @@ const Landing = () => {
       {/* ===================== 6. TESTIMONIALS ===================== */}
       <section id="reviews" className="py-16 sm:py-20 lg:py-28 bg-slate-50">
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16 scroll-reveal">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100/70 px-3 py-1 rounded-full border border-indigo-200">
               Trusted by Industry Leaders
             </span>
@@ -1164,7 +1228,7 @@ const Landing = () => {
             </h2>
             <p className="text-xs sm:text-base text-slate-600 mt-3 max-w-2xl mx-auto leading-relaxed">
               Real testimonials from corporate managers, directors, and HR heads
-              using Global Infotech every day.
+              using Nexora every day.
             </p>
           </div>
 
@@ -1177,7 +1241,8 @@ const Landing = () => {
               {testimonials?.map((t, idx) => (
                 <div
                   key={idx}
-                  className="p-5 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-md shadow-slate-200/40 flex flex-col justify-between"
+                  style={{ transitionDelay: `${idx * 90}ms` }}
+                  className="scroll-reveal-scale p-5 sm:p-8 rounded-3xl bg-white border border-slate-200/90 shadow-md shadow-slate-200/40 flex flex-col justify-between hover:-translate-y-1 transition-transform"
                 >
                   <div>
                     <div className="flex items-center gap-1 text-amber-400 mb-3 sm:mb-4">
@@ -1218,7 +1283,7 @@ const Landing = () => {
         id="faq"
         className="py-16 sm:py-20 lg:py-28 bg-white border-t border-slate-200/80"
       >
-        <div className=" mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8 scroll-reveal">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
               Got Questions?
@@ -1343,7 +1408,7 @@ const Landing = () => {
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
             {/* Contact details */}
-            <div>
+            <div className="scroll-reveal-left">
               <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
                 Get In Touch
               </span>
@@ -1474,7 +1539,7 @@ const Landing = () => {
             </div>
 
             {/* Inquiry form */}
-            <div className="bg-slate-50 p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-md">
+            <div className="bg-slate-50 p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-md scroll-reveal-right">
               <h3 className="text-base sm:text-lg font-heading font-bold text-slate-900 mb-1">
                 Send Us a Direct Message
               </h3>
@@ -1576,7 +1641,7 @@ const Landing = () => {
       </section>
 
       {/* ===================== 8. FOOTER ===================== */}
-      <footer className="bg-slate-900 text-slate-400 py-10 sm:py-12 border-t border-slate-800">
+      <footer className="bg-slate-900 text-slate-400 py-10 sm:py-12 border-t border-slate-800 scroll-reveal">
         <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-slate-800">
             {/* Brand */}
@@ -1705,7 +1770,7 @@ const Landing = () => {
 
           <div className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-center justify-between text-[10px] sm:text-xs text-slate-500 gap-3 sm:gap-4">
             <p>
-              © {new Date().getFullYear()} Global Infotech India Pvt. Ltd. All rights
+              © {new Date().getFullYear()} Nexora India Pvt. Ltd. All rights
               reserved.
             </p>
             <p className="font-mono-tech">Designed with enterprise-grade multi-tenant architecture.</p>

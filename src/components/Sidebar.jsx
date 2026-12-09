@@ -996,8 +996,8 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
             const companyLogoSrc = user?.company?.logo ? resolveMediaUrl(user.company.logo) : '';
             const brandLogoSrc = isSuperAdminRole ? platformLogoSrc : (companyLogoSrc || platformLogoSrc);
             const brandTitle = isSuperAdminRole
-              ? platformBranding.platformName || 'Global Infotech'
-              : user?.company?.name || platformBranding.platformName || 'Enterprise';
+              ? platformBranding.platformName || 'Nexora'
+              : user?.company?.name || platformBranding.platformName || 'Nexora';
             const brandSubtitle = isSuperAdminRole
               ? 'SUPER ADMIN'
               : user?.company?.companyCode || 'CORP-ID';
