@@ -115,7 +115,7 @@ const AttendanceSettings = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6">
+    <div className=" mx-auto space-y-4 sm:space-y-6">
       <ModuleComplianceAlert moduleKey="attendance" />
 
       {/* Page Header */}

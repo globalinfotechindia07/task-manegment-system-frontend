@@ -554,7 +554,7 @@ const SprintsManager = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -634,11 +634,10 @@ const SprintsManager = () => {
           <button
             type="button"
             onClick={() => setActiveTab('sprints')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'sprints'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'sprints'
+              ? 'bg-white text-indigo-700 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <HiOutlineViewColumns className="w-4 h-4" />
             <span>Sprint Board</span>
@@ -646,11 +645,10 @@ const SprintsManager = () => {
           <button
             type="button"
             onClick={() => setActiveTab('daily')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'daily'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'daily'
+              ? 'bg-white text-indigo-700 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <HiOutlineCalendarDays className="w-4 h-4" />
             <span>Daily Task Planner</span>
@@ -658,11 +656,10 @@ const SprintsManager = () => {
           <button
             type="button"
             onClick={() => setActiveTab('timeline')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'timeline'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'timeline'
+              ? 'bg-white text-indigo-700 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <HiOutlineArrowTrendingUp className="w-4 h-4" />
             <span>Project Timeline & Gantt</span>
@@ -670,11 +667,10 @@ const SprintsManager = () => {
           <button
             type="button"
             onClick={() => setActiveTab('team')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'team'
-                ? 'bg-white text-indigo-700 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'team'
+              ? 'bg-white text-indigo-700 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900'
+              }`}
           >
             <HiOutlineUsers className="w-4 h-4" />
             <span>Team Workload ({users.length})</span>
@@ -692,15 +688,14 @@ const SprintsManager = () => {
                   Total Project Duration & Timeline
                 </span>
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    timelineData.durationMetrics?.healthStatus === 'Ahead of Schedule'
-                      ? 'bg-emerald-900/50 text-emerald-300 border-emerald-700'
-                      : timelineData.durationMetrics?.healthStatus === 'On Track'
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${timelineData.durationMetrics?.healthStatus === 'Ahead of Schedule'
+                    ? 'bg-emerald-900/50 text-emerald-300 border-emerald-700'
+                    : timelineData.durationMetrics?.healthStatus === 'On Track'
                       ? 'bg-blue-900/50 text-blue-300 border-blue-700'
                       : timelineData.durationMetrics?.healthStatus === 'Completed'
-                      ? 'bg-purple-900/50 text-purple-300 border-purple-700'
-                      : 'bg-rose-900/50 text-rose-300 border-rose-700'
-                  }`}
+                        ? 'bg-purple-900/50 text-purple-300 border-purple-700'
+                        : 'bg-rose-900/50 text-rose-300 border-rose-700'
+                    }`}
                 >
                   {timelineData.durationMetrics?.healthStatus}
                 </span>
@@ -716,16 +711,16 @@ const SprintsManager = () => {
                   <span>
                     {timelineData.durationMetrics?.projectStartDate
                       ? new Date(timelineData.durationMetrics.projectStartDate).toLocaleDateString(
-                          'en-IN',
-                          { day: 'numeric', month: 'short', year: 'numeric' }
-                        )
+                        'en-IN',
+                        { day: 'numeric', month: 'short', year: 'numeric' }
+                      )
                       : 'Not set'}
                     {' → '}
                     {timelineData.durationMetrics?.projectEndDate
                       ? new Date(timelineData.durationMetrics.projectEndDate).toLocaleDateString(
-                          'en-IN',
-                          { day: 'numeric', month: 'short', year: 'numeric' }
-                        )
+                        'en-IN',
+                        { day: 'numeric', month: 'short', year: 'numeric' }
+                      )
                       : 'Not set'}
                   </span>
                 </div>
@@ -1135,9 +1130,8 @@ const SprintsManager = () => {
                           {t.title}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${
-                            TASK_STATUS_COLORS[t.status] || 'bg-slate-100 text-slate-700'
-                          }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${TASK_STATUS_COLORS[t.status] || 'bg-slate-100 text-slate-700'
+                            }`}
                         >
                           {t.status}
                         </span>
@@ -1224,18 +1218,16 @@ const SprintsManager = () => {
                   return (
                     <div
                       key={day.dayNumber}
-                      className={`rounded-xl border p-3 transition-colors ${
-                        isToday
-                          ? 'bg-indigo-50/40 border-indigo-300'
-                          : 'bg-slate-50/60 border-slate-200'
-                      }`}
+                      className={`rounded-xl border p-3 transition-colors ${isToday
+                        ? 'bg-indigo-50/40 border-indigo-300'
+                        : 'bg-slate-50/60 border-slate-200'
+                        }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 mb-2">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                              isToday ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
-                            }`}
+                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${isToday ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
+                              }`}
                           >
                             {day.dayNumber}
                           </span>
@@ -1283,9 +1275,8 @@ const SprintsManager = () => {
                                   {t.title}
                                 </span>
                                 <span
-                                  className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 ${
-                                    TASK_STATUS_COLORS[t.status] || 'bg-slate-100 text-slate-700'
-                                  }`}
+                                  className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 ${TASK_STATUS_COLORS[t.status] || 'bg-slate-100 text-slate-700'
+                                    }`}
                                 >
                                   {t.status}
                                 </span>
@@ -1421,10 +1412,9 @@ const SprintsManager = () => {
                           </span>
                           <span className="text-sm font-bold text-slate-900">{item.name}</span>
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                              SPRINT_STATUS_CONFIG[item.status]?.bg ||
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${SPRINT_STATUS_CONFIG[item.status]?.bg ||
                               'bg-slate-100 text-slate-700'
-                            }`}
+                              }`}
                           >
                             {item.status}
                           </span>
@@ -1447,13 +1437,12 @@ const SprintsManager = () => {
                       <div>
                         <div className="w-full h-4 bg-slate-200/80 rounded-md overflow-hidden relative shadow-inner">
                           <div
-                            className={`h-full transition-all duration-300 rounded-md ${
-                              item.status === 'Completed'
-                                ? 'bg-purple-600'
-                                : item.status === 'Active'
+                            className={`h-full transition-all duration-300 rounded-md ${item.status === 'Completed'
+                              ? 'bg-purple-600'
+                              : item.status === 'Active'
                                 ? 'bg-emerald-500'
                                 : 'bg-blue-500'
-                            }`}
+                              }`}
                             style={{ width: `${Math.max(5, item.progress)}%` }}
                           />
                           <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-800 drop-shadow-xs">
@@ -1479,10 +1468,9 @@ const SprintsManager = () => {
                                     {task.title}
                                   </span>
                                   <span
-                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 ${
-                                      TASK_STATUS_COLORS[task.status] ||
+                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded border shrink-0 ${TASK_STATUS_COLORS[task.status] ||
                                       'bg-slate-100 text-slate-700'
-                                    }`}
+                                      }`}
                                   >
                                     {task.status}
                                   </span>
@@ -1784,17 +1772,16 @@ const SprintsManager = () => {
                         <div
                           key={u._id}
                           onClick={() => toggleSprintMember(u._id)}
-                          className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors text-xs ${
-                            isSelected
-                              ? 'bg-indigo-50 border border-indigo-200 text-indigo-900'
-                              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                          }`}
+                          className={`flex items-center justify-between p-2 rounded-lg cursor-pointer transition-colors text-xs ${isSelected
+                            ? 'bg-indigo-50 border border-indigo-200 text-indigo-900'
+                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <input
                               type="checkbox"
                               checked={isSelected}
-                              onChange={() => {}}
+                              onChange={() => { }}
                               className="rounded text-indigo-600 focus:ring-0 cursor-pointer"
                             />
                             <div className="min-w-0">
@@ -1844,8 +1831,8 @@ const SprintsManager = () => {
                   {createSprintMutation.isPending || updateSprintMutation.isPending
                     ? 'Saving Sprint...'
                     : editingSprint
-                    ? 'Save Changes'
-                    : 'Create Sprint'}
+                      ? 'Save Changes'
+                      : 'Create Sprint'}
                 </button>
               </div>
             </form>
@@ -1856,7 +1843,7 @@ const SprintsManager = () => {
       {/* ===================== DIVIDE & ASSIGN TASKS BATCH MODAL ===================== */}
       {isDivideModalOpen && targetSprintForDivide && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
+          <div className="bg-white rounded-2xl w-full  shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col">
             {/* Header */}
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0 bg-slate-50/80">
               <div>
@@ -2436,19 +2423,19 @@ const SprintTasksSection = ({ sprintId, onAddTask, onDivideTasks, onUpdateTask }
                   <td className="py-2.5 px-3 text-slate-500">
                     {task.scheduledDate
                       ? new Date(task.scheduledDate).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                        })
+                        day: 'numeric',
+                        month: 'short',
+                      })
                       : task.sprintDay
-                      ? `Day ${task.sprintDay}`
-                      : '—'}
+                        ? `Day ${task.sprintDay}`
+                        : '—'}
                   </td>
                   <td className="py-2.5 px-3 text-slate-500">
                     {task.dueDate
                       ? new Date(task.dueDate).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                        })
+                        day: 'numeric',
+                        month: 'short',
+                      })
                       : '—'}
                   </td>
                   <td className="py-2.5 px-3 font-semibold text-slate-800">

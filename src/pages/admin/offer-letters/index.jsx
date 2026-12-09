@@ -78,11 +78,10 @@ const A4PageSheet = ({
   return (
     <div
       ref={sheetRef}
-      className={`bg-white w-full shadow-md relative overflow-hidden flex flex-col justify-between text-slate-800 border border-slate-200 ${
-        compact
-          ? 'max-w-[540px] min-h-[760px] text-[11px] leading-relaxed'
-          : 'max-w-[794px] min-h-[1123px] rounded-sm text-[13px] leading-relaxed print:border-none print:shadow-none print:m-0 print:w-full print:min-h-[297mm] print:rounded-none'
-      } ${!isLastPage ? 'print:break-after-page' : ''}`}
+      className={`bg-white w-full shadow-md relative overflow-hidden flex flex-col justify-between text-slate-800 border border-slate-200 ${compact
+        ? 'max-w-[540px] min-h-[760px] text-[11px] leading-relaxed'
+        : 'max-w-[794px] min-h-[1123px] rounded-sm text-[13px] leading-relaxed print:border-none print:shadow-none print:m-0 print:w-full print:min-h-[297mm] print:rounded-none'
+        } ${!isLastPage ? 'print:break-after-page' : ''}`}
       style={{
         backgroundImage: hasBackdrop && !isPdf ? `url("${letterheadUrl}")` : 'none',
         backgroundSize: '100% 100%',
@@ -100,9 +99,8 @@ const A4PageSheet = ({
 
       {!hasBackdrop && (
         <div
-          className={`relative z-10 border-b-2 border-indigo-600 flex items-center justify-between bg-gradient-to-r from-slate-50 to-indigo-50/20 ${
-            compact ? 'p-4' : 'p-8'
-          }`}
+          className={`relative z-10 border-b-2 border-indigo-600 flex items-center justify-between bg-gradient-to-r from-slate-50 to-indigo-50/20 ${compact ? 'p-4' : 'p-8'
+            }`}
         >
           <div>
             <h2 className={`${compact ? 'text-sm' : 'text-2xl'} font-black text-slate-900 tracking-tight`}>
@@ -118,9 +116,8 @@ const A4PageSheet = ({
             )}
           </div>
           <div
-            className={`${
-              compact ? 'w-9 h-9 text-xs' : 'w-14 h-14 text-xl'
-            } rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold shadow-sm shrink-0`}
+            className={`${compact ? 'w-9 h-9 text-xs' : 'w-14 h-14 text-xl'
+              } rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold shadow-sm shrink-0`}
           >
             {(companyName || 'GI').slice(0, 2).toUpperCase()}
           </div>
@@ -351,10 +348,10 @@ const OfferLettersPage = () => {
     const probation = data?.probationPeriodMonths || 3;
     const joinStr = data?.joiningDate
       ? new Date(data.joiningDate).toLocaleDateString('en-IN', {
-          day: '2-digit',
-          month: 'long',
-          year: 'numeric',
-        })
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      })
       : '[Joining Date]';
 
     return `<p>Dear <strong>${candidate}</strong>,</p><p>We are delighted to offer you employment with <strong>${companyTitle}</strong> as <strong>${role}</strong> in the <strong>${dept}</strong> department. We believe that your skills and background make you a valuable addition to our team.</p><p>Your scheduled date of joining will be <strong>${joinStr}</strong>, and your working location will be <strong>${loc}</strong> on a <strong>${empType}</strong> basis. You will undergo a probationary period of <strong>${probation} months</strong>.</p><p>Please sign and return a duplicate copy of this letter as a token of your acceptance.</p>`;
@@ -748,7 +745,7 @@ const OfferLettersPage = () => {
   const activeSealUrl = letterheadSettings.sealUrl ? getFullImgUrl(letterheadSettings.sealUrl) : '';
 
   return (
-    <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6 max-w-7xl mx-auto">
+    <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6 mx-auto">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex items-start gap-3">
@@ -833,11 +830,10 @@ const OfferLettersPage = () => {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer ${
-                statusFilter === st
-                  ? 'bg-indigo-600 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex-shrink-0 cursor-pointer ${statusFilter === st
+                ? 'bg-indigo-600 text-white shadow-2xs'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                }`}
             >
               {st}
             </button>
@@ -948,9 +944,8 @@ const OfferLettersPage = () => {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                            statusColors[offer.status] || statusColors.Draft
-                          }`}
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusColors[offer.status] || statusColors.Draft
+                            }`}
                         >
                           {offer.status}
                         </span>
@@ -1062,30 +1057,27 @@ const OfferLettersPage = () => {
                       <button
                         type="button"
                         onClick={() => goToStep(step.id)}
-                        className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition cursor-pointer text-left ${
-                          isActive
-                            ? 'bg-indigo-50 border border-indigo-200'
-                            : isCompleted
+                        className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl transition cursor-pointer text-left ${isActive
+                          ? 'bg-indigo-50 border border-indigo-200'
+                          : isCompleted
                             ? 'hover:bg-slate-50'
                             : 'opacity-70 hover:opacity-100 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
-                            isActive
-                              ? 'bg-indigo-600 text-white shadow-sm'
-                              : isCompleted
+                          className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${isActive
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : isCompleted
                               ? 'bg-emerald-600 text-white'
                               : 'bg-slate-200 text-slate-600'
-                          }`}
+                            }`}
                         >
                           {isCompleted ? '✓' : step.number}
                         </span>
                         <div className="leading-tight">
                           <p
-                            className={`text-xs font-bold ${
-                              isActive ? 'text-indigo-700' : isCompleted ? 'text-emerald-700' : 'text-slate-700'
-                            }`}
+                            className={`text-xs font-bold ${isActive ? 'text-indigo-700' : isCompleted ? 'text-emerald-700' : 'text-slate-700'
+                              }`}
                           >
                             {step.title}
                           </p>
@@ -1094,9 +1086,8 @@ const OfferLettersPage = () => {
                       </button>
                       {idx < STEPPER_STEPS.length - 1 && (
                         <div
-                          className={`flex-1 h-0.5 min-w-[20px] rounded-full ${
-                            idx < currentStepIndex ? 'bg-emerald-500' : 'bg-slate-200'
-                          }`}
+                          className={`flex-1 h-0.5 min-w-[20px] rounded-full ${idx < currentStepIndex ? 'bg-emerald-500' : 'bg-slate-200'
+                            }`}
                         />
                       )}
                     </React.Fragment>
@@ -1361,13 +1352,12 @@ const OfferLettersPage = () => {
                               <td className="py-2 px-3 font-medium text-slate-800">{item.name}</td>
                               <td className="py-2 px-3">
                                 <span
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                    item.type === 'Earning'
-                                      ? 'bg-emerald-50 text-emerald-700'
-                                      : item.type === 'Deduction'
+                                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${item.type === 'Earning'
+                                    ? 'bg-emerald-50 text-emerald-700'
+                                    : item.type === 'Deduction'
                                       ? 'bg-rose-50 text-rose-700'
                                       : 'bg-amber-50 text-amber-700'
-                                  }`}
+                                    }`}
                                 >
                                   {item.type}
                                 </span>
@@ -1559,11 +1549,10 @@ const OfferLettersPage = () => {
                               <button
                                 type="button"
                                 onClick={() => setActivePageIndex(idx)}
-                                className={`px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${
-                                  safeActivePageIndex === idx
-                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
-                                }`}
+                                className={`px-3 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ${safeActivePageIndex === idx
+                                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                  : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'
+                                  }`}
                               >
                                 Page {idx + 1}
                               </button>
@@ -1742,208 +1731,208 @@ const OfferLettersPage = () => {
                   letterheadPreview ? letterheadFile : null
                 );
                 return (
-                <div className="space-y-4">
-                  <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h4 className="text-sm font-bold text-indigo-950">
-                        Final A4 Letterhead Preview • {formData.candidateName}
-                      </h4>
-                      <p className="text-xs text-indigo-700 mt-0.5">
-                        Same yehi {contentPages.length} {contentPages.length === 1 ? 'page' : 'pages'} ka A4 PDF download hoga aur candidate ({formData.candidateEmail}) ko email par attach hoke jayega.
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('candidate')}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
-                      >
-                        Edit Employee
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('salary')}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
-                      >
-                        Edit Salary
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditorTab('terms')}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
-                      >
-                        Edit Pages ({contentPages.length})
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Full A4 Preview Container (Exact same A4PageSheet used for PDF & Print) */}
-                  <div className="bg-slate-100 rounded-xl border border-slate-200 p-4 sm:p-6 max-h-[58dvh] overflow-y-auto flex flex-col items-center gap-6">
-                    {contentPages.map((pageHtml, pageIdx) => {
-                      const isFirst = pageIdx === 0;
-                      const isLast = pageIdx === contentPages.length - 1;
-                      return (
-                        <A4PageSheet
-                          key={pageIdx}
-                          useLetterhead={formData.useLetterhead}
-                          letterheadUrl={effectiveBg}
-                          isPdf={effectiveIsPdf}
-                          headerHeight={formData.letterheadHeaderHeight}
-                          footerHeight={formData.letterheadFooterHeight}
-                          companyName={companyLetterheadData?.name}
-                          companyAddress={companyLetterheadData?.address}
-                          companyGst={companyLetterheadData?.gstNumber}
-                          companyCin={companyLetterheadData?.registrationNumber}
-                          pageNumber={pageIdx + 1}
-                          totalPages={contentPages.length}
+                  <div className="space-y-4">
+                    <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-bold text-indigo-950">
+                          Final A4 Letterhead Preview • {formData.candidateName}
+                        </h4>
+                        <p className="text-xs text-indigo-700 mt-0.5">
+                          Same yehi {contentPages.length} {contentPages.length === 1 ? 'page' : 'pages'} ka A4 PDF download hoga aur candidate ({formData.candidateEmail}) ko email par attach hoke jayega.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditorTab('candidate')}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
                         >
-                          <div className="space-y-4">
-                            <div className="flex justify-between items-center text-xs text-slate-600 border-b border-slate-200 pb-2">
-                              <p>
-                                <strong>Ref No:</strong> <span className="font-mono">{editingOffer?.offerNumber || 'DRAFT-PREVIEW'}</span>
-                              </p>
-                              <p>
-                                <strong>Date:</strong>{' '}
-                                {new Date().toLocaleDateString('en-IN', {
-                                  day: '2-digit',
-                                  month: 'long',
-                                  year: 'numeric',
-                                })}
-                              </p>
-                            </div>
+                          Edit Employee
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditorTab('salary')}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
+                        >
+                          Edit Salary
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditorTab('terms')}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 cursor-pointer"
+                        >
+                          Edit Pages ({contentPages.length})
+                        </button>
+                      </div>
+                    </div>
 
-                            {isFirst && (
-                              <>
-                                <div className="text-xs space-y-0.5 pt-1">
-                                  <p className="font-bold text-slate-900 text-sm">{formData.candidateName}</p>
-                                  {formData.candidateAddress && <p className="text-slate-600">{formData.candidateAddress}</p>}
-                                  <p className="text-slate-500">{formData.candidateEmail}</p>
-                                  {formData.candidatePhone && <p className="text-slate-500">{formData.candidatePhone}</p>}
-                                </div>
+                    {/* Full A4 Preview Container (Exact same A4PageSheet used for PDF & Print) */}
+                    <div className="bg-slate-100 rounded-xl border border-slate-200 p-4 sm:p-6 max-h-[58dvh] overflow-y-auto flex flex-col items-center gap-6">
+                      {contentPages.map((pageHtml, pageIdx) => {
+                        const isFirst = pageIdx === 0;
+                        const isLast = pageIdx === contentPages.length - 1;
+                        return (
+                          <A4PageSheet
+                            key={pageIdx}
+                            useLetterhead={formData.useLetterhead}
+                            letterheadUrl={effectiveBg}
+                            isPdf={effectiveIsPdf}
+                            headerHeight={formData.letterheadHeaderHeight}
+                            footerHeight={formData.letterheadFooterHeight}
+                            companyName={companyLetterheadData?.name}
+                            companyAddress={companyLetterheadData?.address}
+                            companyGst={companyLetterheadData?.gstNumber}
+                            companyCin={companyLetterheadData?.registrationNumber}
+                            pageNumber={pageIdx + 1}
+                            totalPages={contentPages.length}
+                          >
+                            <div className="space-y-4">
+                              <div className="flex justify-between items-center text-xs text-slate-600 border-b border-slate-200 pb-2">
+                                <p>
+                                  <strong>Ref No:</strong> <span className="font-mono">{editingOffer?.offerNumber || 'DRAFT-PREVIEW'}</span>
+                                </p>
+                                <p>
+                                  <strong>Date:</strong>{' '}
+                                  {new Date().toLocaleDateString('en-IN', {
+                                    day: '2-digit',
+                                    month: 'long',
+                                    year: 'numeric',
+                                  })}
+                                </p>
+                              </div>
 
-                                <div className="py-1">
-                                  <p className="text-sm font-bold text-indigo-950 uppercase tracking-tight border-b border-indigo-200 pb-1">
-                                    Subject: Formal Offer of Employment – {formData.designation}
-                                  </p>
-                                </div>
-                              </>
-                            )}
+                              {isFirst && (
+                                <>
+                                  <div className="text-xs space-y-0.5 pt-1">
+                                    <p className="font-bold text-slate-900 text-sm">{formData.candidateName}</p>
+                                    {formData.candidateAddress && <p className="text-slate-600">{formData.candidateAddress}</p>}
+                                    <p className="text-slate-500">{formData.candidateEmail}</p>
+                                    {formData.candidatePhone && <p className="text-slate-500">{formData.candidatePhone}</p>}
+                                  </div>
 
-                            <div
-                              className="space-y-2.5 text-xs leading-relaxed text-slate-700 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:text-sm [&_h2]:font-bold"
-                              dangerouslySetInnerHTML={{
-                                __html:
-                                  pageHtml ||
-                                  (isFirst
-                                    ? buildDefaultOfferHtml(formData, companyLetterheadData?.name)
-                                    : '<p></p>'),
-                              }}
-                            />
+                                  <div className="py-1">
+                                    <p className="text-sm font-bold text-indigo-950 uppercase tracking-tight border-b border-indigo-200 pb-1">
+                                      Subject: Formal Offer of Employment – {formData.designation}
+                                    </p>
+                                  </div>
+                                </>
+                              )}
 
-                            {isLast && (
-                              <>
-                                <div className="pt-2 space-y-2">
-                                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
-                                    Annexure A: Compensation & Benefits Structure
-                                  </h4>
-                                  <div className="border border-slate-300 rounded-lg overflow-hidden text-xs">
-                                    <table className="w-full text-left">
-                                      <thead className="bg-slate-100 font-bold text-slate-700 border-b border-slate-300 text-[11px]">
-                                        <tr>
-                                          <th className="py-2 px-3">Salary Component</th>
-                                          <th className="py-2 px-3 text-right">Monthly (₹)</th>
-                                          <th className="py-2 px-3 text-right">Annual (₹)</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody className="divide-y divide-slate-200">
-                                        {(formData.salaryBreakup || []).map((b, i) => (
-                                          <tr key={i}>
-                                            <td className="py-1.5 px-3 text-slate-800">
-                                              {b.name}{' '}
-                                              {b.type === 'Deduction' && (
-                                                <span className="text-[10px] text-rose-600 font-semibold">(Deduction)</span>
-                                              )}
+                              <div
+                                className="space-y-2.5 text-xs leading-relaxed text-slate-700 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:text-sm [&_h2]:font-bold"
+                                dangerouslySetInnerHTML={{
+                                  __html:
+                                    pageHtml ||
+                                    (isFirst
+                                      ? buildDefaultOfferHtml(formData, companyLetterheadData?.name)
+                                      : '<p></p>'),
+                                }}
+                              />
+
+                              {isLast && (
+                                <>
+                                  <div className="pt-2 space-y-2">
+                                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+                                      Annexure A: Compensation & Benefits Structure
+                                    </h4>
+                                    <div className="border border-slate-300 rounded-lg overflow-hidden text-xs">
+                                      <table className="w-full text-left">
+                                        <thead className="bg-slate-100 font-bold text-slate-700 border-b border-slate-300 text-[11px]">
+                                          <tr>
+                                            <th className="py-2 px-3">Salary Component</th>
+                                            <th className="py-2 px-3 text-right">Monthly (₹)</th>
+                                            <th className="py-2 px-3 text-right">Annual (₹)</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200">
+                                          {(formData.salaryBreakup || []).map((b, i) => (
+                                            <tr key={i}>
+                                              <td className="py-1.5 px-3 text-slate-800">
+                                                {b.name}{' '}
+                                                {b.type === 'Deduction' && (
+                                                  <span className="text-[10px] text-rose-600 font-semibold">(Deduction)</span>
+                                                )}
+                                              </td>
+                                              <td className="py-1.5 px-3 text-right font-mono font-medium text-slate-900">
+                                                ₹{(b.monthlyAmount || 0).toLocaleString('en-IN')}
+                                              </td>
+                                              <td className="py-1.5 px-3 text-right font-mono text-slate-600">
+                                                ₹{(b.annualAmount || 0).toLocaleString('en-IN')}
+                                              </td>
+                                            </tr>
+                                          ))}
+                                          <tr className="bg-emerald-50/70 font-bold text-emerald-900 border-t-2 border-emerald-300">
+                                            <td className="py-2 px-3">Gross Total CTC (Cost to Company)</td>
+                                            <td className="py-2 px-3 text-right font-mono">
+                                              ₹{(Number(formData.monthlyGross) || 0).toLocaleString('en-IN')}
                                             </td>
-                                            <td className="py-1.5 px-3 text-right font-mono font-medium text-slate-900">
-                                              ₹{(b.monthlyAmount || 0).toLocaleString('en-IN')}
-                                            </td>
-                                            <td className="py-1.5 px-3 text-right font-mono text-slate-600">
-                                              ₹{(b.annualAmount || 0).toLocaleString('en-IN')}
+                                            <td className="py-2 px-3 text-right font-mono text-sm">
+                                              ₹{(Number(formData.annualCTC) || 0).toLocaleString('en-IN')}
                                             </td>
                                           </tr>
-                                        ))}
-                                        <tr className="bg-emerald-50/70 font-bold text-emerald-900 border-t-2 border-emerald-300">
-                                          <td className="py-2 px-3">Gross Total CTC (Cost to Company)</td>
-                                          <td className="py-2 px-3 text-right font-mono">
-                                            ₹{(Number(formData.monthlyGross) || 0).toLocaleString('en-IN')}
-                                          </td>
-                                          <td className="py-2 px-3 text-right font-mono text-sm">
-                                            ₹{(Number(formData.annualCTC) || 0).toLocaleString('en-IN')}
-                                          </td>
-                                        </tr>
-                                        <tr className="bg-indigo-50/60 font-semibold text-indigo-900">
-                                          <td className="py-1.5 px-3">Estimated Net Monthly Payout</td>
-                                          <td className="py-1.5 px-3 text-right font-mono font-bold">
-                                            ₹{(Number(formData.netMonthlyTakeHome) || 0).toLocaleString('en-IN')}
-                                          </td>
-                                          <td className="py-1.5 px-3 text-right font-mono">
-                                            ₹{((Number(formData.netMonthlyTakeHome) || 0) * 12).toLocaleString('en-IN')}
-                                          </td>
-                                        </tr>
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </div>
-
-                                {formData.termsAndConditions && (
-                                  <div className="pt-2 space-y-1.5">
-                                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                                      Key Terms & Employment Conditions
-                                    </h4>
-                                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] leading-relaxed text-slate-600 font-mono whitespace-pre-line">
-                                      {formData.termsAndConditions}
+                                          <tr className="bg-indigo-50/60 font-semibold text-indigo-900">
+                                            <td className="py-1.5 px-3">Estimated Net Monthly Payout</td>
+                                            <td className="py-1.5 px-3 text-right font-mono font-bold">
+                                              ₹{(Number(formData.netMonthlyTakeHome) || 0).toLocaleString('en-IN')}
+                                            </td>
+                                            <td className="py-1.5 px-3 text-right font-mono">
+                                              ₹{((Number(formData.netMonthlyTakeHome) || 0) * 12).toLocaleString('en-IN')}
+                                            </td>
+                                          </tr>
+                                        </tbody>
+                                      </table>
                                     </div>
                                   </div>
-                                )}
-                              </>
-                            )}
-                          </div>
 
-                          {isLast && (
-                            <div className="pt-6 border-t border-slate-200 flex items-end justify-between">
-                              <div className="space-y-1 text-xs">
-                                <p className="font-bold text-slate-900">Candidate Acceptance:</p>
-                                <p className="text-[11px] text-slate-500">I accept the terms and conditions outlined above.</p>
-                                <div className="w-44 border-b border-slate-400 h-8 mt-2" />
-                                <p className="text-[10px] text-slate-500 mt-1">Signature & Date: _________________</p>
-                              </div>
-                              <div className="text-right flex flex-col items-end text-xs">
-                                <p className="text-[11px] text-slate-500 mb-1">
-                                  For <strong>{companyLetterheadData?.name || 'the Company'}</strong>
-                                </p>
-                                <div className="flex items-center gap-2 mb-1">
-                                  {formData.includeSignAndSeal && activeSealUrl && (
-                                    <img src={activeSealUrl} alt="Company Seal" className="w-16 h-16 object-contain opacity-90" />
+                                  {formData.termsAndConditions && (
+                                    <div className="pt-2 space-y-1.5">
+                                      <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                        Key Terms & Employment Conditions
+                                      </h4>
+                                      <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] leading-relaxed text-slate-600 font-mono whitespace-pre-line">
+                                        {formData.termsAndConditions}
+                                      </div>
+                                    </div>
                                   )}
-                                  {formData.includeSignAndSeal && activeSignatureUrl && (
-                                    <img src={activeSignatureUrl} alt="Signature" className="h-10 object-contain" />
-                                  )}
-                                </div>
-                                <p className="font-bold text-slate-900 text-sm">
-                                  {letterheadSettings.authorizedSignatoryName || 'Authorized Signatory'}
-                                </p>
-                                <p className="text-[11px] text-slate-500">
-                                  {letterheadSettings.authorizedSignatoryDesignation || 'Human Resources Department'}
-                                </p>
-                              </div>
+                                </>
+                              )}
                             </div>
-                          )}
-                        </A4PageSheet>
-                      );
-                    })}
+
+                            {isLast && (
+                              <div className="pt-6 border-t border-slate-200 flex items-end justify-between">
+                                <div className="space-y-1 text-xs">
+                                  <p className="font-bold text-slate-900">Candidate Acceptance:</p>
+                                  <p className="text-[11px] text-slate-500">I accept the terms and conditions outlined above.</p>
+                                  <div className="w-44 border-b border-slate-400 h-8 mt-2" />
+                                  <p className="text-[10px] text-slate-500 mt-1">Signature & Date: _________________</p>
+                                </div>
+                                <div className="text-right flex flex-col items-end text-xs">
+                                  <p className="text-[11px] text-slate-500 mb-1">
+                                    For <strong>{companyLetterheadData?.name || 'the Company'}</strong>
+                                  </p>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    {formData.includeSignAndSeal && activeSealUrl && (
+                                      <img src={activeSealUrl} alt="Company Seal" className="w-16 h-16 object-contain opacity-90" />
+                                    )}
+                                    {formData.includeSignAndSeal && activeSignatureUrl && (
+                                      <img src={activeSignatureUrl} alt="Signature" className="h-10 object-contain" />
+                                    )}
+                                  </div>
+                                  <p className="font-bold text-slate-900 text-sm">
+                                    {letterheadSettings.authorizedSignatoryName || 'Authorized Signatory'}
+                                  </p>
+                                  <p className="text-[11px] text-slate-500">
+                                    {letterheadSettings.authorizedSignatoryDesignation || 'Human Resources Department'}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </A4PageSheet>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
                 );
               })()}
 
@@ -2011,8 +2000,8 @@ const OfferLettersPage = () => {
                           {saveMutation.isPending
                             ? 'Sending PDF...'
                             : editingOffer
-                            ? 'Update & Send PDF'
-                            : 'Create & Send PDF'}
+                              ? 'Update & Send PDF'
+                              : 'Create & Send PDF'}
                         </span>
                       </button>
                     </>
@@ -2027,7 +2016,7 @@ const OfferLettersPage = () => {
       {/* ===================== MODAL: INTERACTIVE A4 LETTERHEAD PREVIEW & PRINT ===================== */}
       {previewOffer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:p-0 print:bg-white print:static">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full my-auto flex flex-col overflow-hidden max-h-[95dvh] print:max-h-none print:shadow-none print:border-none print:m-0 print:w-full">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl  w-full my-auto flex flex-col overflow-hidden max-h-[95dvh] print:max-h-none print:shadow-none print:border-none print:m-0 print:w-full">
             {/* Modal Action Header (Hidden during print) */}
             <div className="px-4 sm:px-6 py-3 bg-slate-900 text-white flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shrink-0 print:hidden">
               <div className="flex items-center gap-2">
@@ -2096,217 +2085,217 @@ const OfferLettersPage = () => {
               const previewFooterH = previewOffer.letterheadFooterHeight ?? letterheadSettings.footerHeight ?? 80;
               const previewPages = splitContentPages(previewOffer.customContent);
               return (
-            <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100 flex flex-col items-center gap-6 print:p-0 print:bg-white print:gap-0 print:overflow-visible">
-              <div ref={printRef} className="w-full flex flex-col items-center gap-6 print:gap-0">
-              {previewPages.map((pageHtml, pageIdx) => {
-                const isFirst = pageIdx === 0;
-                const isLast = pageIdx === previewPages.length - 1;
-                return (
-              <A4PageSheet
-                key={pageIdx}
-                useLetterhead={previewOffer.useLetterhead}
-                letterheadUrl={previewLetterheadUrl}
-                isPdf={previewIsPdf}
-                headerHeight={previewHeaderH}
-                footerHeight={previewFooterH}
-                companyName={previewOffer.company?.name || companyLetterheadData?.name}
-                companyAddress={previewOffer.company?.address || companyLetterheadData?.address}
-                companyGst={previewOffer.company?.gstNumber || companyLetterheadData?.gstNumber}
-                companyCin={previewOffer.company?.registrationNumber || companyLetterheadData?.registrationNumber}
-                pageNumber={pageIdx + 1}
-                totalPages={previewPages.length}
-              >
-                  <div className="space-y-4">
-                    {/* Reference & Date */}
-                    <div className="flex justify-between items-center text-xs text-slate-600 border-b border-slate-200 pb-2">
-                      <p>
-                        <strong>Ref No:</strong> <span className="font-mono">{previewOffer.offerNumber}</span>
-                      </p>
-                      <p>
-                        <strong>Date:</strong>{' '}
-                        {new Date(previewOffer.createdAt || Date.now()).toLocaleDateString('en-IN', {
-                          day: '2-digit',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                      </p>
-                    </div>
-
-                    {isFirst && (
-                      <>
-                        {/* Addressed to */}
-                        <div className="text-xs space-y-0.5 pt-1">
-                          <p className="font-bold text-slate-900 text-sm">{previewOffer.candidateName}</p>
-                          {previewOffer.candidateAddress && <p className="text-slate-600">{previewOffer.candidateAddress}</p>}
-                          <p className="text-slate-500">{previewOffer.candidateEmail}</p>
-                          {previewOffer.candidatePhone && <p className="text-slate-500">{previewOffer.candidatePhone}</p>}
-                        </div>
-
-                        {/* Subject Line */}
-                        <div className="py-1">
-                          <p className="text-sm font-bold text-indigo-950 uppercase tracking-tight border-b border-indigo-200 pb-1">
-                            Subject: Formal Offer of Employment – {previewOffer.designation}
-                          </p>
-                        </div>
-                      </>
-                    )}
-
-                    {/* Salutation & Body */}
-                    {pageHtml && pageHtml.replace(/<[^>]*>/g, '').trim() ? (
-                      <div
-                        className="space-y-2.5 text-xs leading-relaxed text-slate-700 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:text-sm [&_h2]:font-bold"
-                        dangerouslySetInnerHTML={{ __html: pageHtml }}
-                      />
-                    ) : isFirst ? (
-                      <div className="space-y-3 text-xs leading-relaxed text-slate-700">
-                        <p>
-                          Dear <strong>{previewOffer.candidateName}</strong>,
-                        </p>
-                        <p>
-                          We are delighted to offer you employment with{' '}
-                          <strong>
-                            {previewOffer.company?.name || companyLetterheadData?.name || 'the Company'}
-                          </strong>{' '}
-                          as <strong>{previewOffer.designation}</strong> in the <strong>{previewOffer.department}</strong>{' '}
-                          department. We believe that your skills and background make you a valuable addition to our team.
-                        </p>
-                        <p>
-                          Your scheduled date of joining will be{' '}
-                          <strong>
-                            {new Date(previewOffer.joiningDate).toLocaleDateString('en-IN', {
-                              day: '2-digit',
-                              month: 'long',
-                              year: 'numeric',
-                            })}
-                          </strong>
-                          , and your working location will be <strong>{previewOffer.workLocation}</strong> on a{' '}
-                          <strong>{previewOffer.employmentType}</strong> basis. You will undergo a probationary period of{' '}
-                          <strong>{previewOffer.probationPeriodMonths || 3} months</strong>.
-                        </p>
-                      </div>
-                    ) : null}
-
-                    {isLast && (
-                      <>
-                        {/* Annexure A: Salary Breakup Table */}
-                        <div className="pt-2 space-y-2">
-                          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
-                            Annexure A: Compensation & Benefits Structure
-                          </h4>
-
-                          <div className="border border-slate-300 rounded-lg overflow-hidden text-xs">
-                            <table className="w-full text-left">
-                              <thead className="bg-slate-100 font-bold text-slate-700 border-b border-slate-300 text-[11px]">
-                                <tr>
-                                  <th className="py-2 px-3">Salary Component</th>
-                                  <th className="py-2 px-3 text-right">Monthly (₹)</th>
-                                  <th className="py-2 px-3 text-right">Annual (₹)</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-slate-200">
-                                {(previewOffer.salaryBreakup || []).map((b, i) => (
-                                  <tr key={i} className="hover:bg-slate-50">
-                                    <td className="py-1.5 px-3 text-slate-800">
-                                      {b.name}{' '}
-                                      {b.type === 'Deduction' && (
-                                        <span className="text-[10px] text-rose-600 font-semibold">(Deduction)</span>
-                                      )}
-                                    </td>
-                                    <td className="py-1.5 px-3 text-right font-mono font-medium text-slate-900">
-                                      ₹{(b.monthlyAmount || 0).toLocaleString('en-IN')}
-                                    </td>
-                                    <td className="py-1.5 px-3 text-right font-mono text-slate-600">
-                                      ₹{(b.annualAmount || 0).toLocaleString('en-IN')}
-                                    </td>
-                                  </tr>
-                                ))}
-                                <tr className="bg-emerald-50/70 font-bold text-emerald-900 border-t-2 border-emerald-300">
-                                  <td className="py-2 px-3">Gross Total CTC (Cost to Company)</td>
-                                  <td className="py-2 px-3 text-right font-mono">
-                                    ₹{(previewOffer.monthlyGross || 0).toLocaleString('en-IN')}
-                                  </td>
-                                  <td className="py-2 px-3 text-right font-mono text-sm">
-                                    ₹{(previewOffer.annualCTC || 0).toLocaleString('en-IN')}
-                                  </td>
-                                </tr>
-                                <tr className="bg-indigo-50/60 font-semibold text-indigo-900">
-                                  <td className="py-1.5 px-3">Estimated Net Monthly Payout</td>
-                                  <td className="py-1.5 px-3 text-right font-mono font-bold">
-                                    ₹{(previewOffer.netMonthlyTakeHome || 0).toLocaleString('en-IN')}
-                                  </td>
-                                  <td className="py-1.5 px-3 text-right font-mono">
-                                    ₹{((previewOffer.netMonthlyTakeHome || 0) * 12).toLocaleString('en-IN')}
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-
-                        {/* Terms & Clauses */}
-                        {previewOffer.termsAndConditions && (
-                          <div className="pt-2 space-y-1.5">
-                            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                              Key Terms & Employment Conditions
-                            </h4>
-                            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] leading-relaxed text-slate-600 font-mono whitespace-pre-line max-h-48 overflow-y-auto print:max-h-none print:overflow-visible">
-                              {previewOffer.termsAndConditions}
+                <div className="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100 flex flex-col items-center gap-6 print:p-0 print:bg-white print:gap-0 print:overflow-visible">
+                  <div ref={printRef} className="w-full flex flex-col items-center gap-6 print:gap-0">
+                    {previewPages.map((pageHtml, pageIdx) => {
+                      const isFirst = pageIdx === 0;
+                      const isLast = pageIdx === previewPages.length - 1;
+                      return (
+                        <A4PageSheet
+                          key={pageIdx}
+                          useLetterhead={previewOffer.useLetterhead}
+                          letterheadUrl={previewLetterheadUrl}
+                          isPdf={previewIsPdf}
+                          headerHeight={previewHeaderH}
+                          footerHeight={previewFooterH}
+                          companyName={previewOffer.company?.name || companyLetterheadData?.name}
+                          companyAddress={previewOffer.company?.address || companyLetterheadData?.address}
+                          companyGst={previewOffer.company?.gstNumber || companyLetterheadData?.gstNumber}
+                          companyCin={previewOffer.company?.registrationNumber || companyLetterheadData?.registrationNumber}
+                          pageNumber={pageIdx + 1}
+                          totalPages={previewPages.length}
+                        >
+                          <div className="space-y-4">
+                            {/* Reference & Date */}
+                            <div className="flex justify-between items-center text-xs text-slate-600 border-b border-slate-200 pb-2">
+                              <p>
+                                <strong>Ref No:</strong> <span className="font-mono">{previewOffer.offerNumber}</span>
+                              </p>
+                              <p>
+                                <strong>Date:</strong>{' '}
+                                {new Date(previewOffer.createdAt || Date.now()).toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'long',
+                                  year: 'numeric',
+                                })}
+                              </p>
                             </div>
+
+                            {isFirst && (
+                              <>
+                                {/* Addressed to */}
+                                <div className="text-xs space-y-0.5 pt-1">
+                                  <p className="font-bold text-slate-900 text-sm">{previewOffer.candidateName}</p>
+                                  {previewOffer.candidateAddress && <p className="text-slate-600">{previewOffer.candidateAddress}</p>}
+                                  <p className="text-slate-500">{previewOffer.candidateEmail}</p>
+                                  {previewOffer.candidatePhone && <p className="text-slate-500">{previewOffer.candidatePhone}</p>}
+                                </div>
+
+                                {/* Subject Line */}
+                                <div className="py-1">
+                                  <p className="text-sm font-bold text-indigo-950 uppercase tracking-tight border-b border-indigo-200 pb-1">
+                                    Subject: Formal Offer of Employment – {previewOffer.designation}
+                                  </p>
+                                </div>
+                              </>
+                            )}
+
+                            {/* Salutation & Body */}
+                            {pageHtml && pageHtml.replace(/<[^>]*>/g, '').trim() ? (
+                              <div
+                                className="space-y-2.5 text-xs leading-relaxed text-slate-700 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_h1]:text-base [&_h1]:font-bold [&_h2]:text-sm [&_h2]:font-bold"
+                                dangerouslySetInnerHTML={{ __html: pageHtml }}
+                              />
+                            ) : isFirst ? (
+                              <div className="space-y-3 text-xs leading-relaxed text-slate-700">
+                                <p>
+                                  Dear <strong>{previewOffer.candidateName}</strong>,
+                                </p>
+                                <p>
+                                  We are delighted to offer you employment with{' '}
+                                  <strong>
+                                    {previewOffer.company?.name || companyLetterheadData?.name || 'the Company'}
+                                  </strong>{' '}
+                                  as <strong>{previewOffer.designation}</strong> in the <strong>{previewOffer.department}</strong>{' '}
+                                  department. We believe that your skills and background make you a valuable addition to our team.
+                                </p>
+                                <p>
+                                  Your scheduled date of joining will be{' '}
+                                  <strong>
+                                    {new Date(previewOffer.joiningDate).toLocaleDateString('en-IN', {
+                                      day: '2-digit',
+                                      month: 'long',
+                                      year: 'numeric',
+                                    })}
+                                  </strong>
+                                  , and your working location will be <strong>{previewOffer.workLocation}</strong> on a{' '}
+                                  <strong>{previewOffer.employmentType}</strong> basis. You will undergo a probationary period of{' '}
+                                  <strong>{previewOffer.probationPeriodMonths || 3} months</strong>.
+                                </p>
+                              </div>
+                            ) : null}
+
+                            {isLast && (
+                              <>
+                                {/* Annexure A: Salary Breakup Table */}
+                                <div className="pt-2 space-y-2">
+                                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+                                    Annexure A: Compensation & Benefits Structure
+                                  </h4>
+
+                                  <div className="border border-slate-300 rounded-lg overflow-hidden text-xs">
+                                    <table className="w-full text-left">
+                                      <thead className="bg-slate-100 font-bold text-slate-700 border-b border-slate-300 text-[11px]">
+                                        <tr>
+                                          <th className="py-2 px-3">Salary Component</th>
+                                          <th className="py-2 px-3 text-right">Monthly (₹)</th>
+                                          <th className="py-2 px-3 text-right">Annual (₹)</th>
+                                        </tr>
+                                      </thead>
+                                      <tbody className="divide-y divide-slate-200">
+                                        {(previewOffer.salaryBreakup || []).map((b, i) => (
+                                          <tr key={i} className="hover:bg-slate-50">
+                                            <td className="py-1.5 px-3 text-slate-800">
+                                              {b.name}{' '}
+                                              {b.type === 'Deduction' && (
+                                                <span className="text-[10px] text-rose-600 font-semibold">(Deduction)</span>
+                                              )}
+                                            </td>
+                                            <td className="py-1.5 px-3 text-right font-mono font-medium text-slate-900">
+                                              ₹{(b.monthlyAmount || 0).toLocaleString('en-IN')}
+                                            </td>
+                                            <td className="py-1.5 px-3 text-right font-mono text-slate-600">
+                                              ₹{(b.annualAmount || 0).toLocaleString('en-IN')}
+                                            </td>
+                                          </tr>
+                                        ))}
+                                        <tr className="bg-emerald-50/70 font-bold text-emerald-900 border-t-2 border-emerald-300">
+                                          <td className="py-2 px-3">Gross Total CTC (Cost to Company)</td>
+                                          <td className="py-2 px-3 text-right font-mono">
+                                            ₹{(previewOffer.monthlyGross || 0).toLocaleString('en-IN')}
+                                          </td>
+                                          <td className="py-2 px-3 text-right font-mono text-sm">
+                                            ₹{(previewOffer.annualCTC || 0).toLocaleString('en-IN')}
+                                          </td>
+                                        </tr>
+                                        <tr className="bg-indigo-50/60 font-semibold text-indigo-900">
+                                          <td className="py-1.5 px-3">Estimated Net Monthly Payout</td>
+                                          <td className="py-1.5 px-3 text-right font-mono font-bold">
+                                            ₹{(previewOffer.netMonthlyTakeHome || 0).toLocaleString('en-IN')}
+                                          </td>
+                                          <td className="py-1.5 px-3 text-right font-mono">
+                                            ₹{((previewOffer.netMonthlyTakeHome || 0) * 12).toLocaleString('en-IN')}
+                                          </td>
+                                        </tr>
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                </div>
+
+                                {/* Terms & Clauses */}
+                                {previewOffer.termsAndConditions && (
+                                  <div className="pt-2 space-y-1.5">
+                                    <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                      Key Terms & Employment Conditions
+                                    </h4>
+                                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-3 text-[11px] leading-relaxed text-slate-600 font-mono whitespace-pre-line max-h-48 overflow-y-auto print:max-h-none print:overflow-visible">
+                                      {previewOffer.termsAndConditions}
+                                    </div>
+                                  </div>
+                                )}
+                              </>
+                            )}
                           </div>
-                        )}
-                      </>
-                    )}
+
+                          {/* Sign-off & Signatory Section on Final Page */}
+                          {isLast && (
+                            <div className="pt-6 border-t border-slate-200 flex items-end justify-between">
+                              {/* Candidate Acceptance */}
+                              <div className="space-y-1 text-xs">
+                                <p className="font-bold text-slate-900">Candidate Acceptance:</p>
+                                <p className="text-[11px] text-slate-500">I accept the terms and conditions outlined above.</p>
+                                <div className="w-44 border-b border-slate-400 h-8 mt-2" />
+                                <p className="text-[10px] text-slate-500 mt-1">Signature & Date: _________________</p>
+                              </div>
+
+                              {/* Company Signatory & Seal */}
+                              <div className="text-right flex flex-col items-end text-xs">
+                                <p className="text-[11px] text-slate-500 mb-1">
+                                  For <strong>{previewOffer.company?.name || companyLetterheadData?.name || 'the Company'}</strong>
+                                </p>
+
+                                <div className="flex items-center gap-2 mb-1">
+                                  {previewOffer.includeSignAndSeal && activeSealUrl && (
+                                    <img
+                                      src={activeSealUrl}
+                                      alt="Company Seal"
+                                      className="w-16 h-16 object-contain opacity-90"
+                                    />
+                                  )}
+                                  {previewOffer.includeSignAndSeal && activeSignatureUrl && (
+                                    <img
+                                      src={activeSignatureUrl}
+                                      alt="Signature"
+                                      className="h-10 object-contain"
+                                    />
+                                  )}
+                                </div>
+
+                                <p className="font-bold text-slate-900 text-sm">
+                                  {letterheadSettings.authorizedSignatoryName || 'Authorized Signatory'}
+                                </p>
+                                <p className="text-[11px] text-slate-500">
+                                  {letterheadSettings.authorizedSignatoryDesignation || 'Human Resources Department'}
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </A4PageSheet>
+                      );
+                    })}
                   </div>
-
-                  {/* Sign-off & Signatory Section on Final Page */}
-                  {isLast && (
-                    <div className="pt-6 border-t border-slate-200 flex items-end justify-between">
-                      {/* Candidate Acceptance */}
-                      <div className="space-y-1 text-xs">
-                        <p className="font-bold text-slate-900">Candidate Acceptance:</p>
-                        <p className="text-[11px] text-slate-500">I accept the terms and conditions outlined above.</p>
-                        <div className="w-44 border-b border-slate-400 h-8 mt-2" />
-                        <p className="text-[10px] text-slate-500 mt-1">Signature & Date: _________________</p>
-                      </div>
-
-                      {/* Company Signatory & Seal */}
-                      <div className="text-right flex flex-col items-end text-xs">
-                        <p className="text-[11px] text-slate-500 mb-1">
-                          For <strong>{previewOffer.company?.name || companyLetterheadData?.name || 'the Company'}</strong>
-                        </p>
-
-                        <div className="flex items-center gap-2 mb-1">
-                          {previewOffer.includeSignAndSeal && activeSealUrl && (
-                            <img
-                              src={activeSealUrl}
-                              alt="Company Seal"
-                              className="w-16 h-16 object-contain opacity-90"
-                            />
-                          )}
-                          {previewOffer.includeSignAndSeal && activeSignatureUrl && (
-                            <img
-                              src={activeSignatureUrl}
-                              alt="Signature"
-                              className="h-10 object-contain"
-                            />
-                          )}
-                        </div>
-
-                        <p className="font-bold text-slate-900 text-sm">
-                          {letterheadSettings.authorizedSignatoryName || 'Authorized Signatory'}
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          {letterheadSettings.authorizedSignatoryDesignation || 'Human Resources Department'}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-              </A4PageSheet>
-                );
-              })}
-              </div>
-            </div>
+                </div>
               );
             })()}
           </div>

@@ -279,7 +279,7 @@ const SuperAdminBilling = () => {
   }
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-5 sm:space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0">
@@ -343,11 +343,10 @@ const SuperAdminBilling = () => {
                 key={p.id}
                 type="button"
                 onClick={() => setSelectedPeriod(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  selectedPeriod === p.id
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${selectedPeriod === p.id
                     ? 'bg-white text-indigo-700 shadow-xs border border-slate-200'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'
-                }`}
+                  }`}
               >
                 {p.label}
               </button>
@@ -718,9 +717,8 @@ const SuperAdminBilling = () => {
                           {tx.description || tx.planName || 'Plan Subscription'}
                         </div>
                         <div className="text-[10px] text-slate-500 flex items-center gap-1.5 mt-0.5">
-                          <span className={`px-1.5 py-0.2 rounded font-semibold text-[9px] uppercase ${
-                            isAddon ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700'
-                          }`}>
+                          <span className={`px-1.5 py-0.2 rounded font-semibold text-[9px] uppercase ${isAddon ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700'
+                            }`}>
                             {isAddon ? 'Capacity Add-on' : 'Subscription'}
                           </span>
                           <span>• {tx.billingCycle || 'Monthly'}</span>
@@ -760,13 +758,12 @@ const SuperAdminBilling = () => {
                       {/* Status */}
                       <td className="py-3.5 px-4 text-center whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                            tx.status === 'Success'
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${tx.status === 'Success'
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : tx.status === 'Pending'
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
-                              : 'bg-rose-50 text-rose-700 border-rose-200'
-                          }`}
+                                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                            }`}
                         >
                           {tx.status === 'Success' && <HiOutlineCheckCircle className="w-3 h-3" />}
                           {tx.status || 'Success'}

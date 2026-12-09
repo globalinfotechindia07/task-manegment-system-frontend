@@ -359,7 +359,7 @@ const SalaryProcess = () => {
   }, [records, selectedUserIds]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-4">
+    <div className="space-y-6 mx-auto px-2 sm:px-4 lg:px-6 py-4">
       {/* ===================== PAGE HEADER & MONTH PICKER ===================== */}
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -528,17 +528,15 @@ const SalaryProcess = () => {
                     setStatusFilter(tab.id);
                     setSelectedUserIds([]);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${
-                    active
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer flex items-center gap-1.5 ${active
                       ? 'bg-slate-900 text-white shadow-2xs'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
-                  }`}
+                    }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                      active ? 'bg-slate-800 text-slate-200' : 'bg-slate-200 text-slate-700'
-                    }`}
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${active ? 'bg-slate-800 text-slate-200' : 'bg-slate-200 text-slate-700'
+                      }`}
                   >
                     {tab.count}
                   </span>
@@ -882,11 +880,10 @@ const SalaryProcess = () => {
                         type="button"
                         key={s.val}
                         onClick={() => setUpdateFormData({ ...updateFormData, status: s.val })}
-                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition text-center ${
-                          isSelected
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition text-center ${isSelected
                             ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
+                          }`}
                       >
                         {s.label}
                       </button>
@@ -1044,11 +1041,10 @@ const SalaryProcess = () => {
                       type="button"
                       key={st}
                       onClick={() => setBulkFormData({ ...bulkFormData, status: st })}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition text-center ${
-                        bulkFormData.status === st
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border transition text-center ${bulkFormData.status === st
                           ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                      }`}
+                        }`}
                     >
                       {st}
                     </button>
@@ -1198,13 +1194,12 @@ const SalaryProcess = () => {
                   </div>
                   <div className="text-right">
                     <span
-                      className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
-                        activeSlipPreview.status === 'Paid'
+                      className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${activeSlipPreview.status === 'Paid'
                           ? 'bg-emerald-100 text-emerald-800'
                           : activeSlipPreview.status === 'In Process'
-                          ? 'bg-sky-100 text-sky-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}
+                            ? 'bg-sky-100 text-sky-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }`}
                     >
                       {activeSlipPreview.status}
                     </span>

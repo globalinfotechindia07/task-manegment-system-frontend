@@ -280,13 +280,13 @@ const SuperAdminTickets = () => {
       message: currentText || (currentMediaPreview?.fileType === 'video' ? 'Shared a video' : 'Shared an image'),
       attachments: currentMediaPreview
         ? [
-            {
-              url: currentMediaPreview.url,
-              fileType: currentMediaPreview.fileType,
-              originalName: currentMediaPreview.name,
-              size: currentMediaPreview.size,
-            },
-          ]
+          {
+            url: currentMediaPreview.url,
+            fileType: currentMediaPreview.fileType,
+            originalName: currentMediaPreview.name,
+            size: currentMediaPreview.size,
+          },
+        ]
         : [],
       createdAt: new Date().toISOString(),
     };
@@ -458,7 +458,7 @@ const SuperAdminTickets = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -581,11 +581,10 @@ const SuperAdminTickets = () => {
                   <div
                     key={t._id}
                     onClick={() => setSelectedTicketId(t._id)}
-                    className={`p-3.5 cursor-pointer transition-colors ${
-                      isSelected
-                        ? 'bg-indigo-50/60 border-l-4 border-indigo-600'
-                        : 'hover:bg-slate-50'
-                    }`}
+                    className={`p-3.5 cursor-pointer transition-colors ${isSelected
+                      ? 'bg-indigo-50/60 border-l-4 border-indigo-600'
+                      : 'hover:bg-slate-50'
+                      }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-mono font-bold text-xs text-slate-900">
@@ -796,11 +795,10 @@ const SuperAdminTickets = () => {
                               {msg.senderName}
                             </span>
                             <span
-                              className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${
-                                isMe
-                                  ? 'bg-indigo-100 text-indigo-700'
-                                  : 'bg-slate-200 text-slate-700'
-                              }`}
+                              className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${isMe
+                                ? 'bg-indigo-100 text-indigo-700'
+                                : 'bg-slate-200 text-slate-700'
+                                }`}
                             >
                               {isMe ? 'Super Admin' : msg.senderRole || 'User'}
                             </span>
@@ -813,11 +811,10 @@ const SuperAdminTickets = () => {
                           </div>
 
                           <div
-                            className={`p-3 rounded-2xl text-xs max-w-[85%] break-words shadow-2xs ${
-                              isMe
-                                ? 'bg-indigo-600 text-white rounded-tr-xs'
-                                : 'bg-white text-slate-900 border border-slate-200 rounded-tl-xs'
-                            }`}
+                            className={`p-3 rounded-2xl text-xs max-w-[85%] break-words shadow-2xs ${isMe
+                              ? 'bg-indigo-600 text-white rounded-tr-xs'
+                              : 'bg-white text-slate-900 border border-slate-200 rounded-tl-xs'
+                              }`}
                           >
                             {msg.message && <p className="whitespace-pre-wrap">{msg.message}</p>}
 
@@ -928,7 +925,7 @@ const SuperAdminTickets = () => {
           onClick={() => setLightboxUrl(null)}
           className="fixed inset-0 z-60 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out animate-in fade-in duration-150"
         >
-          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+          <div className="relative  max-h-[90vh] flex flex-col items-center">
             <button
               onClick={() => setLightboxUrl(null)}
               className="absolute -top-10 right-0 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer"

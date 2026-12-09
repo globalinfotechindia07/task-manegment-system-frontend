@@ -203,7 +203,7 @@ const AuditLogs = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -229,11 +229,10 @@ const AuditLogs = () => {
           {/* Auto Refresh Toggle */}
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-              autoRefresh
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${autoRefresh
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-            }`}
+              }`}
             title="Toggle live telemetry auto-refreshing every 8s"
           >
             <span className={`w-2 h-2 rounded-full ${autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
@@ -314,20 +313,18 @@ const AuditLogs = () => {
         {/* Failed Queries & Errors */}
         <div
           onClick={() => handleTabChange('ERRORS')}
-          className={`border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${
-            stats.failedQueriesCount > 0
+          className={`border rounded-xl p-4 shadow-xs cursor-pointer transition-all ${stats.failedQueriesCount > 0
               ? 'bg-rose-50/50 border-rose-200 hover:border-rose-400'
               : 'bg-white border-slate-200 hover:border-slate-300'
-          }`}
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Failed Queries & Errors</span>
             <div
-              className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                stats.failedQueriesCount > 0
+              className={`w-8 h-8 rounded-lg flex items-center justify-center ${stats.failedQueriesCount > 0
                   ? 'bg-rose-100 text-rose-600 border border-rose-200 animate-pulse'
                   : 'bg-slate-100 text-slate-500'
-              }`}
+                }`}
             >
               <HiOutlineExclamationTriangle className="w-4 h-4" />
             </div>
@@ -348,21 +345,19 @@ const AuditLogs = () => {
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <button
             onClick={() => handleTabChange('ALL')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === 'ALL'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'ALL'
                 ? 'bg-indigo-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-slate-100'
-            }`}
+              }`}
           >
             All Activity Telemetry
           </button>
           <button
             onClick={() => handleTabChange('ERRORS')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-              activeTab === 'ERRORS'
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${activeTab === 'ERRORS'
                 ? 'bg-rose-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-rose-50 hover:text-rose-600'
-            }`}
+              }`}
           >
             <HiOutlineExclamationTriangle className="w-3.5 h-3.5" />
             Failed Queries & Exceptions ({stats.failedQueriesCount})
@@ -472,9 +467,8 @@ const AuditLogs = () => {
                   return (
                     <tr
                       key={log._id}
-                      className={`hover:bg-slate-50/80 transition-colors ${
-                        isError ? 'bg-rose-50/20' : ''
-                      }`}
+                      className={`hover:bg-slate-50/80 transition-colors ${isError ? 'bg-rose-50/20' : ''
+                        }`}
                     >
                       {/* Timestamp */}
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -535,13 +529,12 @@ const AuditLogs = () => {
                         </span>
                         {log.statusCode && (
                           <span
-                            className={`ml-1.5 px-1 py-0.5 rounded text-[10px] font-bold ${
-                              log.statusCode >= 500
+                            className={`ml-1.5 px-1 py-0.5 rounded text-[10px] font-bold ${log.statusCode >= 500
                                 ? 'bg-rose-100 text-rose-700'
                                 : log.statusCode >= 400
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-slate-100 text-slate-600'
-                            }`}
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-slate-100 text-slate-600'
+                              }`}
                           >
                             {log.statusCode}
                           </span>

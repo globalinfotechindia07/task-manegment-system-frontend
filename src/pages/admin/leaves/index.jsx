@@ -384,7 +384,7 @@ const AdminLeaves = () => {
   };
 
   return (
-    <div className="p-3.5 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="p-3.5 sm:p-6 mx-auto space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div>
@@ -469,19 +469,17 @@ const AdminLeaves = () => {
       <div className="bg-white border border-slate-200 rounded-xl p-1.5 flex gap-1 shadow-sm overflow-x-auto no-scrollbar touch-scroll flex-nowrap">
         <button
           onClick={() => setActiveTab('requests')}
-          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${
-            activeTab === 'requests'
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${activeTab === 'requests'
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineClock className="w-4 h-4 flex-shrink-0" />
           Leave Requests
           {pendingRequestsCount > 0 && (
             <span
-              className={`px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs rounded-full font-bold ${
-                activeTab === 'requests' ? 'bg-white text-indigo-700' : 'bg-amber-100 text-amber-800'
-              }`}
+              className={`px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs rounded-full font-bold ${activeTab === 'requests' ? 'bg-white text-indigo-700' : 'bg-amber-100 text-amber-800'
+                }`}
             >
               {pendingRequestsCount}
             </span>
@@ -490,11 +488,10 @@ const AdminLeaves = () => {
 
         <button
           onClick={() => setActiveTab('balances')}
-          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${
-            activeTab === 'balances'
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${activeTab === 'balances'
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineUserGroup className="w-4 h-4 flex-shrink-0" />
           Leave Quotas & Balances
@@ -502,11 +499,10 @@ const AdminLeaves = () => {
 
         <button
           onClick={() => setActiveTab('holidays')}
-          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${
-            activeTab === 'holidays'
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${activeTab === 'holidays'
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineCalendarDays className="w-4 h-4 flex-shrink-0" />
           Holidays Register
@@ -514,11 +510,10 @@ const AdminLeaves = () => {
 
         <button
           onClick={() => setActiveTab('policy')}
-          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${
-            activeTab === 'policy'
-              ? 'bg-indigo-600 text-white shadow-sm'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max py-2 sm:py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 sm:gap-2 transition ${activeTab === 'policy'
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineShieldCheck className="w-4 h-4 flex-shrink-0" />
           Leave Policy
@@ -538,11 +533,10 @@ const AdminLeaves = () => {
                 <button
                   key={st}
                   onClick={() => setReqStatusFilter(st)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    reqStatusFilter === st
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${reqStatusFilter === st
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }`}
                 >
                   {st}
                 </button>
@@ -620,17 +614,16 @@ const AdminLeaves = () => {
                       <td className="py-3 px-4">
                         <div className="flex flex-col gap-1">
                           <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold w-max ${
-                              req.leaveType === 'Paid Leave'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : req.leaveType === 'Sick Leave'
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold w-max ${req.leaveType === 'Paid Leave'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : req.leaveType === 'Sick Leave'
                                 ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                 : req.leaveType === 'Casual Leave'
-                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                : req.leaveType === 'Carry Forward Leave'
-                                ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                                : 'bg-slate-100 text-slate-700 border border-slate-200'
-                            }`}
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : req.leaveType === 'Carry Forward Leave'
+                                    ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+                              }`}
                           >
                             {req.leaveType}
                           </span>
@@ -695,15 +688,14 @@ const AdminLeaves = () => {
 
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                            req.status === 'Approved'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : req.status === 'Rejected'
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${req.status === 'Approved'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : req.status === 'Rejected'
                               ? 'bg-rose-50 text-rose-700 border border-rose-200'
                               : req.status === 'Cancelled'
-                              ? 'bg-slate-100 text-slate-600 border border-slate-200'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}
+                                ? 'bg-slate-100 text-slate-600 border border-slate-200'
+                                : 'bg-amber-50 text-amber-700 border border-amber-200'
+                            }`}
                         >
                           {req.status === 'Approved' && <HiOutlineCheckCircle className="w-3.5 h-3.5" />}
                           {req.status === 'Rejected' && <HiOutlineXCircle className="w-3.5 h-3.5" />}
@@ -954,15 +946,14 @@ const AdminLeaves = () => {
                       <div className="flex items-center gap-2 flex-wrap mb-1">
                         <h3 className="font-bold text-slate-900 text-sm truncate">{h.title}</h3>
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                            h.type === 'National'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : h.type === 'Festival'
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${h.type === 'National'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : h.type === 'Festival'
                               ? 'bg-purple-50 text-purple-700 border border-purple-200'
                               : h.type === 'Optional'
-                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                              : 'bg-blue-50 text-blue-700 border border-blue-200'
-                          }`}
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-blue-50 text-blue-700 border border-blue-200'
+                            }`}
                         >
                           {h.type}
                         </span>
@@ -1009,7 +1000,7 @@ const AdminLeaves = () => {
 
       {/* TAB CONTENT 4: LEAVE POLICY */}
       {activeTab === 'policy' && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-4xl">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 ">
           <div className="border-b border-slate-200 pb-4 mb-6">
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <HiOutlineShieldCheck className="w-5 h-5 text-indigo-600" />

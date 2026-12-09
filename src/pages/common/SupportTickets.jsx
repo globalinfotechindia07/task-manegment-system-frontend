@@ -290,13 +290,13 @@ const SupportTickets = () => {
       message: currentText || (currentMediaPreview?.fileType === 'video' ? 'Shared a video' : 'Shared an image'),
       attachments: currentMediaPreview
         ? [
-            {
-              url: currentMediaPreview.url,
-              fileType: currentMediaPreview.fileType,
-              originalName: currentMediaPreview.name,
-              size: currentMediaPreview.size,
-            },
-          ]
+          {
+            url: currentMediaPreview.url,
+            fileType: currentMediaPreview.fileType,
+            originalName: currentMediaPreview.name,
+            size: currentMediaPreview.size,
+          },
+        ]
         : [],
       createdAt: new Date().toISOString(),
     };
@@ -458,7 +458,7 @@ const SupportTickets = () => {
   const resolvedCount = tickets.filter((t) => t.status === 'Resolved' || t.status === 'Closed').length;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* 3-Way Mode Switcher Bar */}
       <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="flex items-center p-1 bg-slate-100/80 rounded-xl w-full md:w-auto overflow-x-auto">
@@ -577,31 +577,28 @@ const SupportTickets = () => {
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
         <button
           onClick={() => setActiveTab('ALL')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            activeTab === 'ALL'
-              ? 'bg-indigo-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'ALL'
+            ? 'bg-indigo-600 text-white shadow-xs'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`}
         >
           All Tickets ({totalCount})
         </button>
         <button
           onClick={() => setActiveTab('ACTIVE')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            activeTab === 'ACTIVE'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'ACTIVE'
+            ? 'bg-amber-600 text-white shadow-xs'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`}
         >
           Active / In Progress ({activeCount})
         </button>
         <button
           onClick={() => setActiveTab('RESOLVED')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-            activeTab === 'RESOLVED'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${activeTab === 'RESOLVED'
+            ? 'bg-emerald-600 text-white shadow-xs'
+            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`}
         >
           Resolved ({resolvedCount})
         </button>
@@ -977,11 +974,10 @@ const SupportTickets = () => {
                           {isMe ? 'You' : msg.senderName}
                         </span>
                         <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${
-                            isSuperAdminMsg
-                              ? 'bg-indigo-100 text-indigo-700 font-bold'
-                              : 'bg-slate-200 text-slate-700'
-                          }`}
+                          className={`text-[10px] px-1.5 py-0.2 rounded font-medium ${isSuperAdminMsg
+                            ? 'bg-indigo-100 text-indigo-700 font-bold'
+                            : 'bg-slate-200 text-slate-700'
+                            }`}
                         >
                           {isSuperAdminMsg ? 'Super Admin' : msg.senderRole || 'Staff'}
                         </span>
@@ -994,13 +990,12 @@ const SupportTickets = () => {
                       </div>
 
                       <div
-                        className={`p-3 rounded-2xl text-xs max-w-[85%] break-words shadow-2xs ${
-                          isMe
-                            ? 'bg-indigo-600 text-white rounded-tr-xs'
-                            : isSuperAdminMsg
+                        className={`p-3 rounded-2xl text-xs max-w-[85%] break-words shadow-2xs ${isMe
+                          ? 'bg-indigo-600 text-white rounded-tr-xs'
+                          : isSuperAdminMsg
                             ? 'bg-indigo-50 border border-indigo-200 text-indigo-950 font-medium rounded-tl-xs'
                             : 'bg-white text-slate-900 border border-slate-200 rounded-tl-xs'
-                        }`}
+                          }`}
                       >
                         {msg.message && <p className="whitespace-pre-wrap">{msg.message}</p>}
 
@@ -1111,7 +1106,7 @@ const SupportTickets = () => {
           onClick={() => setLightboxUrl(null)}
           className="fixed inset-0 z-60 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out animate-in fade-in duration-150"
         >
-          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+          <div className="relative  max-h-[90vh] flex flex-col items-center">
             <button
               onClick={() => setLightboxUrl(null)}
               className="absolute -top-10 right-0 text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer"

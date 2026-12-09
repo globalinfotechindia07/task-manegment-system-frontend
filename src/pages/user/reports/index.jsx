@@ -478,8 +478,8 @@ const UserReportsPage = () => {
                       {/* Priority */}
                       <td className="px-6 py-4">
                         <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${task.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                            task.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                              'bg-blue-50 text-blue-700 border-blue-200'
+                          task.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                            'bg-blue-50 text-blue-700 border-blue-200'
                           }`}>
                           {task.priority || 'Normal'}
                         </span>
@@ -488,10 +488,10 @@ const UserReportsPage = () => {
                       {/* Status */}
                       <td className="px-6 py-4">
                         <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${task.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                            task.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
-                              task.status === 'Awaiting Approval' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                                task.status === 'On Hold' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                                  'bg-slate-100 text-slate-700 border-slate-200'
+                          task.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+                            task.status === 'Awaiting Approval' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                              task.status === 'On Hold' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                'bg-slate-100 text-slate-700 border-slate-200'
                           }`}>
                           {task.status}
                         </span>
@@ -566,7 +566,7 @@ const UserReportsPage = () => {
       {isDetailsModalOpen && selectedTask && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setIsDetailsModalOpen(false)}></div>
-          <div className="relative bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 h-[92vh] flex flex-col">
+          <div className="relative bg-white border border-slate-200 rounded-2xl shadow-xl w-full  overflow-hidden animate-in fade-in zoom-in-95 duration-200 h-[92vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex justify-between items-center p-5 border-b border-slate-200 bg-slate-50 shrink-0">
               <div>
@@ -691,8 +691,8 @@ const UserReportsPage = () => {
                   <div>
                     <span className="block text-xs font-medium text-slate-500 mb-1">Status</span>
                     <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${selectedTask.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                        selectedTask.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
-                          'bg-slate-100 text-slate-700 border-slate-200'
+                      selectedTask.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+                        'bg-slate-100 text-slate-700 border-slate-200'
                       }`}>
                       {selectedTask.status}
                     </span>
@@ -714,8 +714,8 @@ const UserReportsPage = () => {
                   <div>
                     <span className="block text-xs font-medium text-slate-500 mb-1">Priority</span>
                     <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${selectedTask.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                        selectedTask.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          'bg-blue-50 text-blue-700 border-blue-200'
+                      selectedTask.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                        'bg-blue-50 text-blue-700 border-blue-200'
                       }`}>
                       {selectedTask.priority || 'Normal'}
                     </span>

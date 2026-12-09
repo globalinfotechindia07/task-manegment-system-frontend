@@ -303,7 +303,7 @@ const SettingsPage = () => {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 mx-auto">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -340,11 +340,10 @@ const SettingsPage = () => {
         <button
           type="button"
           onClick={() => setActiveTab('org')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'org'
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${activeTab === 'org'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <HiOutlineBriefcase className="w-4 h-4" />
           Organization Hierarchy
@@ -353,11 +352,10 @@ const SettingsPage = () => {
         <button
           type="button"
           onClick={() => setActiveTab('email')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer relative ${
-            activeTab === 'email'
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer relative ${activeTab === 'email'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <HiOutlineEnvelope className="w-4 h-4" />
           Company SMTP & Email Setup
@@ -371,11 +369,10 @@ const SettingsPage = () => {
         <button
           type="button"
           onClick={() => setActiveTab('letterhead')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'letterhead'
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${activeTab === 'letterhead'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <HiOutlineDocumentText className="w-4 h-4" />
           Blank Letterhead & Branding
@@ -384,11 +381,10 @@ const SettingsPage = () => {
         <button
           type="button"
           onClick={() => setActiveTab('backup')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'backup'
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${activeTab === 'backup'
               ? 'border-indigo-600 text-indigo-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <HiOutlineServer className="w-4 h-4" />
           Data Backup & Restore
@@ -409,18 +405,16 @@ const SettingsPage = () => {
         <div className="space-y-6">
           {/* Status Indicator Card */}
           <div
-            className={`p-4 sm:p-5 rounded-2xl border transition-all ${
-              smtpForm.enabled
+            className={`p-4 sm:p-5 rounded-2xl border transition-all ${smtpForm.enabled
                 ? 'bg-emerald-50/40 border-emerald-200 text-emerald-950'
                 : 'bg-slate-50 border-slate-200 text-slate-800'
-            }`}
+              }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    smtpForm.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
-                  }`}
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${smtpForm.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+                    }`}
                 >
                   <HiOutlineServer className="w-5 h-5" />
                 </div>
@@ -432,11 +426,10 @@ const SettingsPage = () => {
                         : 'Custom Company SMTP Disabled (Using System Default)'}
                     </h3>
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
-                        smtpForm.enabled
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${smtpForm.enabled
                           ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           : 'bg-slate-200 text-slate-700'
-                      }`}
+                        }`}
                     >
                       {smtpForm.enabled ? 'Custom SMTP' : 'Fallback'}
                     </span>
@@ -781,11 +774,10 @@ const SettingsPage = () => {
                         </td>
                         <td className="py-2.5 px-3">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                              log.senderType === 'CompanySMTP'
+                            className={`px-2 py-0.5 rounded text-[10px] font-semibold ${log.senderType === 'CompanySMTP'
                                 ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                                 : 'bg-slate-100 text-slate-600'
-                            }`}
+                              }`}
                           >
                             {log.senderType || 'Default'}
                           </span>

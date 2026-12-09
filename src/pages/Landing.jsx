@@ -11,11 +11,11 @@ import RoleWorkflows from '../components/landing/RoleWorkflows';
 import HowItWorks from '../components/landing/HowItWorks';
 import ScrollingFeatureTicker from '../components/landing/ScrollingFeatureTicker';
 import DemoCredentialsSection from '../components/landing/DemoCredentialsSection';
-import { 
-  HiOutlineCheck, 
-  HiStar, 
-  HiOutlineBars3, 
-  HiOutlineXMark, 
+import {
+  HiOutlineCheck,
+  HiStar,
+  HiOutlineBars3,
+  HiOutlineXMark,
   HiOutlineArrowRightOnRectangle,
   HiOutlineSquares2X2,
   HiOutlineArrowRight,
@@ -239,15 +239,14 @@ const Landing = () => {
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans-modern selection:bg-indigo-500/20 selection:text-indigo-900 pt-[15px] pb-[30px] sm:pt-0 sm:pb-0 overflow-x-hidden w-full">
       {/* ===================== 1. HEADER ===================== */}
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
             <div
-              className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 overflow-hidden ${
-                platformLogoSrc
-                  ? 'bg-slate-900 border border-slate-200 shadow-xs'
-                  : 'bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-md shadow-indigo-600/20'
-              }`}
+              className={`w-8 h-8 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 overflow-hidden ${platformLogoSrc
+                ? 'bg-slate-900 border border-slate-200 shadow-xs'
+                : 'bg-gradient-to-tr from-indigo-600 to-violet-600 shadow-md shadow-indigo-600/20'
+                }`}
             >
               {platformLogoSrc ? (
                 <img
@@ -535,13 +534,13 @@ const Landing = () => {
       <section className="relative overflow-hidden pt-10 sm:pt-16 pb-14 sm:pb-24 lg:pt-20 lg:pb-32 bg-gradient-to-b from-white via-slate-50 to-indigo-50/40">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] sm:w-[1000px] h-[350px] sm:h-[500px] bg-gradient-to-tr from-indigo-200/30 via-violet-200/20 to-sky-200/30 rounded-full blur-3xl pointer-events-none -z-10" />
 
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 text-center">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-indigo-50/90 border border-indigo-200 text-indigo-700 text-[10px] sm:text-xs font-bold uppercase tracking-wider mb-5 sm:mb-8 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
             <span className="truncate max-w-[200px] sm:max-w-none font-mono-tech">{hero.badge}</span>
           </div>
 
-          <h1 className="text-2.5xl xs:text-3xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-slate-900 tracking-tight leading-[1.18] sm:leading-[1.12] max-w-4xl mx-auto px-1 sm:px-2 break-words">
+          <h1 className="text-2.5xl xs:text-3xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-slate-900 tracking-tight leading-[1.18] sm:leading-[1.12]  mx-auto px-1 sm:px-2 break-words">
             {hero.title}{' '}
             <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 bg-clip-text text-transparent font-heading">
               {hero.highlight}
@@ -657,7 +656,7 @@ const Landing = () => {
             </div>
           </div>
 
-          <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 max-w-4xl mx-auto pt-6 sm:pt-10 border-t border-slate-200/80 px-2">
+          <div className="mt-10 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6  mx-auto pt-6 sm:pt-10 border-t border-slate-200/80 px-2">
             {aboutUs.stats?.map((st, i) => (
               <div key={i} className="text-center">
                 <div className="text-xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-slate-900">
@@ -680,7 +679,7 @@ const Landing = () => {
         {/* Ambient subtle glow */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-indigo-500/10 blur-3xl pointer-events-none rounded-full" />
 
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100/80 px-3.5 py-1.5 rounded-full border border-indigo-200 inline-flex items-center gap-1.5 shadow-xs">
               <HiOutlineSparkles className="w-3.5 h-3.5 text-indigo-600" />
@@ -699,22 +698,20 @@ const Landing = () => {
                 <button
                   type="button"
                   onClick={() => setBillingInterval('monthly')}
-                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer ${
-                    billingInterval === 'monthly'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer ${billingInterval === 'monthly'
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   Monthly Billing
                 </button>
                 <button
                   type="button"
                   onClick={() => setBillingInterval('annual')}
-                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    billingInterval === 'annual'
-                      ? 'bg-white text-indigo-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-heading font-bold transition-all cursor-pointer flex items-center gap-1.5 ${billingInterval === 'annual'
+                    ? 'bg-white text-indigo-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   <span>Annual Billing</span>
                   <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-mono-tech font-bold">
@@ -739,11 +736,10 @@ const Landing = () => {
                 return (
                   <div
                     key={plan._id}
-                    className={`rounded-3xl p-5 sm:p-8 transition-all flex flex-col justify-between relative bg-white hover:-translate-y-1 duration-200 ${
-                      isPro
-                        ? 'border-2 border-indigo-600 ring-4 ring-indigo-500/10 shadow-2xl shadow-indigo-600/15 lg:scale-105 lg:z-10 bg-gradient-to-b from-indigo-50/40 via-white to-white'
-                        : 'border border-slate-200/90 shadow-lg shadow-slate-200/50 hover:shadow-xl hover:border-slate-300'
-                    }`}
+                    className={`rounded-3xl p-5 sm:p-8 transition-all flex flex-col justify-between relative bg-white hover:-translate-y-1 duration-200 ${isPro
+                      ? 'border-2 border-indigo-600 ring-4 ring-indigo-500/10 shadow-2xl shadow-indigo-600/15 lg:scale-105 lg:z-10 bg-gradient-to-b from-indigo-50/40 via-white to-white'
+                      : 'border border-slate-200/90 shadow-lg shadow-slate-200/50 hover:shadow-xl hover:border-slate-300'
+                      }`}
                   >
                     {isPro && (
                       <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-600 text-white text-[10px] sm:text-[11px] font-mono-tech font-extrabold px-4 py-1 rounded-full uppercase tracking-wider shadow-md shadow-indigo-600/30 whitespace-nowrap flex items-center gap-1.5 animate-pulse-subtle">
@@ -822,11 +818,10 @@ const Landing = () => {
                       <button
                         type="button"
                         onClick={() => handleInitiatePayment(plan)}
-                        className={`w-full py-3 sm:py-3.5 px-4 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all shadow-md cursor-pointer min-h-[46px] ${
-                          isPro
-                            ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 active:scale-98'
-                            : 'bg-slate-900 hover:bg-slate-800 text-white active:scale-98'
-                        }`}
+                        className={`w-full py-3 sm:py-3.5 px-4 rounded-xl font-heading font-bold text-xs sm:text-sm transition-all shadow-md cursor-pointer min-h-[46px] ${isPro
+                          ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/30 active:scale-98'
+                          : 'bg-slate-900 hover:bg-slate-800 text-white active:scale-98'
+                          }`}
                       >
                         {paymentGateway.isEnabled
                           ? 'Subscribe & Get Started'
@@ -858,7 +853,7 @@ const Landing = () => {
         id="features"
         className="py-16 sm:py-20 lg:py-28 bg-white border-y border-slate-200/80"
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
               Complete Operational Suite
@@ -1092,7 +1087,7 @@ const Landing = () => {
         id="about"
         className="py-16 sm:py-20 lg:py-28 bg-white border-y border-slate-200/80"
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div>
               <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
@@ -1159,7 +1154,7 @@ const Landing = () => {
 
       {/* ===================== 6. TESTIMONIALS ===================== */}
       <section id="reviews" className="py-16 sm:py-20 lg:py-28 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100/70 px-3 py-1 rounded-full border border-indigo-200">
               Trusted by Industry Leaders
@@ -1223,7 +1218,7 @@ const Landing = () => {
         id="faq"
         className="py-16 sm:py-20 lg:py-28 bg-white border-t border-slate-200/80"
       >
-        <div className="max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className=" mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
             <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
               Got Questions?
@@ -1242,11 +1237,10 @@ const Landing = () => {
                   <button
                     key={category}
                     onClick={() => setActiveFaqCategory(category)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${
-                      activeFaqCategory === category
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${activeFaqCategory === category
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      }`}
                   >
                     {category}
                   </button>
@@ -1267,11 +1261,10 @@ const Landing = () => {
                 return (
                   <div
                     key={faq._id}
-                    className={`rounded-2xl transition-all duration-200 border ${
-                      isOpen
-                        ? 'bg-slate-50/70 border-indigo-200 shadow-sm'
-                        : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-xs'
-                    }`}
+                    className={`rounded-2xl transition-all duration-200 border ${isOpen
+                      ? 'bg-slate-50/70 border-indigo-200 shadow-sm'
+                      : 'bg-white border-slate-200/90 hover:border-slate-300 shadow-xs'
+                      }`}
                   >
                     <button
                       type="button"
@@ -1281,11 +1274,10 @@ const Landing = () => {
                     >
                       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                         <div
-                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                            isOpen
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
+                          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${isOpen
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-slate-100 text-slate-500'
+                            }`}
                         >
                           <HiOutlineQuestionMarkCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                         </div>
@@ -1302,9 +1294,8 @@ const Landing = () => {
                       </div>
 
                       <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 bg-indigo-50 text-indigo-600' : 'bg-slate-100 text-slate-400'
-                        }`}
+                        className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-indigo-50 text-indigo-600' : 'bg-slate-100 text-slate-400'
+                          }`}
                       >
                         <HiOutlineChevronDown className="w-4 h-4" />
                       </div>
@@ -1349,7 +1340,7 @@ const Landing = () => {
         id="contact"
         className="py-16 sm:py-20 lg:py-28 bg-white border-t border-slate-200/80"
       >
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
             {/* Contact details */}
             <div>
@@ -1586,17 +1577,16 @@ const Landing = () => {
 
       {/* ===================== 8. FOOTER ===================== */}
       <footer className="bg-slate-900 text-slate-400 py-10 sm:py-12 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 sm:gap-8 pb-8 sm:pb-12 border-b border-slate-800">
             {/* Brand */}
             <div className="md:col-span-2">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden ${
-                    platformLogoSrc
-                      ? 'bg-slate-900'
-                      : 'bg-indigo-600 text-white font-heading font-extrabold shadow-md shadow-indigo-600/30'
-                  }`}
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center overflow-hidden ${platformLogoSrc
+                    ? 'bg-slate-900'
+                    : 'bg-indigo-600 text-white font-heading font-extrabold shadow-md shadow-indigo-600/30'
+                    }`}
                 >
                   {platformLogoSrc ? (
                     <img

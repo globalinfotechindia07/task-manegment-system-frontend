@@ -480,8 +480,8 @@ const AdminBilling = () => {
         paymentMethodTab === 'upi'
           ? 'UPI / QR Payment'
           : paymentMethodTab === 'card'
-          ? 'Debit / Credit Card'
-          : `NetBanking (${selectedBank})`;
+            ? 'Debit / Credit Card'
+            : `NetBanking (${selectedBank})`;
 
       setAuthStepText('3/3 Payment authorized! Allocating capacity...');
       await new Promise((r) => setTimeout(r, 500));
@@ -523,7 +523,7 @@ const AdminBilling = () => {
   const selectedUpgradePlan = (availablePlans || []).find((p) => p._id === selectedUpgradePlanId);
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-5 sm:space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0">
@@ -552,13 +552,12 @@ const AdminBilling = () => {
                 Active Plan
               </span>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
-                  isExpired
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${isExpired
                     ? 'bg-rose-50 text-rose-700 border-rose-200'
                     : subscription.status === 'Active'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-amber-50 text-amber-700 border-amber-200'
-                }`}
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                  }`}
               >
                 {isExpired ? 'Expired' : subscription.status || 'Active'}
               </span>
@@ -622,9 +621,8 @@ const AdminBilling = () => {
             </div>
             <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200 my-2">
               <div
-                className={`h-full rounded-full transition-all ${
-                  seatUsagePercent >= 90 ? 'bg-rose-500' : 'bg-emerald-500'
-                }`}
+                className={`h-full rounded-full transition-all ${seatUsagePercent >= 90 ? 'bg-rose-500' : 'bg-emerald-500'
+                  }`}
                 style={{ width: `${seatUsagePercent}%` }}
               />
             </div>
@@ -730,13 +728,12 @@ const AdminBilling = () => {
           </div>
           <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                seatUsagePercent >= 95
+              className={`h-full rounded-full transition-all duration-300 ${seatUsagePercent >= 95
                   ? 'bg-rose-500'
                   : seatUsagePercent >= 80
-                  ? 'bg-amber-500'
-                  : 'bg-emerald-500'
-              }`}
+                    ? 'bg-amber-500'
+                    : 'bg-emerald-500'
+                }`}
               style={{ width: `${seatUsagePercent}%` }}
             />
           </div>
@@ -957,11 +954,10 @@ const AdminBilling = () => {
                             key={gw}
                             type="button"
                             onClick={() => setPreferredGateway(gw)}
-                            className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
-                              selectedGateway === gw
+                            className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${selectedGateway === gw
                                 ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                                 : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                            }`}
+                              }`}
                           >
                             Pay via {gw}
                           </button>
@@ -1043,13 +1039,12 @@ const AdminBilling = () => {
                     <div
                       key={p._id}
                       onClick={() => !isCurrent && setSelectedUpgradePlanId(p._id)}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer ${
-                        isCurrent
+                      className={`p-4 rounded-xl border transition-all cursor-pointer ${isCurrent
                           ? 'bg-slate-50 border-slate-200 opacity-80 cursor-default'
                           : isSelected
-                          ? 'bg-indigo-50/60 border-indigo-600 shadow-xs'
-                          : 'bg-white border-slate-200 hover:border-slate-300'
-                      }`}
+                            ? 'bg-indigo-50/60 border-indigo-600 shadow-xs'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="font-bold text-sm text-slate-900">{p.name}</span>
@@ -1119,11 +1114,10 @@ const AdminBilling = () => {
                           key={gw}
                           type="button"
                           onClick={() => setPreferredGateway(gw)}
-                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
-                            selectedGateway === gw
+                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${selectedGateway === gw
                               ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                               : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           Pay via {gw}
                         </button>
@@ -1214,11 +1208,10 @@ const AdminBilling = () => {
                         key={cycle}
                         type="button"
                         onClick={() => setCustomBillingCycle(cycle)}
-                        className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
-                          customBillingCycle === cycle
+                        className={`py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1 ${customBillingCycle === cycle
                             ? 'bg-slate-900 text-white shadow-xs'
                             : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-                        }`}
+                          }`}
                       >
                         <span>{cycle}</span>
                         {cycle === 'Yearly' && (
@@ -1290,11 +1283,10 @@ const AdminBilling = () => {
                       <div
                         key={mod.key}
                         onClick={() => toggleCustomModuleSelection(mod)}
-                        className={`p-3 rounded-xl border-2 transition cursor-pointer flex flex-col justify-between gap-2 ${
-                          isSelected
+                        className={`p-3 rounded-xl border-2 transition cursor-pointer flex flex-col justify-between gap-2 ${isSelected
                             ? 'border-indigo-600 bg-indigo-50/40'
                             : 'border-slate-200 bg-white hover:border-slate-300'
-                        } ${mod.isCore ? 'opacity-95' : ''}`}
+                          } ${mod.isCore ? 'opacity-95' : ''}`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1402,11 +1394,10 @@ const AdminBilling = () => {
                           key={gw}
                           type="button"
                           onClick={() => setPreferredGateway(gw)}
-                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${
-                            selectedGateway === gw
+                          className={`py-2 px-3 rounded-lg border text-xs font-bold capitalize transition cursor-pointer ${selectedGateway === gw
                               ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                               : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           Pay via {gw}
                         </button>
@@ -1636,11 +1627,10 @@ const AdminBilling = () => {
                   <button
                     type="button"
                     onClick={() => setPaymentMethodTab('upi')}
-                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      paymentMethodTab === 'upi'
+                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${paymentMethodTab === 'upi'
                         ? 'bg-white text-indigo-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                      }`}
                   >
                     <HiOutlineQrCode className="w-4 h-4" />
                     UPI / QR
@@ -1648,11 +1638,10 @@ const AdminBilling = () => {
                   <button
                     type="button"
                     onClick={() => setPaymentMethodTab('card')}
-                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      paymentMethodTab === 'card'
+                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${paymentMethodTab === 'card'
                         ? 'bg-white text-indigo-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                      }`}
                   >
                     <HiOutlineCreditCard className="w-4 h-4" />
                     Cards
@@ -1660,11 +1649,10 @@ const AdminBilling = () => {
                   <button
                     type="button"
                     onClick={() => setPaymentMethodTab('netbanking')}
-                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      paymentMethodTab === 'netbanking'
+                    className={`py-2 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${paymentMethodTab === 'netbanking'
                         ? 'bg-white text-indigo-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                      }`}
                   >
                     <HiOutlineBuildingLibrary className="w-4 h-4" />
                     Net Banking
@@ -1886,11 +1874,10 @@ const AdminBilling = () => {
                               key={bank}
                               type="button"
                               onClick={() => setSelectedBank(bank)}
-                              className={`p-2.5 rounded-lg border text-left text-xs font-semibold transition-all cursor-pointer ${
-                                selectedBank === bank
+                              className={`p-2.5 rounded-lg border text-left text-xs font-semibold transition-all cursor-pointer ${selectedBank === bank
                                   ? 'bg-indigo-50 border-indigo-600 text-indigo-900 shadow-xs'
                                   : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-                              }`}
+                                }`}
                             >
                               <div className="flex items-center justify-between">
                                 <span className="truncate">{bank}</span>

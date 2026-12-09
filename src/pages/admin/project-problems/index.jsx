@@ -382,7 +382,7 @@ const ProjectProblemsPage = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 mx-auto">
       {/* Header */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -480,11 +480,10 @@ const ProjectProblemsPage = () => {
         <button
           type="button"
           onClick={() => setAssignedToMe((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${
-            assignedToMe
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold border transition cursor-pointer ${assignedToMe
               ? 'bg-indigo-600 text-white border-indigo-600'
               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-          }`}
+            }`}
         >
           <HiOutlineFunnel className="w-3.5 h-3.5" />
           <span>Assigned to Me</span>
@@ -862,11 +861,10 @@ const ProjectProblemsPage = () => {
                         key={u._id}
                         type="button"
                         onClick={() => toggleUserSelection(u._id)}
-                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition cursor-pointer ${
-                          selected
+                        className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition cursor-pointer ${selected
                             ? 'bg-indigo-50 border-indigo-500 text-indigo-950'
                             : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                        }`}
+                          }`}
                       >
                         <div className="min-w-0">
                           <div className="text-xs font-bold truncate">{u.name}</div>

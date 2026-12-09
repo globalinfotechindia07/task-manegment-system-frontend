@@ -283,16 +283,16 @@ const AdminDocumentsManagement = () => {
       isRequired: field.isRequired !== false,
       subFields: Array.isArray(field.subFields)
         ? field.subFields.map((sf) => ({
-            key: sf.key || '',
-            label: sf.label || '',
-            type: sf.type || 'text',
-            required: Boolean(sf.required),
-            validationType: sf.validationType || 'any',
-            minLength: sf.minLength != null ? String(sf.minLength) : '',
-            maxLength: sf.maxLength != null ? String(sf.maxLength) : '',
-            placeholder: sf.placeholder || '',
-            errorMessage: sf.errorMessage || '',
-          }))
+          key: sf.key || '',
+          label: sf.label || '',
+          type: sf.type || 'text',
+          required: Boolean(sf.required),
+          validationType: sf.validationType || 'any',
+          minLength: sf.minLength != null ? String(sf.minLength) : '',
+          maxLength: sf.maxLength != null ? String(sf.maxLength) : '',
+          placeholder: sf.placeholder || '',
+          errorMessage: sf.errorMessage || '',
+        }))
         : [],
       fileUpload: {
         enabled: field.fileUpload?.enabled !== false,
@@ -511,8 +511,8 @@ const AdminDocumentsManagement = () => {
         const ext = doc.fileType?.includes('pdf')
           ? '.pdf'
           : doc.fileType?.startsWith('image/')
-          ? '.jpg'
-          : '.pdf';
+            ? '.jpg'
+            : '.pdf';
         const cleanType = (doc.documentType || 'Document').replace(/[^a-zA-Z0-9_-]/g, '_');
         const cleanTitle = (doc.customTitle || '').replace(/[^a-zA-Z0-9_-]/g, '_');
         fileName = `${cleanType}${cleanTitle ? '_' + cleanTitle : ''}${ext}`;
@@ -610,7 +610,7 @@ const AdminDocumentsManagement = () => {
   }, [documents]);
 
   return (
-    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <div className="p-3.5 sm:p-6 lg:p-8 mx-auto space-y-4 sm:space-y-6">
       <ModuleComplianceAlert moduleKey="documents" />
       {/* Top Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 sm:p-6 lg:p-8 shadow-xl border border-indigo-900/40">
@@ -653,18 +653,16 @@ const AdminDocumentsManagement = () => {
       <div className="flex items-center gap-2 sm:gap-3 border-b border-slate-200 pb-2 overflow-x-auto no-scrollbar touch-scroll flex-nowrap">
         <button
           onClick={() => setMainTab('hub')}
-          className={`flex-shrink-0 min-w-max inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-            mainTab === 'hub'
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${mainTab === 'hub'
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineFolderArrowDown className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 flex-shrink-0" />
           <span>Employee Documents Hub</span>
           <span
-            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${
-              mainTab === 'hub' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
-            }`}
+            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${mainTab === 'hub' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
+              }`}
           >
             {stats.totalDocuments}
           </span>
@@ -672,18 +670,16 @@ const AdminDocumentsManagement = () => {
 
         <button
           onClick={() => setMainTab('config')}
-          className={`flex-shrink-0 min-w-max inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-            mainTab === 'config'
-              ? 'bg-slate-900 text-white shadow-sm'
-              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-          }`}
+          className={`flex-shrink-0 min-w-max inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${mainTab === 'config'
+            ? 'bg-slate-900 text-white shadow-sm'
+            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+            }`}
         >
           <HiOutlineCog6Tooth className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400 flex-shrink-0" />
           <span>Fields & KYC Configuration</span>
           <span
-            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${
-              mainTab === 'config' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
-            }`}
+            className={`px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${mainTab === 'config' ? 'bg-slate-800 text-slate-200' : 'bg-slate-100 text-slate-700'
+              }`}
           >
             {documentFields.length}
           </span>
@@ -788,11 +784,10 @@ const AdminDocumentsManagement = () => {
               {documentFields.map((field) => (
                 <div
                   key={field._id}
-                  className={`bg-white rounded-2xl border transition-all p-5 shadow-xs flex flex-col justify-between ${
-                    field.isActive
-                      ? 'border-slate-200 hover:border-indigo-300'
-                      : 'border-slate-200 bg-slate-50/60 opacity-75'
-                  }`}
+                  className={`bg-white rounded-2xl border transition-all p-5 shadow-xs flex flex-col justify-between ${field.isActive
+                    ? 'border-slate-200 hover:border-indigo-300'
+                    : 'border-slate-200 bg-slate-50/60 opacity-75'
+                    }`}
                 >
                   <div className="space-y-3">
                     {/* Header */}
@@ -827,11 +822,10 @@ const AdminDocumentsManagement = () => {
                         <button
                           type="button"
                           onClick={() => toggleFieldMutation.mutate(field._id)}
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${
-                            field.isActive
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                              : 'bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300'
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition cursor-pointer ${field.isActive
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                            : 'bg-slate-200 text-slate-600 border-slate-300 hover:bg-slate-300'
+                            }`}
                           title="Click to toggle Active / Inactive"
                         >
                           {field.isActive ? 'Active' : 'Disabled'}
@@ -874,19 +868,18 @@ const AdminDocumentsManagement = () => {
 
                               <div className="flex items-center gap-1.5 text-[10px]">
                                 <span
-                                  className={`px-1.5 py-0.5 rounded font-mono font-medium ${
-                                    sf.validationType === 'numeric'
-                                      ? 'bg-amber-100 text-amber-800'
-                                      : sf.validationType === 'alphanumeric'
+                                  className={`px-1.5 py-0.5 rounded font-mono font-medium ${sf.validationType === 'numeric'
+                                    ? 'bg-amber-100 text-amber-800'
+                                    : sf.validationType === 'alphanumeric'
                                       ? 'bg-sky-100 text-sky-800'
                                       : 'bg-slate-200 text-slate-700'
-                                  }`}
+                                    }`}
                                 >
                                   {sf.validationType === 'numeric'
                                     ? 'Numbers only'
                                     : sf.validationType === 'alphanumeric'
-                                    ? 'Alphanumeric'
-                                    : sf.validationType}
+                                      ? 'Alphanumeric'
+                                      : sf.validationType}
                                 </span>
                                 {sf.minLength && sf.maxLength && sf.minLength === sf.maxLength && (
                                   <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">
@@ -984,22 +977,20 @@ const AdminDocumentsManagement = () => {
               <div className="flex items-center p-1 bg-slate-100 rounded-lg shrink-0">
                 <button
                   onClick={() => setActiveView('grouped')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                    activeView === 'grouped'
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${activeView === 'grouped'
+                    ? 'bg-white text-indigo-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   <HiOutlineUserGroup className="w-4 h-4" />
                   By Employee
                 </button>
                 <button
                   onClick={() => setActiveView('table')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
-                    activeView === 'table'
-                      ? 'bg-white text-indigo-700 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${activeView === 'table'
+                    ? 'bg-white text-indigo-700 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   <HiOutlineTableCells className="w-4 h-4" />
                   All Documents
@@ -1012,11 +1003,10 @@ const AdminDocumentsManagement = () => {
                   <button
                     key={status}
                     onClick={() => setStatusFilter(status)}
-                    className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      statusFilter === status
-                        ? 'bg-white text-indigo-700 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
+                    className={`px-3 py-1 rounded-md text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${statusFilter === status
+                      ? 'bg-white text-indigo-700 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                      }`}
                   >
                     {status}
                     {status === 'Pending' && stats.pending > 0 && (
@@ -1110,11 +1100,11 @@ const AdminDocumentsManagement = () => {
                               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow-2xs">
                                 {emp.name
                                   ? emp.name
-                                      .split(' ')
-                                      .map((n) => n[0])
-                                      .join('')
-                                      .substring(0, 2)
-                                      .toUpperCase()
+                                    .split(' ')
+                                    .map((n) => n[0])
+                                    .join('')
+                                    .substring(0, 2)
+                                    .toUpperCase()
                                   : 'U'}
                               </div>
                             )}
@@ -1229,11 +1219,10 @@ const AdminDocumentsManagement = () => {
                               return (
                                 <div
                                   key={doc._id}
-                                  className={`border rounded-xl p-4 transition-all flex flex-col justify-between ${
-                                    isSelected
-                                      ? 'border-indigo-400 bg-indigo-50/20 shadow-xs'
-                                      : 'border-slate-200 hover:border-slate-300 bg-white shadow-2xs'
-                                  }`}
+                                  className={`border rounded-xl p-4 transition-all flex flex-col justify-between ${isSelected
+                                    ? 'border-indigo-400 bg-indigo-50/20 shadow-xs'
+                                    : 'border-slate-200 hover:border-slate-300 bg-white shadow-2xs'
+                                    }`}
                                 >
                                   <div className="space-y-2.5">
                                     {/* Top Item Row */}
@@ -1266,13 +1255,12 @@ const AdminDocumentsManagement = () => {
 
                                       {/* Status badge */}
                                       <span
-                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
-                                          doc.status === 'Approved'
-                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                            : doc.status === 'Rejected'
+                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${doc.status === 'Approved'
+                                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                          : doc.status === 'Rejected'
                                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                             : 'bg-amber-50 text-amber-700 border border-amber-200'
-                                        }`}
+                                          }`}
                                       >
                                         {doc.status}
                                       </span>
@@ -1435,10 +1423,10 @@ const AdminDocumentsManagement = () => {
                                 <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-xs">
                                   {doc.user?.name
                                     ? doc.user.name
-                                        .split(' ')
-                                        .map((n) => n[0])
-                                        .join('')
-                                        .substring(0, 2)
+                                      .split(' ')
+                                      .map((n) => n[0])
+                                      .join('')
+                                      .substring(0, 2)
                                     : 'U'}
                                 </div>
                               )}
@@ -1498,13 +1486,12 @@ const AdminDocumentsManagement = () => {
                           {/* Status */}
                           <td className="py-3 px-4">
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                                doc.status === 'Approved'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : doc.status === 'Rejected'
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${doc.status === 'Approved'
+                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : doc.status === 'Rejected'
                                   ? 'bg-rose-50 text-rose-700 border border-rose-200'
                                   : 'bg-amber-50 text-amber-700 border border-amber-200'
-                              }`}
+                                }`}
                             >
                               {doc.status}
                             </span>
@@ -1972,7 +1959,7 @@ const AdminDocumentsManagement = () => {
       {/* Document In-App Preview Modal */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full h-[88vh] max-h-[92dvh] flex flex-col overflow-hidden border border-slate-200">
+          <div className="bg-white rounded-2xl shadow-2xl  w-full h-[88vh] max-h-[92dvh] flex flex-col overflow-hidden border border-slate-200">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
               <div className="flex items-center gap-3">
@@ -1989,13 +1976,12 @@ const AdminDocumentsManagement = () => {
                     <span>{previewDoc.documentType}</span>
                     <span>•</span>
                     <span
-                      className={`font-semibold ${
-                        previewDoc.status === 'Approved'
-                          ? 'text-emerald-600'
-                          : previewDoc.status === 'Rejected'
+                      className={`font-semibold ${previewDoc.status === 'Approved'
+                        ? 'text-emerald-600'
+                        : previewDoc.status === 'Rejected'
                           ? 'text-rose-600'
                           : 'text-amber-600'
-                      }`}
+                        }`}
                     >
                       {previewDoc.status}
                     </span>

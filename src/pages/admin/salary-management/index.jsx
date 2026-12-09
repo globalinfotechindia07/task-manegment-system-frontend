@@ -297,7 +297,7 @@ const SalaryManagement = () => {
   const selectedPlanDetails = plans.find((p) => p._id === selectedStructureId);
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-6 mx-auto">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -400,9 +400,8 @@ const SalaryManagement = () => {
                     return (
                       <tr
                         key={emp._id}
-                        className={`hover:bg-slate-50 transition-colors ${
-                          isSelected ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : ''
-                        }`}
+                        className={`hover:bg-slate-50 transition-colors ${isSelected ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : ''
+                          }`}
                       >
                         {/* Employee Details */}
                         <td className="px-4 py-3">
@@ -431,13 +430,12 @@ const SalaryManagement = () => {
                         <td className="px-3 py-3 whitespace-nowrap">
                           {planName ? (
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
-                                planType === 'Intern'
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${planType === 'Intern'
                                   ? 'bg-purple-50 text-purple-700 border-purple-200'
                                   : planType === 'Contract'
-                                  ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                              }`}
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                }`}
                             >
                               {planName}
                             </span>
@@ -462,11 +460,10 @@ const SalaryManagement = () => {
                           <button
                             type="button"
                             onClick={() => setSelectedUser(emp)}
-                            className={`px-3 py-1.5 rounded-xl font-bold text-xs transition border cursor-pointer ${
-                              isSelected
+                            className={`px-3 py-1.5 rounded-xl font-bold text-xs transition border cursor-pointer ${isSelected
                                 ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
                                 : 'bg-white hover:bg-indigo-50 text-indigo-700 border-slate-300'
-                            }`}
+                              }`}
                           >
                             {isSelected ? 'Editing' : 'Assign / Edit'}
                           </button>
@@ -560,22 +557,20 @@ const SalaryManagement = () => {
                             key={p._id}
                             type="button"
                             onClick={() => handlePlanChange(p._id)}
-                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
-                              isCurrent
+                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${isCurrent
                                 ? 'bg-indigo-50/80 border-indigo-500 ring-2 ring-indigo-500/20 shadow-xs'
                                 : 'bg-white hover:bg-slate-50 border-slate-200'
-                            }`}
+                              }`}
                           >
                             <div>
                               <div className="flex items-center justify-between gap-1.5 mb-1">
                                 <span
-                                  className={`px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${
-                                    p.employmentType === 'Intern'
+                                  className={`px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase tracking-wider ${p.employmentType === 'Intern'
                                       ? 'bg-purple-100 text-purple-800'
                                       : p.employmentType === 'Contract'
-                                      ? 'bg-amber-100 text-amber-800'
-                                      : 'bg-indigo-100 text-indigo-800'
-                                  }`}
+                                        ? 'bg-amber-100 text-amber-800'
+                                        : 'bg-indigo-100 text-indigo-800'
+                                    }`}
                                 >
                                   {p.employmentType}
                                 </span>
@@ -657,9 +652,8 @@ const SalaryManagement = () => {
                                   <p className="text-[10px] text-slate-500">
                                     {c.calculationType === 'Fixed'
                                       ? 'Fixed Amount'
-                                      : `${c.value}% ${
-                                          c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
-                                        }`}
+                                      : `${c.value}% ${c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
+                                      }`}
                                   </p>
                                 </div>
                                 <div className="w-32 relative">
@@ -690,7 +684,7 @@ const SalaryManagement = () => {
 
                       <div className="space-y-2 pt-1">
                         {dynamicComponents.filter((c) => c.type === 'Deduction' && c.payer !== 'Employer').length ===
-                        0 ? (
+                          0 ? (
                           <div className="text-center py-2 text-[11px] text-emerald-700 font-semibold bg-white/70 rounded-lg border border-emerald-100">
                             ✓ No deductions in this package (Full 100% In-Hand Payout)
                           </div>
@@ -706,9 +700,8 @@ const SalaryManagement = () => {
                                     <p className="text-[10px] text-slate-500">
                                       {c.calculationType === 'Fixed'
                                         ? 'Fixed Flat'
-                                        : `${c.value}% ${
-                                            c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
-                                          }`}
+                                        : `${c.value}% ${c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
+                                        }`}
                                     </p>
                                   </div>
                                   <div className="w-32 relative">
@@ -731,51 +724,50 @@ const SalaryManagement = () => {
                     {dynamicComponents.some(
                       (c) => c.type === 'EmployerContribution' || (c.type === 'Deduction' && c.payer === 'Employer')
                     ) && (
-                      <div className="bg-indigo-50/40 p-3.5 rounded-xl border border-indigo-200/80 space-y-2">
-                        <div className="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                          <span className="text-[11px] font-bold uppercase text-indigo-900 tracking-wider">
-                            Employer Contributions (Company Share)
-                          </span>
-                          <span className="text-xs font-mono font-extrabold text-indigo-900">
-                            +₹{calculatedEmployerShare.toLocaleString('en-IN')}
-                          </span>
-                        </div>
+                        <div className="bg-indigo-50/40 p-3.5 rounded-xl border border-indigo-200/80 space-y-2">
+                          <div className="flex items-center justify-between border-b border-indigo-100 pb-1.5">
+                            <span className="text-[11px] font-bold uppercase text-indigo-900 tracking-wider">
+                              Employer Contributions (Company Share)
+                            </span>
+                            <span className="text-xs font-mono font-extrabold text-indigo-900">
+                              +₹{calculatedEmployerShare.toLocaleString('en-IN')}
+                            </span>
+                          </div>
 
-                        <div className="space-y-2 pt-1">
-                          {dynamicComponents
-                            .filter(
-                              (c) =>
-                                c.type === 'EmployerContribution' || (c.type === 'Deduction' && c.payer === 'Employer')
-                            )
-                            .map((c, idx) => {
-                              const realIndex = dynamicComponents.findIndex((x) => x === c);
-                              return (
-                                <div key={idx} className="flex items-center justify-between gap-2 text-xs">
-                                  <div className="min-w-0 flex-1">
-                                    <p className="font-bold text-slate-900 truncate">{c.name}</p>
-                                    <p className="text-[10px] text-slate-500">
-                                      {c.calculationType === 'Fixed'
-                                        ? 'Fixed Flat'
-                                        : `${c.value}% ${
-                                            c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
+                          <div className="space-y-2 pt-1">
+                            {dynamicComponents
+                              .filter(
+                                (c) =>
+                                  c.type === 'EmployerContribution' || (c.type === 'Deduction' && c.payer === 'Employer')
+                              )
+                              .map((c, idx) => {
+                                const realIndex = dynamicComponents.findIndex((x) => x === c);
+                                return (
+                                  <div key={idx} className="flex items-center justify-between gap-2 text-xs">
+                                    <div className="min-w-0 flex-1">
+                                      <p className="font-bold text-slate-900 truncate">{c.name}</p>
+                                      <p className="text-[10px] text-slate-500">
+                                        {c.calculationType === 'Fixed'
+                                          ? 'Fixed Flat'
+                                          : `${c.value}% ${c.calculationType === 'PercentageOfBasic' ? 'of Basic' : 'of CTC'
                                           }`}
-                                    </p>
+                                      </p>
+                                    </div>
+                                    <div className="w-32 relative">
+                                      <span className="absolute left-2.5 top-1 text-[11px] text-slate-400 font-bold">₹</span>
+                                      <input
+                                        type="number"
+                                        value={c.amount}
+                                        onChange={(e) => handleDynamicAmountChange(realIndex, e.target.value)}
+                                        className="w-full bg-white border border-slate-300 rounded-lg pl-6 pr-2.5 py-1 text-xs font-mono font-bold text-right text-indigo-900 focus:outline-none focus:border-indigo-500"
+                                      />
+                                    </div>
                                   </div>
-                                  <div className="w-32 relative">
-                                    <span className="absolute left-2.5 top-1 text-[11px] text-slate-400 font-bold">₹</span>
-                                    <input
-                                      type="number"
-                                      value={c.amount}
-                                      onChange={(e) => handleDynamicAmountChange(realIndex, e.target.value)}
-                                      className="w-full bg-white border border-slate-300 rounded-lg pl-6 pr-2.5 py-1 text-xs font-mono font-bold text-right text-indigo-900 focus:outline-none focus:border-indigo-500"
-                                    />
-                                  </div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
                   </div>
                 )}
 

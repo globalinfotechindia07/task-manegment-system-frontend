@@ -305,7 +305,7 @@ const AgreementCanvasEditor = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-900/75 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-7xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden my-auto">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full h-[94vh] max-h-[94vh] flex flex-col overflow-hidden my-auto">
         {/* Top Bar */}
         <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
           <div>
@@ -656,11 +656,10 @@ const AgreementCanvasEditor = ({
                     key={z.id}
                     type="button"
                     onClick={() => setZoomMode(z.id)}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${
-                      zoomMode === z.id
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${zoomMode === z.id
                         ? 'bg-indigo-600 text-white'
                         : 'text-slate-600 hover:bg-slate-100'
-                    }`}
+                      }`}
                   >
                     {z.label}
                   </button>
@@ -671,9 +670,8 @@ const AgreementCanvasEditor = ({
             {/* Fitted A4 Viewport Stage */}
             <div
               ref={previewStageRef}
-              className={`flex-1 min-h-0 w-full flex justify-center ${
-                zoomMode === 'fit' ? 'items-center overflow-hidden' : 'items-start overflow-auto'
-              }`}
+              className={`flex-1 min-h-0 w-full flex justify-center ${zoomMode === 'fit' ? 'items-center overflow-hidden' : 'items-start overflow-auto'
+                }`}
             >
               <div
                 style={{
@@ -689,11 +687,11 @@ const AgreementCanvasEditor = ({
                     transform: `scale(${activeScale})`,
                     ...(letterheadUrl
                       ? {
-                          backgroundImage: `url('${letterheadUrl}')`,
-                          backgroundSize: '100% 100%',
-                          backgroundRepeat: 'no-repeat',
-                          backgroundPosition: 'center',
-                        }
+                        backgroundImage: `url('${letterheadUrl}')`,
+                        backgroundSize: '100% 100%',
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'center',
+                      }
                       : {}),
                   }}
                 >

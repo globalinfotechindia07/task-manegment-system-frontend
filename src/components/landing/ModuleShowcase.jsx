@@ -615,7 +615,7 @@ export const ModuleShowcase = () => {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-indigo-600/15 blur-3xl pointer-events-none rounded-full" />
       <div className="absolute bottom-10 right-10 w-[400px] h-[200px] bg-violet-600/10 blur-3xl pointer-events-none rounded-full" />
 
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+      <div className="mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-400 bg-indigo-950/80 px-3.5 py-1.5 rounded-full border border-indigo-800/80 inline-flex items-center gap-1.5">
@@ -639,11 +639,10 @@ export const ModuleShowcase = () => {
               <button
                 key={mod.id}
                 onClick={() => setActiveModuleId(mod.id)}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-heading font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-heading font-bold whitespace-nowrap transition-all cursor-pointer ${isActive
                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 scale-102'
                     : 'bg-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/60'
-                }`}
+                  }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-indigo-400'}`} />
                 <span>{mod.name}</span>

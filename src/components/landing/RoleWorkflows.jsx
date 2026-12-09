@@ -131,7 +131,7 @@ export const RoleWorkflows = () => {
 
   return (
     <section id="roles" className="py-16 sm:py-24 bg-white border-t border-slate-200">
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto px-3.5 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <span className="text-[10px] sm:text-xs font-mono-tech font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-100">
@@ -154,11 +154,10 @@ export const RoleWorkflows = () => {
               <button
                 key={r.id}
                 onClick={() => setActiveRole(r.id)}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-heading font-bold whitespace-nowrap transition-all cursor-pointer ${
-                  isActive
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-heading font-bold whitespace-nowrap transition-all cursor-pointer ${isActive
                     ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20'
                     : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/80'
-                }`}
+                  }`}
               >
                 <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
                 <span>{r.name}</span>

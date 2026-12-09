@@ -999,7 +999,7 @@ const TeamLeadReportsPage = () => {
             onClick={() => setIsDetailsModalOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm:max-w-4xl h-[96dvh] sm:h-[92vh] flex flex-col overflow-hidden">
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm: h-[96dvh] sm:h-[92vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
               <div className="min-w-0 flex-1">

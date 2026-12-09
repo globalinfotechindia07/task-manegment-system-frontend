@@ -4,11 +4,11 @@ import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { 
-  HiOutlinePlus, 
-  HiOutlineMagnifyingGlass, 
-  HiOutlineClipboardDocumentList, 
-  HiOutlinePaperClip, 
+import {
+  HiOutlinePlus,
+  HiOutlineMagnifyingGlass,
+  HiOutlineClipboardDocumentList,
+  HiOutlinePaperClip,
   HiOutlineXMark,
   HiOutlinePencilSquare,
   HiOutlineCheckCircle,
@@ -41,7 +41,7 @@ const UserTasksPage = () => {
   const [commentText, setCommentText] = useState('');
   const [reportText, setReportText] = useState('');
   const [attachments, setAttachments] = useState(null);
-  
+
   // Filter & Pagination States
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
@@ -52,7 +52,7 @@ const UserTasksPage = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [selectedProjectId, filterStatus, searchQuery]);
-  
+
   const queryClient = useQueryClient();
   const { socket } = useSocket();
 
@@ -319,7 +319,7 @@ const UserTasksPage = () => {
           <h1 className="text-2xl font-bold text-slate-900">Daily Tasks</h1>
           <p className="text-sm text-slate-500">Manage and track your assigned tasks.</p>
         </div>
-        
+
         <button
           onClick={() => {
             reset();
@@ -331,7 +331,7 @@ const UserTasksPage = () => {
           New Task
         </button>
       </div>
-      
+
       {/* Filter Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
         <div>
@@ -376,7 +376,7 @@ const UserTasksPage = () => {
           </div>
         </div>
       </div>
-      
+
       <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
         {tasksLoading ? (
           <div className="p-12 flex justify-center">
@@ -423,21 +423,19 @@ const UserTasksPage = () => {
                       </td>
                       <td className="px-6 py-4 text-slate-600">{task.assignedBy?.name || 'Unknown'}</td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                          task.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                          task.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          'bg-blue-50 text-blue-700 border-blue-200'
-                        }`}>
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${task.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                            task.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                              'bg-blue-50 text-blue-700 border-blue-200'
+                          }`}>
                           {task.priority}
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                          task.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                          task.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
-                          task.status === 'On Hold' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                          'bg-slate-100 text-slate-700 border-slate-200'
-                        }`}>
+                        <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${task.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            task.status === 'In Progress' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+                              task.status === 'On Hold' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                                'bg-slate-100 text-slate-700 border-slate-200'
+                          }`}>
                           {task.status}
                         </span>
                       </td>
@@ -452,7 +450,7 @@ const UserTasksPage = () => {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <button 
+                          <button
                             onClick={() => openDetails(task)}
                             className="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-700 px-3 py-1.5 border border-slate-200 hover:border-indigo-300 rounded-lg text-xs font-medium hover:bg-indigo-50 transition-colors cursor-pointer"
                           >
@@ -502,14 +500,14 @@ const UserTasksPage = () => {
       {isDetailsModalOpen && selectedTask && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setIsDetailsModalOpen(false)}></div>
-          <div className="relative bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 h-[100dvh] sm:h-[90vh] flex flex-col">
+          <div className="relative bg-white border border-slate-200 rounded-2xl shadow-xl w-full  overflow-hidden animate-in fade-in zoom-in-95 duration-200 h-[100dvh] sm:h-[90vh] flex flex-col">
             <div className="flex justify-between items-center p-5 border-b border-slate-200 bg-slate-50 shrink-0">
               <h3 className="text-lg font-bold text-slate-900">{selectedTask.title}</h3>
               <button onClick={() => setIsDetailsModalOpen(false)} className="text-slate-400 hover:text-slate-700 transition-colors cursor-pointer">
                 <HiOutlineXMark className="w-6 h-6" />
               </button>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Left Column - Details */}
               <div className="md:col-span-2 space-y-6 min-w-0">
@@ -569,7 +567,7 @@ const UserTasksPage = () => {
                       <p className="text-slate-400 italic text-xs">No comments yet.</p>
                     )}
                   </div>
-                  
+
                   <form onSubmit={handleAddComment} className="flex flex-col sm:flex-row gap-2 w-full">
                     <input
                       type="text"
@@ -604,7 +602,7 @@ const UserTasksPage = () => {
                       <p className="text-slate-400 italic text-xs">No daily reports submitted yet.</p>
                     )}
                   </div>
-                  
+
                   <form onSubmit={handleAddDailyReport} className="flex flex-col gap-2 w-full">
                     <textarea
                       value={reportText}
@@ -640,19 +638,18 @@ const UserTasksPage = () => {
                       <option value="Completed">Completed</option>
                     </select>
                   </div>
-                  
+
                   <div>
                     <span className="block text-xs font-medium text-slate-500">Assigned By</span>
                     <span className="text-slate-900 text-sm font-semibold">{selectedTask.assignedBy?.name}</span>
                   </div>
-                  
+
                   <div>
                     <span className="block text-xs font-medium text-slate-500 mb-1">Priority</span>
-                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                      selectedTask.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                      selectedTask.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
-                      'bg-blue-50 text-blue-700 border-blue-200'
-                    }`}>
+                    <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold border ${selectedTask.priority === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                        selectedTask.priority === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                          'bg-blue-50 text-blue-700 border-blue-200'
+                      }`}>
                       {selectedTask.priority}
                     </span>
                   </div>
@@ -698,7 +695,7 @@ const UserTasksPage = () => {
                       </div>
                     );
                   })()}
-                  
+
                   {selectedTask.estimatedTimeDuration && (
                     <div>
                       <span className="block text-xs font-medium text-slate-500">Estimated Duration</span>
@@ -752,7 +749,7 @@ const UserTasksPage = () => {
                 <HiOutlineXMark className="w-6 h-6" />
               </button>
             </div>
-            
+
             <form onSubmit={handleSubmit(onSubmitTask)} className="p-6 space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Task Title *</label>
@@ -824,11 +821,10 @@ const UserTasksPage = () => {
                 {/* Live Auto-Calculated Total Planned Duration Banner */}
                 {calculatedDuration && (
                   <div
-                    className={`md:col-span-2 p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all ${
-                      calculatedDuration.isValid
+                    className={`md:col-span-2 p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all ${calculatedDuration.isValid
                         ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900 shadow-2xs'
                         : 'bg-rose-50 border-rose-200 text-rose-800'
-                    }`}
+                      }`}
                   >
                     {calculatedDuration.isValid ? (
                       <>
@@ -918,11 +914,10 @@ const UserTasksPage = () => {
                         key={p.mins}
                         type="button"
                         onClick={() => setValue('targetDurationMinutes', p.mins)}
-                        className={`px-2.5 py-1 text-xs font-bold rounded-md border transition cursor-pointer ${
-                          watchTargetMinutes === p.mins
+                        className={`px-2.5 py-1 text-xs font-bold rounded-md border transition cursor-pointer ${watchTargetMinutes === p.mins
                             ? 'bg-indigo-600 text-white border-indigo-600'
                             : 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-100'
-                        }`}
+                          }`}
                       >
                         {p.label}
                       </button>

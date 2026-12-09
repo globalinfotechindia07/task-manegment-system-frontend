@@ -346,9 +346,9 @@ const AccountantBilling = () => {
     const comps = isInterstateFlag
       ? [{ name: 'IGST', rate: r }]
       : [
-          { name: 'CGST', rate: Math.round((r / 2) * 100) / 100 },
-          { name: 'SGST', rate: Math.round((r - Math.round((r / 2) * 100) / 100) * 100) / 100 },
-        ];
+        { name: 'CGST', rate: Math.round((r / 2) * 100) / 100 },
+        { name: 'SGST', rate: Math.round((r - Math.round((r / 2) * 100) / 100) * 100) / 100 },
+      ];
     return { slab: null, comps, rate: r };
   };
 
@@ -534,7 +534,7 @@ const AccountantBilling = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 mx-auto">
       <ModuleComplianceAlert moduleKey="billing" />
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
@@ -669,8 +669,8 @@ const AccountantBilling = () => {
           <div className="text-xs text-slate-500 mt-1 truncate">
             {Array.isArray(summary.taxBreakdownTotals) && summary.taxBreakdownTotals.length > 0
               ? summary.taxBreakdownTotals
-                  .map((t) => `${t.name}: ${formatCurrency(t.amount)}`)
-                  .join(' | ')
+                .map((t) => `${t.name}: ${formatCurrency(t.amount)}`)
+                .join(' | ')
               : `CGST: ${formatCurrency(summary.cgstTotal)} | SGST: ${formatCurrency(summary.sgstTotal)}`}
           </div>
         </div>
@@ -698,55 +698,50 @@ const AccountantBilling = () => {
           <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto">
             <button
               onClick={() => setActiveTab('dashboard')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'dashboard'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${activeTab === 'dashboard'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineSquares2X2 className="w-4 h-4" />
               Financial Dashboard
             </button>
             <button
               onClick={() => setActiveTab('invoices')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'invoices'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${activeTab === 'invoices'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineDocumentText className="w-4 h-4" />
               Client Invoices ({invoices.length})
             </button>
             <button
               onClick={() => setActiveTab('payments')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'payments'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${activeTab === 'payments'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineBanknotes className="w-4 h-4" />
               Receipt Vouchers ({payments.length})
             </button>
             <button
               onClick={() => setActiveTab('ledger')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'ledger'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${activeTab === 'ledger'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineBookOpen className="w-4 h-4" />
               Customer Ledgers
             </button>
             <button
               onClick={() => setActiveTab('gst')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${
-                activeTab === 'gst'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap ${activeTab === 'gst'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineAdjustmentsHorizontal className="w-4 h-4" />
               GST Settings &amp; Tax Register
@@ -1241,11 +1236,10 @@ const AccountantBilling = () => {
                           </td>
                           <td className="py-3 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                entry.type === 'INVOICE'
-                                  ? 'bg-indigo-50 text-indigo-700'
-                                  : 'bg-emerald-50 text-emerald-700'
-                              }`}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${entry.type === 'INVOICE'
+                                ? 'bg-indigo-50 text-indigo-700'
+                                : 'bg-emerald-50 text-emerald-700'
+                                }`}
                             >
                               {entry.type}
                             </span>
@@ -1471,7 +1465,7 @@ const AccountantBilling = () => {
       {/* ========================================================================= */}
       {isInvoiceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl  w-full max-h-[92vh] overflow-y-auto p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">Generate Client Tax Invoice</h2>

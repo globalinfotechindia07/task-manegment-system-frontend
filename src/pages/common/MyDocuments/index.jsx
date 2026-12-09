@@ -279,8 +279,8 @@ const MyDocuments = () => {
         const ext = doc.fileType?.includes('pdf')
           ? '.pdf'
           : doc.fileType?.startsWith('image/')
-          ? '.jpg'
-          : '.pdf';
+            ? '.jpg'
+            : '.pdf';
         const cleanType = (doc.documentType || 'Document').replace(/[^a-zA-Z0-9_-]/g, '_');
         const cleanTitle = (doc.customTitle || '').replace(/[^a-zA-Z0-9_-]/g, '_');
         fileName = `${cleanType}${cleanTitle ? '_' + cleanTitle : ''}${ext}`;
@@ -334,7 +334,7 @@ const MyDocuments = () => {
   });
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 mx-auto space-y-6">
       {/* Top Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-indigo-800/40">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -415,11 +415,10 @@ const MyDocuments = () => {
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                filterStatus === status
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${filterStatus === status
+                ? 'bg-white text-indigo-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               {status}
               {status === 'Pending' && stats.pending > 0 && (
@@ -510,13 +509,12 @@ const MyDocuments = () => {
 
                     {/* Status Badge */}
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${
-                        doc.status === 'Approved'
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : doc.status === 'Rejected'
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 ${doc.status === 'Approved'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : doc.status === 'Rejected'
                           ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : 'bg-amber-50 text-amber-700 border border-amber-200'
-                      }`}
+                        }`}
                     >
                       {doc.status === 'Approved' && <HiOutlineCheckCircle className="w-3.5 h-3.5" />}
                       {doc.status === 'Rejected' && <HiOutlineXCircle className="w-3.5 h-3.5" />}
@@ -701,10 +699,10 @@ const MyDocuments = () => {
                             {sf.validationType === 'numeric'
                               ? 'Digits only'
                               : sf.validationType === 'pan'
-                              ? 'PAN (ABCDE1234F)'
-                              : sf.validationType === 'aadhaar'
-                              ? '12 Digits'
-                              : sf.validationType}
+                                ? 'PAN (ABCDE1234F)'
+                                : sf.validationType === 'aadhaar'
+                                  ? '12 Digits'
+                                  : sf.validationType}
                             {sf.maxLength && ` • Max ${sf.maxLength}`}
                           </span>
                         </div>
@@ -862,7 +860,7 @@ const MyDocuments = () => {
       {/* Document In-App Preview Modal */}
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full h-[88vh] flex flex-col overflow-hidden border border-slate-200">
+          <div className="bg-white rounded-2xl shadow-2xl  w-full h-[88vh] flex flex-col overflow-hidden border border-slate-200">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50 shrink-0">
               <div className="flex items-center gap-3">
@@ -877,13 +875,12 @@ const MyDocuments = () => {
                     <span>{previewDoc.documentType}</span>
                     <span>•</span>
                     <span
-                      className={`font-semibold ${
-                        previewDoc.status === 'Approved'
-                          ? 'text-emerald-600'
-                          : previewDoc.status === 'Rejected'
+                      className={`font-semibold ${previewDoc.status === 'Approved'
+                        ? 'text-emerald-600'
+                        : previewDoc.status === 'Rejected'
                           ? 'text-rose-600'
                           : 'text-amber-600'
-                      }`}
+                        }`}
                     >
                       {previewDoc.status}
                     </span>

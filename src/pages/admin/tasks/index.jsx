@@ -551,22 +551,20 @@ const TasksPage = () => {
             <button
               type="button"
               onClick={() => setMobileDisplayMode('table')}
-              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer font-bold ${
-                mobileDisplayMode === 'table'
+              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer font-bold ${mobileDisplayMode === 'table'
                   ? 'bg-white text-indigo-700 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
-              }`}
+                }`}
             >
               Table View
             </button>
             <button
               type="button"
               onClick={() => setMobileDisplayMode('cards')}
-              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer font-bold ${
-                mobileDisplayMode === 'cards'
+              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer font-bold ${mobileDisplayMode === 'cards'
                   ? 'bg-white text-indigo-700 shadow-2xs'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
-              }`}
+                }`}
             >
               Cards
             </button>
@@ -1103,11 +1101,10 @@ const TasksPage = () => {
               {/* Live Auto-Calculated Total Planned Duration Banner */}
               {calculatedDuration && (
                 <div
-                  className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all ${
-                    calculatedDuration.isValid
+                  className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all ${calculatedDuration.isValid
                       ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900 shadow-2xs'
                       : 'bg-rose-50 border-rose-200 text-rose-800'
-                  }`}
+                    }`}
                 >
                   {calculatedDuration.isValid ? (
                     <>
@@ -1283,7 +1280,7 @@ const TasksPage = () => {
             onClick={() => setIsDetailsModalOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm:max-w-4xl h-[96dvh] sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl border-0 sm:border border-slate-200 shadow-2xl w-full sm: h-[96dvh] sm:h-auto sm:max-h-[92vh] flex flex-col overflow-hidden">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50 shrink-0">
               <div className="min-w-0 flex-1">

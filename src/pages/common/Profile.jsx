@@ -92,7 +92,7 @@ const Profile = () => {
   const labelBase = 'block text-[11px] font-semibold text-slate-700 mb-1.5';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
+    <div className=" mx-auto space-y-5 sm:space-y-6">
 
       {/* ===================== PAGE HEADER ===================== */}
       <div className="min-w-0">
@@ -111,8 +111,8 @@ const Profile = () => {
               type="button"
               onClick={() => setActiveTab('personal')}
               className={`flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === 'personal'
-                  ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
                 }`}
             >
               <HiOutlineUser className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
@@ -122,8 +122,8 @@ const Profile = () => {
               type="button"
               onClick={() => setActiveTab('security')}
               className={`flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 sm:px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${activeTab === 'security'
-                  ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
                 }`}
             >
               <HiOutlineLockClosed className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />

@@ -6,7 +6,7 @@ const Navbar = () => {
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-3">
+      <div className="mx-auto px-3 sm:px-4 lg:px-6 h-14 flex items-center justify-between gap-3">
 
         {/* Brand / Logo */}
         <Link

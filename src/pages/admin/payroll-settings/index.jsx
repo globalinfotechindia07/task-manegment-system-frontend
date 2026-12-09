@@ -440,7 +440,7 @@ const PayrollSettings = () => {
   const monthLabel = new Date(0, selectedMonth - 1).toLocaleString('default', { month: 'long' });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 mx-auto">
       <ModuleComplianceAlert moduleKey="payroll" />
       {/* ===================== PAGE HEADER ===================== */}
       <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -475,11 +475,10 @@ const PayrollSettings = () => {
         <button
           type="button"
           onClick={() => setActiveTab('plans')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'plans'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${activeTab === 'plans'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
         >
           <HiOutlineCog6Tooth className="w-4 h-4" />
           Salary Structure Plans
@@ -491,11 +490,10 @@ const PayrollSettings = () => {
         <button
           type="button"
           onClick={() => setActiveTab('processing')}
-          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${
-            activeTab === 'processing'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+          className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition cursor-pointer ${activeTab === 'processing'
+            ? 'border-indigo-600 text-indigo-600'
+            : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
         >
           <HiOutlineDocumentChartBar className="w-4 h-4" />
           Monthly Payroll Generation
@@ -514,11 +512,10 @@ const PayrollSettings = () => {
                   key={type}
                   type="button"
                   onClick={() => setSelectedEmploymentType(type)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    selectedEmploymentType === type
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${selectedEmploymentType === type
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200'
+                    }`}
                 >
                   {type}
                 </button>
@@ -571,21 +568,19 @@ const PayrollSettings = () => {
                 return (
                   <div
                     key={plan._id}
-                    className={`bg-white rounded-2xl border transition-all flex flex-col justify-between shadow-sm hover:shadow-md ${
-                      plan.isDefault ? 'border-indigo-400 ring-1 ring-indigo-400/30' : 'border-slate-200'
-                    }`}
+                    className={`bg-white rounded-2xl border transition-all flex flex-col justify-between shadow-sm hover:shadow-md ${plan.isDefault ? 'border-indigo-400 ring-1 ring-indigo-400/30' : 'border-slate-200'
+                      }`}
                   >
                     <div className="p-5">
                       {/* Top Badges */}
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                            plan.employmentType === 'Intern'
-                              ? 'bg-purple-50 text-purple-700 border border-purple-200'
-                              : plan.employmentType === 'Contract'
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${plan.employmentType === 'Intern'
+                            ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                            : plan.employmentType === 'Contract'
                               ? 'bg-amber-50 text-amber-700 border border-amber-200'
                               : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                          }`}
+                            }`}
                         >
                           {plan.employmentType}
                         </span>
@@ -597,9 +592,8 @@ const PayrollSettings = () => {
                             </span>
                           )}
                           <span
-                            className={`w-2 h-2 rounded-full ${
-                              plan.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'
-                            }`}
+                            className={`w-2 h-2 rounded-full ${plan.status === 'Active' ? 'bg-emerald-500' : 'bg-slate-300'
+                              }`}
                             title={plan.status}
                           />
                         </div>
@@ -643,13 +637,12 @@ const PayrollSettings = () => {
                           {(plan.components || []).map((c, idx) => (
                             <span
                               key={idx}
-                              className={`text-[10px] px-2 py-0.5 rounded-md font-semibold border ${
-                                c.type === 'Earning'
-                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : c.type === 'Deduction'
+                              className={`text-[10px] px-2 py-0.5 rounded-md font-semibold border ${c.type === 'Earning'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : c.type === 'Deduction'
                                   ? 'bg-rose-50 text-rose-700 border-rose-200'
                                   : 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                              }`}
+                                }`}
                               title={`${c.name} (${c.calculationType}: ${c.value})`}
                             >
                               {c.type === 'Earning' ? '+' : '-'} {c.name}
@@ -873,7 +866,7 @@ const PayrollSettings = () => {
       {/* ===================== MODAL: CREATE / EDIT SALARY STRUCTURE PLAN ===================== */}
       {isPlanModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white w-full max-w-4xl rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-6 max-h-[90vh] flex flex-col">
+          <div className="bg-white w-full  rounded-2xl border border-slate-200 shadow-2xl overflow-hidden my-6 max-h-[90vh] flex flex-col">
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
               <div className="flex items-center gap-3">
@@ -1070,13 +1063,12 @@ const PayrollSettings = () => {
                               <select
                                 value={comp.type}
                                 onChange={(e) => handleUpdateComponent(idx, 'type', e.target.value)}
-                                className={`w-full rounded-lg px-2.5 py-1 text-xs font-bold border ${
-                                  comp.type === 'Earning'
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                                    : comp.type === 'Deduction'
+                                className={`w-full rounded-lg px-2.5 py-1 text-xs font-bold border ${comp.type === 'Earning'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                  : comp.type === 'Deduction'
                                     ? 'bg-rose-50 text-rose-800 border-rose-300'
                                     : 'bg-indigo-50 text-indigo-800 border-indigo-300'
-                                }`}
+                                  }`}
                               >
                                 <option value="Earning">Earning (Credit +)</option>
                                 <option value="Deduction">Deduction (Debit -)</option>

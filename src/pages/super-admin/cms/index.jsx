@@ -2,19 +2,19 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { 
-  HiOutlineCreditCard, 
-  HiOutlineShieldCheck, 
-  HiOutlineCurrencyRupee, 
-  HiOutlineArrowPath, 
-  HiOutlineDocumentText, 
-  HiOutlineInformationCircle, 
-  HiOutlineStar, 
-  HiOutlineEnvelope, 
-  HiOutlinePlus, 
-  HiOutlinePencilSquare, 
-  HiOutlineTrash, 
-  HiOutlineXMark, 
+import {
+  HiOutlineCreditCard,
+  HiOutlineShieldCheck,
+  HiOutlineCurrencyRupee,
+  HiOutlineArrowPath,
+  HiOutlineDocumentText,
+  HiOutlineInformationCircle,
+  HiOutlineStar,
+  HiOutlineEnvelope,
+  HiOutlinePlus,
+  HiOutlinePencilSquare,
+  HiOutlineTrash,
+  HiOutlineXMark,
   HiOutlineCheck,
   HiOutlineQuestionMarkCircle,
   HiOutlineEye,
@@ -481,11 +481,10 @@ const SuperAdminCMS = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                activeTab === tab.id
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeTab === tab.id
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <Icon className="w-4 h-4" />
               <span>{tab.name}</span>
@@ -501,7 +500,7 @@ const SuperAdminCMS = () => {
 
       {/* TAB 0: PLATFORM LOGO & BRANDING */}
       {activeTab === 'branding' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs max-w-4xl space-y-6 animate-in fade-in">
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs  space-y-6 animate-in fade-in">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Platform Logo &amp; Global Identity</h2>
@@ -642,7 +641,7 @@ const SuperAdminCMS = () => {
 
       {/* TAB 1: PAYMENT GATEWAY SETTINGS (RAZORPAY + CASHFREE) */}
       {activeTab === 'gateway' && (
-        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs max-w-4xl animate-in fade-in">
+        <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-xs  animate-in fade-in">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-6">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Payment Gateway Method &amp; Credentials</h2>
@@ -653,20 +652,18 @@ const SuperAdminCMS = () => {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-slate-500">Status:</span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                  paymentGateway.isEnabled
+                className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${paymentGateway.isEnabled
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : 'bg-slate-100 text-slate-600 border-slate-200'
-                }`}
+                  }`}
               >
                 {paymentGateway.isEnabled
-                  ? `Active (${
-                      paymentGateway.activeGateway === 'both'
-                        ? 'Razorpay + Cashfree'
-                        : paymentGateway.activeGateway === 'cashfree'
-                        ? 'Cashfree'
-                        : 'Razorpay'
-                    })`
+                  ? `Active (${paymentGateway.activeGateway === 'both'
+                    ? 'Razorpay + Cashfree'
+                    : paymentGateway.activeGateway === 'cashfree'
+                      ? 'Cashfree'
+                      : 'Razorpay'
+                  })`
                   : 'Disabled (Sandbox Mode)'}
               </span>
             </div>
@@ -723,18 +720,16 @@ const SuperAdminCMS = () => {
                       key={opt.id}
                       type="button"
                       onClick={() => handleSelectGatewayMode(opt.id)}
-                      className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
-                        isSelected
+                      className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${isSelected
                           ? 'bg-indigo-50/70 border-indigo-600 ring-1 ring-indigo-600 shadow-xs'
                           : 'bg-white border-slate-200 hover:border-slate-300'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-bold text-slate-900">{opt.title}</span>
                         <span
-                          className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${
-                            isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'
-                          }`}
+                          className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'
+                            }`}
                         >
                           {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                         </span>
@@ -750,11 +745,10 @@ const SuperAdminCMS = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Razorpay Card */}
               <div
-                className={`p-4 rounded-xl border space-y-3.5 transition-all ${
-                  paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
+                className={`p-4 rounded-xl border space-y-3.5 transition-all ${paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
                     ? 'bg-white border-indigo-200 shadow-2xs'
                     : 'bg-slate-50/60 border-slate-200 opacity-65'
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <div>
@@ -762,11 +756,10 @@ const SuperAdminCMS = () => {
                     <p className="text-[11px] text-slate-500">Standard Checkout Keys</p>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
                         ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                         : 'bg-slate-100 text-slate-500 border-slate-200'
-                    }`}
+                      }`}
                   >
                     {paymentGateway.activeGateway === 'razorpay' || paymentGateway.activeGateway === 'both'
                       ? 'Selected'
@@ -812,11 +805,10 @@ const SuperAdminCMS = () => {
 
               {/* Cashfree Card */}
               <div
-                className={`p-4 rounded-xl border space-y-3.5 transition-all ${
-                  paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
+                className={`p-4 rounded-xl border space-y-3.5 transition-all ${paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
                     ? 'bg-white border-emerald-200 shadow-2xs'
                     : 'bg-slate-50/60 border-slate-200 opacity-65'
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <div>
@@ -824,11 +816,10 @@ const SuperAdminCMS = () => {
                     <p className="text-[11px] text-slate-500">Cashfree PG API (v2023-08-01)</p>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : 'bg-slate-100 text-slate-500 border-slate-200'
-                    }`}
+                      }`}
                   >
                     {paymentGateway.activeGateway === 'cashfree' || paymentGateway.activeGateway === 'both'
                       ? 'Selected'
@@ -953,11 +944,10 @@ const SuperAdminCMS = () => {
                 <button
                   key={cat}
                   onClick={() => setFaqCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    faqCategoryFilter === cat
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${faqCategoryFilter === cat
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
+                    }`}
                 >
                   {cat}
                 </button>
@@ -1021,11 +1011,10 @@ const SuperAdminCMS = () => {
                             {faq.category || 'General'}
                           </span>
                           <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                              faq.isPublished !== false
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${faq.isPublished !== false
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : 'bg-amber-50 text-amber-700 border-amber-200'
-                            }`}
+                              }`}
                           >
                             {faq.isPublished !== false ? 'Published (Live)' : 'Draft (Hidden)'}
                           </span>
@@ -1041,11 +1030,10 @@ const SuperAdminCMS = () => {
                       <div className="flex items-center gap-1 shrink-0 pt-1">
                         <button
                           onClick={() => handleToggleFaqPublish(faq)}
-                          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                            faq.isPublished !== false
+                          className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${faq.isPublished !== false
                               ? 'text-emerald-700 border-emerald-200 hover:bg-emerald-50'
                               : 'text-amber-700 border-amber-200 hover:bg-amber-50'
-                          }`}
+                            }`}
                           title={faq.isPublished !== false ? 'Hide from Landing Page' : 'Publish to Landing Page'}
                         >
                           {faq.isPublished !== false ? (
@@ -1738,33 +1726,30 @@ const PolicyEditorTab = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('editor')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${
-              activeSubTab === 'editor'
+            className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${activeSubTab === 'editor'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Markdown Editor
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab('preview')}
-            className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${
-              activeSubTab === 'preview'
+            className={`px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${activeSubTab === 'preview'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Live Preview
           </button>
           <button
             type="button"
             onClick={() => setActiveSubTab('split')}
-            className={`hidden lg:block px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${
-              activeSubTab === 'split'
+            className={`hidden lg:block px-3 py-1.5 rounded-md font-medium transition-all cursor-pointer ${activeSubTab === 'split'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
-            }`}
+              }`}
           >
             Side-by-Side
           </button>

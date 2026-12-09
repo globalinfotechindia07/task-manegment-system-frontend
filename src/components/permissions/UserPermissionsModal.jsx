@@ -211,7 +211,7 @@ const UserPermissionsModal = ({ user, isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full  max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
@@ -337,9 +337,8 @@ const UserPermissionsModal = ({ user, isOpen, onClose }) => {
                         ({categoryEnabledCount}/{items.length})
                       </span>
                       <HiChevronDown
-                        className={`w-4 h-4 text-slate-400 transition-transform ${
-                          isCollapsed ? '-rotate-90' : ''
-                        }`}
+                        className={`w-4 h-4 text-slate-400 transition-transform ${isCollapsed ? '-rotate-90' : ''
+                          }`}
                       />
                     </button>
 
@@ -373,9 +372,8 @@ const UserPermissionsModal = ({ user, isOpen, onClose }) => {
                         return (
                           <div
                             key={it.id}
-                            className={`px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors ${
-                              isChecked ? 'bg-white' : 'bg-slate-50/30'
-                            }`}
+                            className={`px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors ${isChecked ? 'bg-white' : 'bg-slate-50/30'
+                              }`}
                           >
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -387,11 +385,10 @@ const UserPermissionsModal = ({ user, isOpen, onClose }) => {
                                 </span>
                                 {isChecked !== isDefault && (
                                   <span
-                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase tracking-wider ${
-                                      isChecked
+                                    className={`text-[9px] font-bold px-1.5 py-0.2 rounded uppercase tracking-wider ${isChecked
                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                         : 'bg-rose-50 text-rose-700 border border-rose-200'
-                                    }`}
+                                      }`}
                                   >
                                     {isChecked ? 'Custom Allowed' : 'Custom Restricted'}
                                   </span>

@@ -310,7 +310,7 @@ const UserManual = () => {
   };
 
   return (
-    <div className="space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-12 selection:bg-indigo-500/20">
+    <div className="space-y-6 sm:space-y-8 mx-auto pb-12 selection:bg-indigo-500/20">
       {/* ===================== 1. HERO & SEARCH HEADER ===================== */}
       <div className="relative rounded-3xl bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 text-white p-6 sm:p-10 shadow-xl overflow-hidden border border-indigo-800/60">
         {/* Glow ambient background */}
@@ -381,11 +381,10 @@ const UserManual = () => {
         <button
           type="button"
           onClick={() => setActiveTab('all')}
-          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border ${
-            activeTab === 'all'
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer border ${activeTab === 'all'
               ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
               : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-          }`}
+            }`}
         >
           All Topics ({MANUAL_SECTIONS.length})
         </button>
@@ -397,11 +396,10 @@ const UserManual = () => {
               key={sec.id}
               type="button"
               onClick={() => setActiveTab(sec.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer border ${
-                isCurrent
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 cursor-pointer border ${isCurrent
                   ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <Icon className="w-4 h-4" />
               <span>{sec.shortTitle}</span>

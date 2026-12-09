@@ -792,17 +792,17 @@ const StickyNotesPage = () => {
       sendInAppReminder: newForm.sendInAppReminder,
       position: createInitialPosition
         ? {
-            x: createInitialPosition.x,
-            y: createInitialPosition.y,
-            zIndex: createInitialPosition.zIndex || highestZIndex + 1,
-            rotation: (Math.random() * 4 - 2),
-          }
+          x: createInitialPosition.x,
+          y: createInitialPosition.y,
+          zIndex: createInitialPosition.zIndex || highestZIndex + 1,
+          rotation: (Math.random() * 4 - 2),
+        }
         : {
-            x: 40 + (notes.length % 4) * 280,
-            y: 40 + Math.floor(notes.length / 4) * 290,
-            zIndex: highestZIndex + 1,
-            rotation: (Math.random() * 4 - 2),
-          },
+          x: 40 + (notes.length % 4) * 280,
+          y: 40 + Math.floor(notes.length / 4) * 290,
+          zIndex: highestZIndex + 1,
+          rotation: (Math.random() * 4 - 2),
+        },
     };
 
     createMutation.mutate(payload);
@@ -885,7 +885,7 @@ const StickyNotesPage = () => {
   const currentTheme = BOARD_THEMES[boardTheme] || BOARD_THEMES.corkboard;
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 pb-12 select-none min-w-0">
+    <div className="w-full mx-auto space-y-5 pb-12 select-none min-w-0">
       {/* ========================================================
           1. TOP APP BAR: TITLE, STATS, ACTIONS & VIEW SWITCHER
           ======================================================== */}
@@ -917,11 +917,10 @@ const StickyNotesPage = () => {
             <button
               type="button"
               onClick={() => setViewMode('canvas')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'canvas'
-                  ? 'bg-white text-slate-900 shadow-xs font-extrabold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewMode === 'canvas'
+                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
               title="Free-form 3D Canvas (Drag notes anywhere on desk)"
             >
               <HiOutlineCursorArrowRays className="w-4 h-4 text-amber-600" />
@@ -930,11 +929,10 @@ const StickyNotesPage = () => {
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-white text-slate-900 shadow-xs font-extrabold'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${viewMode === 'grid'
+                ? 'bg-white text-slate-900 shadow-xs font-extrabold'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
               title="Organized 3D Grid Mode"
             >
               <HiOutlineSquares2X2 className="w-4 h-4 text-indigo-600" />
@@ -1011,11 +1009,10 @@ const StickyNotesPage = () => {
               key={tab.id}
               type="button"
               onClick={() => setFilterType(tab.id)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${
-                filterType === tab.id
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer ${filterType === tab.id
+                ? 'bg-slate-900 text-white shadow-2xs'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                }`}
             >
               {tab.label}
             </button>
@@ -1026,9 +1023,8 @@ const StickyNotesPage = () => {
             <button
               type="button"
               onClick={() => setSelectedColor('all')}
-              className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                selectedColor === 'all' ? 'bg-slate-200 text-slate-800' : 'text-slate-400 hover:text-slate-700'
-              }`}
+              className={`px-2 py-1 rounded text-[11px] font-bold cursor-pointer ${selectedColor === 'all' ? 'bg-slate-200 text-slate-800' : 'text-slate-400 hover:text-slate-700'
+                }`}
             >
               All
             </button>
@@ -1037,9 +1033,8 @@ const StickyNotesPage = () => {
                 key={th.id}
                 type="button"
                 onClick={() => setSelectedColor(th.id)}
-                className={`w-4 h-4 rounded-full ${th.dot} transition cursor-pointer ${
-                  selectedColor === th.id ? 'ring-2 ring-slate-800 scale-125 shadow-xs' : 'opacity-65 hover:opacity-100'
-                }`}
+                className={`w-4 h-4 rounded-full ${th.dot} transition cursor-pointer ${selectedColor === th.id ? 'ring-2 ring-slate-800 scale-125 shadow-xs' : 'opacity-65 hover:opacity-100'
+                  }`}
                 title={th.name}
               />
             ))}
@@ -1138,9 +1133,8 @@ const StickyNotesPage = () => {
                     width: `${CARD_WIDTH}px`,
                     minHeight: `${CARD_HEIGHT}px`,
                     zIndex: isDragging ? 9999 : pos.zIndex || 2,
-                    transform: `perspective(1000px) rotate(${isDragging ? 0 : pos.rotation}deg) scale(${
-                      isDragging ? 1.06 : 1
-                    })`,
+                    transform: `perspective(1000px) rotate(${isDragging ? 0 : pos.rotation}deg) scale(${isDragging ? 1.06 : 1
+                      })`,
                     transition: isDragging
                       ? 'none'
                       : 'transform 0.16s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.16s ease-out',
@@ -1155,9 +1149,8 @@ const StickyNotesPage = () => {
                   {/* Realistic 3D Pushpin on top center */}
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 pointer-events-none select-none z-10 flex flex-col items-center">
                     <div
-                      className={`w-5 h-5 rounded-full border border-white/80 shadow-md flex items-center justify-center relative transition-transform ${
-                        isDragging ? 'scale-110' : ''
-                      }`}
+                      className={`w-5 h-5 rounded-full border border-white/80 shadow-md flex items-center justify-center relative transition-transform ${isDragging ? 'scale-110' : ''
+                        }`}
                       style={{
                         background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${theme.pinColor} 55%, #1f2937 100%)`,
                         boxShadow: '0 4px 8px rgba(0,0,0,0.35), inset 0 -2px 3px rgba(0,0,0,0.4)',
@@ -1187,11 +1180,10 @@ const StickyNotesPage = () => {
                     <button
                       type="button"
                       onClick={() => pinMutation.mutate(note._id)}
-                      className={`transition cursor-pointer p-1 rounded-lg ${
-                        note.isPinned
-                          ? 'text-amber-700 scale-125 font-bold bg-amber-300/60 shadow-xs'
-                          : 'text-black/30 hover:text-black/80 hover:bg-black/5'
-                      }`}
+                      className={`transition cursor-pointer p-1 rounded-lg ${note.isPinned
+                        ? 'text-amber-700 scale-125 font-bold bg-amber-300/60 shadow-xs'
+                        : 'text-black/30 hover:text-black/80 hover:bg-black/5'
+                        }`}
                       title={note.isPinned ? 'Unpin Note' : 'Pin to Top'}
                     >
                       📌
@@ -1211,11 +1203,10 @@ const StickyNotesPage = () => {
                     <button
                       type="button"
                       onClick={() => completeMutation.mutate(note._id)}
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
-                        note.isCompleted
-                          ? 'bg-emerald-600 border-emerald-700 text-white shadow-2xs'
-                          : 'border-black/35 hover:border-black/65 bg-white/70'
-                      }`}
+                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition cursor-pointer ${note.isCompleted
+                        ? 'bg-emerald-600 border-emerald-700 text-white shadow-2xs'
+                        : 'border-black/35 hover:border-black/65 bg-white/70'
+                        }`}
                       title={note.isCompleted ? 'Mark as Active' : 'Mark as Completed'}
                     >
                       {note.isCompleted && <HiOutlineCheck className="w-3.5 h-3.5 stroke-[3]" />}
@@ -1226,9 +1217,8 @@ const StickyNotesPage = () => {
                   <div className="py-2 flex-1 overflow-hidden">
                     {note.title && (
                       <h3
-                        className={`${font.titleSizeClass} mb-1 line-clamp-2 ${
-                          note.isCompleted ? 'line-through opacity-60' : ''
-                        }`}
+                        className={`${font.titleSizeClass} mb-1 line-clamp-2 ${note.isCompleted ? 'line-through opacity-60' : ''
+                          }`}
                         style={{
                           fontFamily: font.fontFamily,
                           color: textColor,
@@ -1239,9 +1229,8 @@ const StickyNotesPage = () => {
                     )}
 
                     <p
-                      className={`${font.fontSizeClass} whitespace-pre-wrap line-clamp-5 ${
-                        note.isCompleted ? 'line-through opacity-50' : ''
-                      }`}
+                      className={`${font.fontSizeClass} whitespace-pre-wrap line-clamp-5 ${note.isCompleted ? 'line-through opacity-50' : ''
+                        }`}
                       style={{
                         fontFamily: font.fontFamily,
                         color: textColor,
@@ -1270,11 +1259,10 @@ const StickyNotesPage = () => {
                     {/* Reminder Status Pill */}
                     {hasReminder ? (
                       <div
-                        className={`flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg border ${
-                          isReminderPast
-                            ? 'bg-slate-200/90 text-slate-700 border-slate-300'
-                            : 'bg-white/95 text-indigo-950 border-indigo-200 shadow-2xs'
-                        }`}
+                        className={`flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg border ${isReminderPast
+                          ? 'bg-slate-200/90 text-slate-700 border-slate-300'
+                          : 'bg-white/95 text-indigo-950 border-indigo-200 shadow-2xs'
+                          }`}
                       >
                         <span className="flex items-center gap-1.5 truncate">
                           {isReminderPast ? (
@@ -1316,11 +1304,10 @@ const StickyNotesPage = () => {
                       <button
                         type="button"
                         onClick={() => setStylePopoverNoteId(isStylePopoverOpen ? null : note._id)}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer border ${
-                          isStylePopoverOpen
-                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                            : 'bg-white/75 hover:bg-white text-black/75 border-black/15 shadow-2xs'
-                        }`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer border ${isStylePopoverOpen
+                          ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                          : 'bg-white/75 hover:bg-white text-black/75 border-black/15 shadow-2xs'
+                          }`}
                         title="Customize Card Color, Font Style & Font Color"
                       >
                         <HiOutlinePaintBrush className="w-3 h-3 text-indigo-600" />
@@ -1392,11 +1379,10 @@ const StickyNotesPage = () => {
                                       payload: { color: th.id },
                                     })
                                   }
-                                  className={`w-5 h-5 rounded-full ${th.dot} transition cursor-pointer border ${
-                                    note.color === th.id
-                                      ? 'ring-2 ring-indigo-600 scale-110 shadow-sm'
-                                      : 'opacity-75 hover:opacity-100'
-                                  }`}
+                                  className={`w-5 h-5 rounded-full ${th.dot} transition cursor-pointer border ${note.color === th.id
+                                    ? 'ring-2 ring-indigo-600 scale-110 shadow-sm'
+                                    : 'opacity-75 hover:opacity-100'
+                                    }`}
                                   title={th.name}
                                 />
                               ))}
@@ -1419,11 +1405,10 @@ const StickyNotesPage = () => {
                                       payload: { fontStyle: fs.id },
                                     })
                                   }
-                                  className={`px-2 py-1 rounded-lg text-xs font-semibold text-left transition cursor-pointer border truncate ${
-                                    (note.fontStyle || 'caveat') === fs.id
-                                      ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-2xs font-bold'
-                                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                                  }`}
+                                  className={`px-2 py-1 rounded-lg text-xs font-semibold text-left transition cursor-pointer border truncate ${(note.fontStyle || 'caveat') === fs.id
+                                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-2xs font-bold'
+                                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                    }`}
                                   style={{ fontFamily: fs.fontFamily }}
                                 >
                                   {fs.name}
@@ -1448,11 +1433,10 @@ const StickyNotesPage = () => {
                                       payload: { textColor: tc.hex },
                                     })
                                   }
-                                  className={`w-5 h-5 rounded-full ${tc.bgClass} transition cursor-pointer border ${
-                                    (note.textColor || theme.defaultText) === tc.hex
-                                      ? 'ring-2 ring-indigo-500 scale-110 shadow-sm'
-                                      : 'opacity-80 hover:opacity-100'
-                                  }`}
+                                  className={`w-5 h-5 rounded-full ${tc.bgClass} transition cursor-pointer border ${(note.textColor || theme.defaultText) === tc.hex
+                                    ? 'ring-2 ring-indigo-500 scale-110 shadow-sm'
+                                    : 'opacity-80 hover:opacity-100'
+                                    }`}
                                   title={tc.name}
                                 />
                               ))}
@@ -1538,11 +1522,10 @@ const StickyNotesPage = () => {
                       <button
                         type="button"
                         onClick={() => pinMutation.mutate(note._id)}
-                        className={`transition cursor-pointer p-1 rounded-lg ${
-                          note.isPinned
-                            ? 'text-amber-700 scale-125 font-bold bg-amber-300/60 shadow-xs'
-                            : 'text-black/30 hover:text-black/80 hover:bg-black/5'
-                        }`}
+                        className={`transition cursor-pointer p-1 rounded-lg ${note.isPinned
+                          ? 'text-amber-700 scale-125 font-bold bg-amber-300/60 shadow-xs'
+                          : 'text-black/30 hover:text-black/80 hover:bg-black/5'
+                          }`}
                         title={note.isPinned ? 'Unpin Note' : 'Pin to Top'}
                       >
                         📌
@@ -1560,11 +1543,10 @@ const StickyNotesPage = () => {
                       <button
                         type="button"
                         onClick={() => completeMutation.mutate(note._id)}
-                        className={`w-5 h-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
-                          note.isCompleted
-                            ? 'bg-emerald-600 border-emerald-700 text-white shadow-2xs'
-                            : 'border-black/35 hover:border-black/65 bg-white/70'
-                        }`}
+                        className={`w-5 h-5 rounded-full border flex items-center justify-center transition cursor-pointer ${note.isCompleted
+                          ? 'bg-emerald-600 border-emerald-700 text-white shadow-2xs'
+                          : 'border-black/35 hover:border-black/65 bg-white/70'
+                          }`}
                         title={note.isCompleted ? 'Mark as Active' : 'Mark as Completed'}
                       >
                         {note.isCompleted && <HiOutlineCheck className="w-3.5 h-3.5 stroke-[3]" />}
@@ -1575,9 +1557,8 @@ const StickyNotesPage = () => {
                     <div className="py-2.5 flex-1">
                       {note.title && (
                         <h3
-                          className={`${font.titleSizeClass} mb-1.5 ${
-                            note.isCompleted ? 'line-through opacity-60' : ''
-                          }`}
+                          className={`${font.titleSizeClass} mb-1.5 ${note.isCompleted ? 'line-through opacity-60' : ''
+                            }`}
                           style={{
                             fontFamily: font.fontFamily,
                             color: textColor,
@@ -1588,9 +1569,8 @@ const StickyNotesPage = () => {
                       )}
 
                       <p
-                        className={`${font.fontSizeClass} whitespace-pre-wrap ${
-                          note.isCompleted ? 'line-through opacity-50' : ''
-                        }`}
+                        className={`${font.fontSizeClass} whitespace-pre-wrap ${note.isCompleted ? 'line-through opacity-50' : ''
+                          }`}
                         style={{
                           fontFamily: font.fontFamily,
                           color: textColor,
@@ -1617,11 +1597,10 @@ const StickyNotesPage = () => {
                     <div className="pt-2 mt-2 border-t border-black/8 space-y-1.5">
                       {hasReminder ? (
                         <div
-                          className={`flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg border ${
-                            isReminderPast
-                              ? 'bg-slate-200/90 text-slate-700 border-slate-300'
-                              : 'bg-white/95 text-indigo-950 border-indigo-200 shadow-2xs'
-                          }`}
+                          className={`flex items-center justify-between text-[11px] font-bold px-2 py-1 rounded-lg border ${isReminderPast
+                            ? 'bg-slate-200/90 text-slate-700 border-slate-300'
+                            : 'bg-white/95 text-indigo-950 border-indigo-200 shadow-2xs'
+                            }`}
                         >
                           <span className="flex items-center gap-1.5 truncate">
                             {isReminderPast ? (
@@ -1661,11 +1640,10 @@ const StickyNotesPage = () => {
                         <button
                           type="button"
                           onClick={() => setStylePopoverNoteId(isStylePopoverOpen ? null : note._id)}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer border ${
-                            isStylePopoverOpen
-                              ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                              : 'bg-white/75 hover:bg-white text-black/75 border-black/15 shadow-2xs'
-                          }`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold transition cursor-pointer border ${isStylePopoverOpen
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                            : 'bg-white/75 hover:bg-white text-black/75 border-black/15 shadow-2xs'
+                            }`}
                         >
                           <HiOutlinePaintBrush className="w-3 h-3 text-indigo-600" />
                           <span>Style</span>
@@ -1734,11 +1712,10 @@ const StickyNotesPage = () => {
                                         payload: { color: th.id },
                                       })
                                     }
-                                    className={`w-5 h-5 rounded-full ${th.dot} transition cursor-pointer border ${
-                                      note.color === th.id
-                                        ? 'ring-2 ring-indigo-600 scale-110 shadow-sm'
-                                        : 'opacity-75 hover:opacity-100'
-                                    }`}
+                                    className={`w-5 h-5 rounded-full ${th.dot} transition cursor-pointer border ${note.color === th.id
+                                      ? 'ring-2 ring-indigo-600 scale-110 shadow-sm'
+                                      : 'opacity-75 hover:opacity-100'
+                                      }`}
                                     title={th.name}
                                   />
                                 ))}
@@ -1760,11 +1737,10 @@ const StickyNotesPage = () => {
                                         payload: { fontStyle: fs.id },
                                       })
                                     }
-                                    className={`px-2 py-1 rounded-lg text-xs font-semibold text-left transition cursor-pointer border truncate ${
-                                      (note.fontStyle || 'caveat') === fs.id
-                                        ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-2xs font-bold'
-                                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
-                                    }`}
+                                    className={`px-2 py-1 rounded-lg text-xs font-semibold text-left transition cursor-pointer border truncate ${(note.fontStyle || 'caveat') === fs.id
+                                      ? 'bg-indigo-50 border-indigo-300 text-indigo-700 shadow-2xs font-bold'
+                                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                                      }`}
                                     style={{ fontFamily: fs.fontFamily }}
                                   >
                                     {fs.name}
@@ -1788,11 +1764,10 @@ const StickyNotesPage = () => {
                                         payload: { textColor: tc.hex },
                                       })
                                     }
-                                    className={`w-5 h-5 rounded-full ${tc.bgClass} transition cursor-pointer border ${
-                                      (note.textColor || theme.defaultText) === tc.hex
-                                        ? 'ring-2 ring-indigo-500 scale-110 shadow-sm'
-                                        : 'opacity-80 hover:opacity-100'
-                                    }`}
+                                    className={`w-5 h-5 rounded-full ${tc.bgClass} transition cursor-pointer border ${(note.textColor || theme.defaultText) === tc.hex
+                                      ? 'ring-2 ring-indigo-500 scale-110 shadow-sm'
+                                      : 'opacity-80 hover:opacity-100'
+                                      }`}
                                     title={tc.name}
                                   />
                                 ))}
@@ -1815,7 +1790,7 @@ const StickyNotesPage = () => {
           ======================================================== */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/60 backdrop-blur-xs overflow-hidden animate-fade-in">
-          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl max-w-4xl w-full max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl  w-full max-h-[94vh] sm:max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/90">
               <div className="flex items-center gap-2.5 sm:gap-3">
@@ -1837,22 +1812,20 @@ const StickyNotesPage = () => {
                 <button
                   type="button"
                   onClick={() => setCreateModalTab('note')}
-                  className={`px-2.5 py-1 rounded-lg transition-all ${
-                    createModalTab === 'note'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg transition-all ${createModalTab === 'note'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   📝 Note & Style
                 </button>
                 <button
                   type="button"
                   onClick={() => setCreateModalTab('reminder')}
-                  className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${
-                    createModalTab === 'reminder'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${createModalTab === 'reminder'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   ⏰ Alert & Pin
                   {newForm.reminderDate && (
@@ -1876,9 +1849,8 @@ const StickyNotesPage = () => {
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 items-start">
                 {/* LEFT COLUMN: LIVE STICKY CANVAS & METADATA */}
                 <div
-                  className={`md:col-span-7 flex flex-col gap-4 ${
-                    createModalTab !== 'note' ? 'hidden md:flex' : 'flex'
-                  }`}
+                  className={`md:col-span-7 flex flex-col gap-4 ${createModalTab !== 'note' ? 'hidden md:flex' : 'flex'
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -1892,11 +1864,9 @@ const StickyNotesPage = () => {
 
                   {/* 3D Note Card Preview */}
                   <div
-                    className={`relative rounded-2xl border-2 ${
-                      STICKY_THEMES[newForm.color]?.cardBorder || 'border-amber-300'
-                    } ${
-                      STICKY_THEMES[newForm.color]?.bg || 'bg-amber-100'
-                    } p-4 sm:p-5 shadow-lg transition-colors duration-200 flex flex-col justify-between min-h-[260px] sm:min-h-[290px]`}
+                    className={`relative rounded-2xl border-2 ${STICKY_THEMES[newForm.color]?.cardBorder || 'border-amber-300'
+                      } ${STICKY_THEMES[newForm.color]?.bg || 'bg-amber-100'
+                      } p-4 sm:p-5 shadow-lg transition-colors duration-200 flex flex-col justify-between min-h-[260px] sm:min-h-[290px]`}
                     style={{
                       boxShadow: '0 12px 24px -6px rgba(0, 0, 0, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.05)',
                     }}
@@ -1906,9 +1876,8 @@ const StickyNotesPage = () => {
                       <div
                         className="w-5 h-5 rounded-full border border-white/80 shadow-md flex items-center justify-center relative"
                         style={{
-                          background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${
-                            STICKY_THEMES[newForm.color]?.pinColor || '#ef4444'
-                          } 55%, #1f2937 100%)`,
+                          background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${STICKY_THEMES[newForm.color]?.pinColor || '#ef4444'
+                            } 55%, #1f2937 100%)`,
                           boxShadow: '0 4px 8px rgba(0,0,0,0.35), inset 0 -2px 3px rgba(0,0,0,0.4)',
                         }}
                       >
@@ -1941,9 +1910,8 @@ const StickyNotesPage = () => {
                           fontFamily: FONT_STYLES[newForm.fontStyle]?.fontFamily,
                           color: newForm.textColor,
                         }}
-                        className={`w-full bg-transparent border-b border-black/10 focus:border-black/30 pb-1.5 focus:outline-none placeholder:text-black/30 font-bold ${
-                          FONT_STYLES[newForm.fontStyle]?.titleSizeClass || 'text-base sm:text-lg'
-                        }`}
+                        className={`w-full bg-transparent border-b border-black/10 focus:border-black/30 pb-1.5 focus:outline-none placeholder:text-black/30 font-bold ${FONT_STYLES[newForm.fontStyle]?.titleSizeClass || 'text-base sm:text-lg'
+                          }`}
                       />
 
                       {/* Content Textarea */}
@@ -1957,9 +1925,8 @@ const StickyNotesPage = () => {
                           fontFamily: FONT_STYLES[newForm.fontStyle]?.fontFamily,
                           color: newForm.textColor,
                         }}
-                        className={`w-full bg-transparent resize-none focus:outline-none placeholder:text-black/30 pt-1 flex-1 ${
-                          FONT_STYLES[newForm.fontStyle]?.fontSizeClass || 'text-sm'
-                        }`}
+                        className={`w-full bg-transparent resize-none focus:outline-none placeholder:text-black/30 pt-1 flex-1 ${FONT_STYLES[newForm.fontStyle]?.fontSizeClass || 'text-sm'
+                          }`}
                       />
                     </div>
 
@@ -2022,9 +1989,8 @@ const StickyNotesPage = () => {
 
                 {/* RIGHT COLUMN: STYLE CUSTOMIZER & ALERTS */}
                 <div
-                  className={`md:col-span-5 space-y-4 flex flex-col ${
-                    createModalTab === 'reminder' ? 'flex' : 'hidden md:flex'
-                  }`}
+                  className={`md:col-span-5 space-y-4 flex flex-col ${createModalTab === 'reminder' ? 'flex' : 'hidden md:flex'
+                    }`}
                 >
                   {/* 1. Card Background Color */}
                   <div>
@@ -2043,11 +2009,10 @@ const StickyNotesPage = () => {
                           key={th.id}
                           type="button"
                           onClick={() => setNewForm({ ...newForm, color: th.id })}
-                          className={`h-8 rounded-xl ${th.dot} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${
-                            newForm.color === th.id
-                              ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
-                              : 'opacity-80 hover:opacity-100 hover:scale-105'
-                          }`}
+                          className={`h-8 rounded-xl ${th.dot} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${newForm.color === th.id
+                            ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                            }`}
                           title={th.name}
                         >
                           {newForm.color === th.id && (
@@ -2075,11 +2040,10 @@ const StickyNotesPage = () => {
                           key={fs.id}
                           type="button"
                           onClick={() => setNewForm({ ...newForm, fontStyle: fs.id })}
-                          className={`px-2.5 py-2 rounded-xl text-left border transition-all cursor-pointer ${
-                            newForm.fontStyle === fs.id
-                              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                              : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                          }`}
+                          className={`px-2.5 py-2 rounded-xl text-left border transition-all cursor-pointer ${newForm.fontStyle === fs.id
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                            }`}
                         >
                           <p
                             className="text-xs font-bold leading-tight truncate"
@@ -2114,11 +2078,10 @@ const StickyNotesPage = () => {
                           key={tc.id}
                           type="button"
                           onClick={() => setNewForm({ ...newForm, textColor: tc.hex })}
-                          className={`h-8 rounded-xl ${tc.bgClass} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${
-                            newForm.textColor === tc.hex
-                              ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
-                              : 'opacity-80 hover:opacity-100 hover:scale-105'
-                          }`}
+                          className={`h-8 rounded-xl ${tc.bgClass} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${newForm.textColor === tc.hex
+                            ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                            }`}
                           title={tc.name}
                         >
                           {newForm.textColor === tc.hex && (
@@ -2264,7 +2227,7 @@ const StickyNotesPage = () => {
       {editingNote && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
           <div
-            className="bg-white rounded-3xl border border-slate-200/80 shadow-2xl max-w-4xl w-full my-auto overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]"
+            className="bg-white rounded-3xl border border-slate-200/80 shadow-2xl  w-full my-auto overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -2288,22 +2251,20 @@ const StickyNotesPage = () => {
                 <button
                   type="button"
                   onClick={() => setEditModalTab('note')}
-                  className={`px-2.5 py-1 rounded-lg transition-all ${
-                    editModalTab === 'note'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg transition-all ${editModalTab === 'note'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   📝 Note & Style
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditModalTab('reminder')}
-                  className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${
-                    editModalTab === 'reminder'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
+                  className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1 ${editModalTab === 'reminder'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                    }`}
                 >
                   ⏰ Alert & Pin
                   {editForm.reminderDate && (
@@ -2327,9 +2288,8 @@ const StickyNotesPage = () => {
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 md:space-y-0 md:grid md:grid-cols-12 md:gap-6 items-start">
                 {/* LEFT COLUMN: LIVE STICKY CANVAS & METADATA */}
                 <div
-                  className={`md:col-span-7 flex flex-col gap-4 ${
-                    editModalTab !== 'note' ? 'hidden md:flex' : 'flex'
-                  }`}
+                  className={`md:col-span-7 flex flex-col gap-4 ${editModalTab !== 'note' ? 'hidden md:flex' : 'flex'
+                    }`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
@@ -2343,11 +2303,9 @@ const StickyNotesPage = () => {
 
                   {/* Physical Sticky Note Preview */}
                   <div
-                    className={`relative rounded-2xl border-2 ${
-                      STICKY_THEMES[editForm.color]?.cardBorder || 'border-amber-300'
-                    } ${
-                      STICKY_THEMES[editForm.color]?.bg || 'bg-amber-100'
-                    } p-4 sm:p-5 shadow-lg transition-colors duration-200 flex flex-col justify-between min-h-[260px] sm:min-h-[290px]`}
+                    className={`relative rounded-2xl border-2 ${STICKY_THEMES[editForm.color]?.cardBorder || 'border-amber-300'
+                      } ${STICKY_THEMES[editForm.color]?.bg || 'bg-amber-100'
+                      } p-4 sm:p-5 shadow-lg transition-colors duration-200 flex flex-col justify-between min-h-[260px] sm:min-h-[290px]`}
                     style={{
                       boxShadow: '0 12px 24px -6px rgba(0, 0, 0, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.05)',
                     }}
@@ -2357,9 +2315,8 @@ const StickyNotesPage = () => {
                       <div
                         className="w-5 h-5 rounded-full border border-white/80 shadow-md flex items-center justify-center relative"
                         style={{
-                          background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${
-                            STICKY_THEMES[editForm.color]?.pinColor || '#ef4444'
-                          } 55%, #1f2937 100%)`,
+                          background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${STICKY_THEMES[editForm.color]?.pinColor || '#ef4444'
+                            } 55%, #1f2937 100%)`,
                           boxShadow: '0 4px 8px rgba(0,0,0,0.35), inset 0 -2px 3px rgba(0,0,0,0.4)',
                         }}
                       >
@@ -2392,9 +2349,8 @@ const StickyNotesPage = () => {
                           fontFamily: FONT_STYLES[editForm.fontStyle]?.fontFamily,
                           color: editForm.textColor,
                         }}
-                        className={`w-full bg-transparent border-b border-black/10 focus:border-black/30 pb-1.5 focus:outline-none placeholder:text-black/30 font-bold ${
-                          FONT_STYLES[editForm.fontStyle]?.titleSizeClass || 'text-base sm:text-lg'
-                        }`}
+                        className={`w-full bg-transparent border-b border-black/10 focus:border-black/30 pb-1.5 focus:outline-none placeholder:text-black/30 font-bold ${FONT_STYLES[editForm.fontStyle]?.titleSizeClass || 'text-base sm:text-lg'
+                          }`}
                       />
 
                       {/* Content Textarea */}
@@ -2408,9 +2364,8 @@ const StickyNotesPage = () => {
                           fontFamily: FONT_STYLES[editForm.fontStyle]?.fontFamily,
                           color: editForm.textColor,
                         }}
-                        className={`w-full bg-transparent resize-none focus:outline-none placeholder:text-black/30 pt-1 flex-1 ${
-                          FONT_STYLES[editForm.fontStyle]?.fontSizeClass || 'text-sm'
-                        }`}
+                        className={`w-full bg-transparent resize-none focus:outline-none placeholder:text-black/30 pt-1 flex-1 ${FONT_STYLES[editForm.fontStyle]?.fontSizeClass || 'text-sm'
+                          }`}
                       />
                     </div>
 
@@ -2473,9 +2428,8 @@ const StickyNotesPage = () => {
 
                 {/* RIGHT COLUMN: STYLE CUSTOMIZER & ALERTS */}
                 <div
-                  className={`md:col-span-5 space-y-4 flex flex-col ${
-                    editModalTab === 'reminder' ? 'flex' : 'hidden md:flex'
-                  }`}
+                  className={`md:col-span-5 space-y-4 flex flex-col ${editModalTab === 'reminder' ? 'flex' : 'hidden md:flex'
+                    }`}
                 >
                   {/* 1. Paper Color */}
                   <div>
@@ -2494,11 +2448,10 @@ const StickyNotesPage = () => {
                           key={th.id}
                           type="button"
                           onClick={() => setEditForm({ ...editForm, color: th.id })}
-                          className={`h-8 rounded-xl ${th.dot} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${
-                            editForm.color === th.id
-                              ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
-                              : 'opacity-80 hover:opacity-100 hover:scale-105'
-                          }`}
+                          className={`h-8 rounded-xl ${th.dot} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${editForm.color === th.id
+                            ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                            }`}
                           title={th.name}
                         >
                           {editForm.color === th.id && (
@@ -2526,11 +2479,10 @@ const StickyNotesPage = () => {
                           key={fs.id}
                           type="button"
                           onClick={() => setEditForm({ ...editForm, fontStyle: fs.id })}
-                          className={`px-2.5 py-2 rounded-xl text-left border transition-all cursor-pointer ${
-                            editForm.fontStyle === fs.id
-                              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                              : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                          }`}
+                          className={`px-2.5 py-2 rounded-xl text-left border transition-all cursor-pointer ${editForm.fontStyle === fs.id
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-white text-slate-800 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                            }`}
                         >
                           <p
                             className="text-xs font-bold leading-tight truncate"
@@ -2565,11 +2517,10 @@ const StickyNotesPage = () => {
                           key={tc.id}
                           type="button"
                           onClick={() => setEditForm({ ...editForm, textColor: tc.hex })}
-                          className={`h-8 rounded-xl ${tc.bgClass} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${
-                            editForm.textColor === tc.hex
-                              ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
-                              : 'opacity-80 hover:opacity-100 hover:scale-105'
-                          }`}
+                          className={`h-8 rounded-xl ${tc.bgClass} transition-all cursor-pointer border flex items-center justify-center shrink-0 ${editForm.textColor === tc.hex
+                            ? 'ring-2 ring-slate-900 scale-105 shadow-sm'
+                            : 'opacity-80 hover:opacity-100 hover:scale-105'
+                            }`}
                           title={tc.name}
                         >
                           {editForm.textColor === tc.hex && (

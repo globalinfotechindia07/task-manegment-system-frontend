@@ -836,7 +836,7 @@ const TimeTracker = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 sm:space-y-6 pb-12 min-w-0">
+    <div className="w-full mx-auto space-y-5 sm:space-y-6 pb-12 min-w-0">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="min-w-0">
@@ -886,19 +886,17 @@ const TimeTracker = () => {
         <button
           type="button"
           onClick={() => setActiveTab('timer')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'timer'
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'timer'
               ? 'bg-white text-slate-900 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
-          }`}
+            }`}
         >
           <HiOutlineClock className="w-4 h-4" />
           <span>Live Timer Canvas</span>
           {activeSession && (
             <span
-              className={`w-2 h-2 rounded-full ${
-                activeSession.status === 'running' ? 'bg-emerald-500 animate-ping' : 'bg-amber-500'
-              }`}
+              className={`w-2 h-2 rounded-full ${activeSession.status === 'running' ? 'bg-emerald-500 animate-ping' : 'bg-amber-500'
+                }`}
             />
           )}
         </button>
@@ -906,11 +904,10 @@ const TimeTracker = () => {
         <button
           type="button"
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'history'
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'history'
               ? 'bg-white text-slate-900 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
-          }`}
+            }`}
         >
           <HiOutlineDocumentText className="w-4 h-4" />
           <span>My Time History</span>
@@ -920,11 +917,10 @@ const TimeTracker = () => {
           <button
             type="button"
             onClick={() => setActiveTab('admin_logs')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'admin_logs'
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === 'admin_logs'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'text-slate-700 hover:text-indigo-600'
-            }`}
+              }`}
           >
             <HiOutlineUserGroup className="w-4 h-4" />
             <span>Company Live Logs & Monitoring</span>
@@ -945,17 +941,15 @@ const TimeTracker = () => {
           {activeSession ? (
             /* ACTIVE RUNNING OR PAUSED TIMER DISPLAY (High-Precision Dark UI) */
             <div
-              className={`rounded-3xl border-2 p-6 sm:p-8 shadow-2xl transition-all relative overflow-hidden ${
-                activeSession.status === 'running'
+              className={`rounded-3xl border-2 p-6 sm:p-8 shadow-2xl transition-all relative overflow-hidden ${activeSession.status === 'running'
                   ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white border-indigo-500/40 shadow-indigo-500/10'
                   : 'bg-gradient-to-br from-amber-950 via-slate-900 to-slate-950 text-white border-amber-500/40 shadow-amber-500/10'
-              }`}
+                }`}
             >
               {/* Subtle Ambient Radial Glow */}
               <div
-                className={`absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20 ${
-                  activeSession.status === 'running' ? 'bg-indigo-500' : 'bg-amber-500'
-                }`}
+                className={`absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20 ${activeSession.status === 'running' ? 'bg-indigo-500' : 'bg-amber-500'
+                  }`}
               />
 
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 pb-6 border-b border-white/10 relative z-10">
@@ -1336,11 +1330,10 @@ const TimeTracker = () => {
                               targetDurationMinutes: 0,
                             })
                           }
-                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition text-center flex items-center justify-center gap-2 cursor-pointer ${
-                            newSessionForm.mode === 'stopwatch'
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition text-center flex items-center justify-center gap-2 cursor-pointer ${newSessionForm.mode === 'stopwatch'
                               ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                               : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           <HiOutlineClock className="w-4 h-4" />
                           <span>Open Stopwatch</span>
@@ -1357,11 +1350,10 @@ const TimeTracker = () => {
                                 (newSessionForm.targetHours || 1) * 60 + (newSessionForm.targetMins || 0),
                             })
                           }
-                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition text-center flex items-center justify-center gap-2 cursor-pointer ${
-                            newSessionForm.mode === 'timeline'
+                          className={`px-3 py-2 rounded-xl text-xs font-bold border transition text-center flex items-center justify-center gap-2 cursor-pointer ${newSessionForm.mode === 'timeline'
                               ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                               : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                          }`}
+                            }`}
                         >
                           <HiOutlineFlag className="w-4 h-4" />
                           <span>Dynamic Target</span>
@@ -1459,11 +1451,10 @@ const TimeTracker = () => {
                               key={p.minutes}
                               type="button"
                               onClick={() => applyTargetMinutes(p.minutes)}
-                              className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${
-                                dynamicTotalTargetMinutes === p.minutes
+                              className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition cursor-pointer ${dynamicTotalTargetMinutes === p.minutes
                                   ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                                   : 'bg-white text-indigo-900 border-indigo-200 hover:bg-indigo-100'
-                              }`}
+                                }`}
                             >
                               {p.label}
                             </button>
@@ -1604,17 +1595,16 @@ const TimeTracker = () => {
                   <div key={idx} className="relative group">
                     {/* Event SVG Dot */}
                     <span
-                      className={`absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[10px] shadow-xs ${
-                        item.type === 'start'
+                      className={`absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[10px] shadow-xs ${item.type === 'start'
                           ? 'bg-emerald-500 text-white'
                           : item.type === 'pause'
-                          ? 'bg-amber-500 text-white'
-                          : item.type === 'resume'
-                          ? 'bg-indigo-500 text-white'
-                          : item.type === 'milestone'
-                          ? 'bg-violet-500 text-white'
-                          : 'bg-rose-500 text-white'
-                      }`}
+                            ? 'bg-amber-500 text-white'
+                            : item.type === 'resume'
+                              ? 'bg-indigo-500 text-white'
+                              : item.type === 'milestone'
+                                ? 'bg-violet-500 text-white'
+                                : 'bg-rose-500 text-white'
+                        }`}
                     >
                       {item.type === 'start' && <HiOutlinePlay className="w-3 h-3 stroke-[3]" />}
                       {item.type === 'pause' && <HiOutlinePause className="w-3 h-3 stroke-[3]" />}
@@ -1706,13 +1696,12 @@ const TimeTracker = () => {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                          s.status === 'completed'
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.status === 'completed'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : s.status === 'running'
-                            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200'
-                        }`}
+                              ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          }`}
                       >
                         {s.status === 'completed' && <HiOutlineCheckCircle className="w-3 h-3" />}
                         {s.status === 'running' && <HiOutlinePlay className="w-3 h-3" />}
@@ -2148,16 +2137,14 @@ const TimeTracker = () => {
                         key={pr.id}
                         type="button"
                         onClick={() => setSelectedPauseReason(pr.label)}
-                        className={`p-2.5 rounded-2xl text-left border text-xs font-bold transition flex flex-col justify-between gap-1.5 cursor-pointer ${
-                          isSelected
+                        className={`p-2.5 rounded-2xl text-left border text-xs font-bold transition flex flex-col justify-between gap-1.5 cursor-pointer ${isSelected
                             ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-xs ring-2 ring-amber-400/50'
                             : `bg-white text-slate-700 border-slate-200 ${pr.bgClass}`
-                        }`}
+                          }`}
                       >
                         <div
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center ${
-                            isSelected ? 'bg-black/15 text-slate-950' : pr.iconClass
-                          }`}
+                          className={`w-7 h-7 rounded-xl flex items-center justify-center ${isSelected ? 'bg-black/15 text-slate-950' : pr.iconClass
+                            }`}
                         >
                           <IconComponent className="w-4 h-4 stroke-[2]" />
                         </div>
@@ -2547,17 +2534,16 @@ const TimeTracker = () => {
               {(viewingSessionTimeline.timeline || []).map((item, idx) => (
                 <div key={idx} className="relative">
                   <span
-                    className={`absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[10px] shadow-xs ${
-                      item.type === 'start'
+                    className={`absolute -left-6 top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center text-[10px] shadow-xs ${item.type === 'start'
                         ? 'bg-emerald-500 text-white'
                         : item.type === 'pause'
-                        ? 'bg-amber-500 text-white'
-                        : item.type === 'resume'
-                        ? 'bg-indigo-500 text-white'
-                        : item.type === 'milestone'
-                        ? 'bg-violet-500 text-white'
-                        : 'bg-rose-500 text-white'
-                    }`}
+                          ? 'bg-amber-500 text-white'
+                          : item.type === 'resume'
+                            ? 'bg-indigo-500 text-white'
+                            : item.type === 'milestone'
+                              ? 'bg-violet-500 text-white'
+                              : 'bg-rose-500 text-white'
+                      }`}
                   >
                     {item.type === 'start' && <HiOutlinePlay className="w-3 h-3 stroke-[3]" />}
                     {item.type === 'pause' && <HiOutlinePause className="w-3 h-3 stroke-[3]" />}

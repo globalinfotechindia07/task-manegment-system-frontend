@@ -305,7 +305,7 @@ const LeadsManager = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0">
@@ -328,11 +328,10 @@ const LeadsManager = () => {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'table'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'table'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineTableCells className="w-3.5 h-3.5" />
               <span>Table</span>
@@ -340,11 +339,10 @@ const LeadsManager = () => {
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'cards'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'cards'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineSquares2X2 className="w-3.5 h-3.5" />
               <span>Cards</span>
@@ -629,9 +627,8 @@ const LeadsManager = () => {
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] text-slate-500 font-medium">{lead.source}</span>
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
-                              priorityColors[lead.priority] || priorityColors.Medium
-                            }`}
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${priorityColors[lead.priority] || priorityColors.Medium
+                              }`}
                           >
                             {lead.priority}
                           </span>
@@ -805,9 +802,8 @@ const LeadsManager = () => {
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="font-semibold text-slate-800 text-xs">{lead.source}</div>
                           <span
-                            className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-bold border mt-0.5 ${
-                              priorityColors[lead.priority] || priorityColors.Medium
-                            }`}
+                            className={`inline-block px-1.5 py-0.2 rounded text-[10px] font-bold border mt-0.5 ${priorityColors[lead.priority] || priorityColors.Medium
+                              }`}
                           >
                             {lead.priority} Priority
                           </span>
@@ -916,8 +912,8 @@ const LeadsManager = () => {
                     field.colSpan === 'full'
                       ? 'sm:col-span-6'
                       : field.colSpan === 'third'
-                      ? 'sm:col-span-2'
-                      : 'sm:col-span-3';
+                        ? 'sm:col-span-2'
+                        : 'sm:col-span-3';
 
                   const fieldValue = field.isSystem
                     ? formData[field.key] ?? ''

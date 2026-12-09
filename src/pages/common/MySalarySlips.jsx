@@ -91,7 +91,7 @@ const MySalarySlips = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6">
+    <div className=" mx-auto space-y-5 sm:space-y-6">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -354,7 +354,7 @@ const MySalarySlips = () => {
       {/* ===================== MODAL: OFFICIAL A4 PAYSLIP ON BLANK LETTERHEAD ===================== */}
       {selectedSlip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto print:p-0 print:bg-white print:static">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full my-4 flex flex-col overflow-hidden max-h-[95vh] print:max-h-none print:shadow-none print:border-none print:m-0 print:w-full">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl  w-full my-4 flex flex-col overflow-hidden max-h-[95vh] print:max-h-none print:shadow-none print:border-none print:m-0 print:w-full">
             {/* Action Bar (Hidden during Print) */}
             <div className="px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0 print:hidden">
               <div className="flex items-center gap-2">

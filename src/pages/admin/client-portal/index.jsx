@@ -650,7 +650,7 @@ const AdminClientPortal = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 md:p-6 lg:p-8 space-y-6 mx-auto">
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div>
@@ -784,44 +784,40 @@ const AdminClientPortal = () => {
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar touch-scroll w-full sm:w-auto pb-1 sm:pb-0">
             <button
               onClick={() => setActiveTab('projects')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
-                activeTab === 'projects'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${activeTab === 'projects'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineFolder className="w-4 h-4" />
               Projects & Billings ({projects.length})
             </button>
             <button
               onClick={() => setActiveTab('milestones')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
-                activeTab === 'milestones'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${activeTab === 'milestones'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineBanknotes className="w-4 h-4" />
               Invoices & Milestones ({allMilestones.length})
             </button>
             <button
               onClick={() => setActiveTab('clients')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
-                activeTab === 'clients'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${activeTab === 'clients'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineUserGroup className="w-4 h-4" />
               Client Accounts ({clients.length})
             </button>
             <button
               onClick={() => setActiveTab('queries')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${
-                activeTab === 'queries'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
+              className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors whitespace-nowrap cursor-pointer shrink-0 ${activeTab === 'queries'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
             >
               <HiOutlineChatBubbleLeftRight className="w-4 h-4" />
               Client Inquiries
@@ -1273,7 +1269,7 @@ const AdminClientPortal = () => {
       {/* ========================================================================= */}
       {isBillingModalOpen && selectedProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl  w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <h2 className="text-xl font-bold text-slate-900">
@@ -1779,11 +1775,10 @@ const AdminClientPortal = () => {
                       return (
                         <label
                           key={p._id}
-                          className={`flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
-                            isChecked
-                              ? 'bg-indigo-50 border-indigo-200 text-indigo-900 font-bold'
-                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
-                          }`}
+                          className={`flex items-center justify-between p-2 rounded-lg border text-xs cursor-pointer transition-colors ${isChecked
+                            ? 'bg-indigo-50 border-indigo-200 text-indigo-900 font-bold'
+                            : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
+                            }`}
                         >
                           <div className="flex items-center gap-2">
                             <input
@@ -2264,11 +2259,10 @@ const AdminClientPortal = () => {
                       return (
                         <label
                           key={p._id}
-                          className={`flex items-start justify-between p-3 rounded-lg cursor-pointer transition-colors ${
-                            isSelected
-                              ? 'bg-indigo-50/70'
-                              : 'hover:bg-slate-50'
-                          }`}
+                          className={`flex items-start justify-between p-3 rounded-lg cursor-pointer transition-colors ${isSelected
+                            ? 'bg-indigo-50/70'
+                            : 'hover:bg-slate-50'
+                            }`}
                         >
                           <div className="flex items-start gap-3">
                             <input
@@ -2304,11 +2298,10 @@ const AdminClientPortal = () => {
                           </div>
 
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              isSelected
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-slate-100 text-slate-500'
-                            }`}
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isSelected
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-slate-100 text-slate-500'
+                              }`}
                           >
                             {isSelected ? 'Assigned' : 'Unassigned'}
                           </span>

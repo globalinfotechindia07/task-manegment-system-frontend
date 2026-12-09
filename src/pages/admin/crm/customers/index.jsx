@@ -221,7 +221,7 @@ const CustomersManager = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -244,11 +244,10 @@ const CustomersManager = () => {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'table'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'table'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineTableCells className="w-3.5 h-3.5" />
               <span>Table</span>
@@ -256,11 +255,10 @@ const CustomersManager = () => {
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'cards'
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'cards'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineSquares2X2 className="w-3.5 h-3.5" />
               <span>Cards</span>
@@ -896,8 +894,8 @@ const CustomersManager = () => {
                   {createMutation.isPending || updateMutation.isPending
                     ? 'Saving...'
                     : editingCustomer
-                    ? 'Save Changes'
-                    : 'Add Customer'}
+                      ? 'Save Changes'
+                      : 'Add Customer'}
                 </button>
               </div>
             </form>

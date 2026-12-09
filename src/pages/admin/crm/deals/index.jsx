@@ -175,8 +175,8 @@ const DealsPipeline = () => {
       queryClient.setQueryData(['deals'], (old = []) =>
         Array.isArray(old)
           ? old.map((d) =>
-              d._id === id ? { ...d, stage: newStage, probability: nextProb } : d
-            )
+            d._id === id ? { ...d, stage: newStage, probability: nextProb } : d
+          )
           : old
       );
       return { previousDeals };
@@ -371,7 +371,7 @@ const DealsPipeline = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 mx-auto pb-12">
       {/* ===================== PAGE HEADER ===================== */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -394,11 +394,10 @@ const DealsPipeline = () => {
             <button
               type="button"
               onClick={() => setViewMode('kanban')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'kanban'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'kanban'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineViewColumns className="w-4 h-4" />
               <span>Kanban</span>
@@ -406,11 +405,10 @@ const DealsPipeline = () => {
             <button
               type="button"
               onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
-                viewMode === 'table'
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${viewMode === 'table'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-              }`}
+                }`}
             >
               <HiOutlineTableCells className="w-4 h-4" />
               <span>List Table</span>
@@ -598,11 +596,10 @@ const DealsPipeline = () => {
                     }
                   }}
                   onDrop={(e) => handleStageDrop(e, stage)}
-                  className={`w-full min-w-0 rounded-xl p-3 flex flex-col border transition-all ${
-                    isDropTarget
+                  className={`w-full min-w-0 rounded-xl p-3 flex flex-col border transition-all ${isDropTarget
                       ? 'bg-indigo-50/70 border-indigo-400 ring-2 ring-indigo-400/50 shadow-sm'
                       : 'bg-slate-50/70 border-slate-200/90'
-                  }`}
+                    }`}
                 >
                   {/* Column Header */}
                   <div
@@ -671,11 +668,10 @@ const DealsPipeline = () => {
                             onDragStart={(e) => handleDealDragStart(e, deal)}
                             onDragEnd={handleDealDragEnd}
                             title="Drag card with cursor to move stage"
-                            className={`bg-white border rounded-xl p-3.5 shadow-2xs hover:shadow-xs transition-all group cursor-grab active:cursor-grabbing select-none ${
-                              isDraggingThis
+                            className={`bg-white border rounded-xl p-3.5 shadow-2xs hover:shadow-xs transition-all group cursor-grab active:cursor-grabbing select-none ${isDraggingThis
                                 ? 'opacity-45 scale-[0.98] border-indigo-400 ring-2 ring-indigo-300'
                                 : 'border-slate-200 hover:border-indigo-300'
-                            }`}
+                              }`}
                           >
                             {/* Card Header: Title & Value */}
                             <div className="flex items-start justify-between gap-2">
@@ -711,15 +707,14 @@ const DealsPipeline = () => {
                               </div>
                               <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                                 <div
-                                  className={`h-full transition-all rounded-full ${
-                                    deal.probability >= 80
+                                  className={`h-full transition-all rounded-full ${deal.probability >= 80
                                       ? 'bg-emerald-500'
                                       : deal.probability >= 50
-                                      ? 'bg-blue-500'
-                                      : deal.probability >= 20
-                                      ? 'bg-amber-500'
-                                      : 'bg-slate-300'
-                                  }`}
+                                        ? 'bg-blue-500'
+                                        : deal.probability >= 20
+                                          ? 'bg-amber-500'
+                                          : 'bg-slate-300'
+                                    }`}
                                   style={{ width: `${deal.probability || 0}%` }}
                                 />
                               </div>
@@ -733,9 +728,9 @@ const DealsPipeline = () => {
                                 <span>
                                   {deal.expectedCloseDate
                                     ? new Date(deal.expectedCloseDate).toLocaleDateString('en-IN', {
-                                        month: 'short',
-                                        day: 'numeric',
-                                      })
+                                      month: 'short',
+                                      day: 'numeric',
+                                    })
                                     : 'No date'}
                                 </span>
                               </div>
@@ -873,10 +868,10 @@ const DealsPipeline = () => {
                         <td className="py-3.5 px-4 text-slate-500">
                           {deal.expectedCloseDate
                             ? new Date(deal.expectedCloseDate).toLocaleDateString('en-IN', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                              })
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })
                             : '—'}
                         </td>
                         <td className="py-3.5 px-4 text-slate-600">
@@ -1122,8 +1117,8 @@ const DealsPipeline = () => {
                   {createMutation.isPending || updateMutation.isPending
                     ? 'Saving Deal...'
                     : editingDeal
-                    ? 'Save Changes'
-                    : 'Create Deal'}
+                      ? 'Save Changes'
+                      : 'Create Deal'}
                 </button>
               </div>
             </form>

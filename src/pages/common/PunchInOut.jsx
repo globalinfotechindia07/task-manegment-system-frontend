@@ -96,7 +96,7 @@ const PunchInOut = () => {
 
     setLocationError(
       browserErrMsg ||
-        'Location access restricted by mobile browser on HTTP. Please tap "Retry GPS" or enable location.'
+      'Location access restricted by mobile browser on HTTP. Please tap "Retry GPS" or enable location.'
     );
   }, []);
 
@@ -193,7 +193,7 @@ const PunchInOut = () => {
 
     if (stream && !isMobileView) {
       videoEl.srcObject = stream;
-      videoEl.play().catch(() => {});
+      videoEl.play().catch(() => { });
     } else {
       videoEl.srcObject = null;
     }
@@ -425,7 +425,7 @@ const PunchInOut = () => {
   });
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-12">
+    <div className=" mx-auto space-y-4 sm:space-y-6 pb-12">
       {/* Hidden Native Phone Camera Input (Mounted ONLY in Mobile View) */}
       {isMobileView && (
         <input
@@ -615,9 +615,9 @@ const PunchInOut = () => {
                     <span className="font-mono font-bold text-slate-800">
                       {todayStatus?.punchInTime
                         ? new Date(todayStatus.punchInTime).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
                         : '—'}
                     </span>
                   </div>
@@ -626,9 +626,9 @@ const PunchInOut = () => {
                     <span className="font-mono font-bold text-slate-800">
                       {todayStatus?.punchOutTime
                         ? new Date(todayStatus.punchOutTime).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })
                         : '—'}
                     </span>
                   </div>
@@ -760,9 +760,8 @@ const PunchInOut = () => {
                   autoPlay
                   playsInline
                   muted
-                  className={`w-full h-full object-cover scale-x-[-1] ${
-                    isLiveCameraActive && !photoPreviewUrl ? 'block' : 'hidden'
-                  }`}
+                  className={`w-full h-full object-cover scale-x-[-1] ${isLiveCameraActive && !photoPreviewUrl ? 'block' : 'hidden'
+                    }`}
                 />
 
                 {/* Subtle face guide overlay while webcam is live */}

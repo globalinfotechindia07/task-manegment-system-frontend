@@ -315,13 +315,13 @@ const CompanySupport = () => {
       message: currentText || (currentMediaPreview?.fileType === 'video' ? 'Shared a video' : 'Shared a file'),
       attachments: currentMediaPreview
         ? [
-            {
-              url: currentMediaPreview.url,
-              name: currentMediaPreview.name,
-              fileType: currentMediaPreview.fileType,
-              size: currentMediaPreview.size,
-            },
-          ]
+          {
+            url: currentMediaPreview.url,
+            name: currentMediaPreview.name,
+            fileType: currentMediaPreview.fileType,
+            size: currentMediaPreview.size,
+          },
+        ]
         : [],
       createdAt: new Date().toISOString(),
     };
@@ -646,33 +646,31 @@ const CompanySupport = () => {
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
           {(isTicketSolver
             ? [
-                { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
-                { id: 'active', label: 'Active In Progress' },
-                { id: 'resolved', label: 'Resolved / Closed' },
-              ]
+              { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
+              { id: 'active', label: 'Active In Progress' },
+              { id: 'resolved', label: 'Resolved / Closed' },
+            ]
             : [
-                { id: 'all', label: 'All Tickets' },
-                { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
-                { id: 'my', label: 'My Tickets', badge: stats.myRaised },
-                { id: 'active', label: 'Active In Progress' },
-                { id: 'resolved', label: 'Resolved / Closed' },
-              ]
+              { id: 'all', label: 'All Tickets' },
+              { id: 'assigned', label: 'Assigned to Me', badge: stats.assignedToMe },
+              { id: 'my', label: 'My Tickets', badge: stats.myRaised },
+              { id: 'active', label: 'Active In Progress' },
+              { id: 'resolved', label: 'Resolved / Closed' },
+            ]
           ).map((tab) => (
             <button
               key={tab.id}
               onClick={() => setViewFilter(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                viewFilter === tab.id
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${viewFilter === tab.id
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+                }`}
             >
               <span>{tab.label}</span>
               {tab.badge > 0 && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                    viewFilter === tab.id ? 'bg-white text-indigo-700' : 'bg-rose-500 text-white'
-                  }`}
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${viewFilter === tab.id ? 'bg-white text-indigo-700' : 'bg-rose-500 text-white'
+                    }`}
                 >
                   {tab.badge}
                 </span>
@@ -750,11 +748,10 @@ const CompanySupport = () => {
                   <div
                     key={t._id}
                     onClick={() => setSelectedTicketId(t._id)}
-                    className={`p-4 cursor-pointer transition-all border-l-4 ${
-                      isSelected
+                    className={`p-4 cursor-pointer transition-all border-l-4 ${isSelected
                         ? 'bg-indigo-50/50 border-indigo-600 shadow-xs'
                         : 'border-transparent hover:bg-slate-50/80'
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2">
@@ -932,24 +929,21 @@ const CompanySupport = () => {
                         className={`flex gap-2.5 max-w-[85%] ${isCurrentUser ? 'ml-auto flex-row-reverse' : ''}`}
                       >
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
-                            isCurrentUser ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
-                          }`}
+                          className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${isCurrentUser ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
+                            }`}
                         >
                           {msg.senderName?.charAt(0) || 'U'}
                         </div>
 
                         <div
-                          className={`rounded-2xl p-3.5 text-xs shadow-xs ${
-                            isCurrentUser
+                          className={`rounded-2xl p-3.5 text-xs shadow-xs ${isCurrentUser
                               ? 'bg-indigo-600 text-white rounded-tr-none'
                               : 'bg-white border border-slate-200 text-slate-800 rounded-tl-none'
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`flex items-center gap-2 mb-1 text-[10px] font-semibold ${
-                              isCurrentUser ? 'text-indigo-200' : 'text-slate-500'
-                            }`}
+                            className={`flex items-center gap-2 mb-1 text-[10px] font-semibold ${isCurrentUser ? 'text-indigo-200' : 'text-slate-500'
+                              }`}
                           >
                             <span>{msg.senderName}</span>
                             <span>•</span>
@@ -1110,11 +1104,10 @@ const CompanySupport = () => {
                       <div
                         key={cat.id}
                         onClick={() => setCategory(cat.id)}
-                        className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
-                          isSelected
+                        className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${isSelected
                             ? 'bg-indigo-50/80 border-indigo-600 text-indigo-900 ring-1 ring-indigo-500/20'
                             : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-2">
                           <IconComp className={`w-4 h-4 ${isSelected ? 'text-indigo-600' : 'text-slate-500'}`} />
@@ -1384,7 +1377,7 @@ const CompanySupport = () => {
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-xs cursor-pointer"
           onClick={() => setLightboxUrl(null)}
         >
-          <div className="relative max-w-4xl max-h-[90vh]">
+          <div className="relative  max-h-[90vh]">
             <img src={lightboxUrl} alt="Preview" className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl" />
             <button
               onClick={() => setLightboxUrl(null)}

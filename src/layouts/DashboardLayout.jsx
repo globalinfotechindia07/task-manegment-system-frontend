@@ -85,17 +85,16 @@ const DashboardLayout = () => {
       style={
         isChatRoute && viewportHeight
           ? {
-              height: `${viewportHeight}px`,
-              minHeight: `${viewportHeight}px`,
-              maxHeight: `${viewportHeight}px`,
-            }
+            height: `${viewportHeight}px`,
+            minHeight: `${viewportHeight}px`,
+            maxHeight: `${viewportHeight}px`,
+          }
           : undefined
       }
-      className={`flex bg-slate-50 text-slate-900 overflow-hidden selection:bg-indigo-500/20 antialiased ${
-        isChatRoute
+      className={`flex bg-slate-50 text-slate-900 overflow-hidden selection:bg-indigo-500/20 antialiased ${isChatRoute
           ? 'fixed inset-0 w-full'
           : 'min-h-[100dvh] h-[100dvh]'
-      }`}
+        }`}
     >
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
@@ -106,17 +105,16 @@ const DashboardLayout = () => {
         />
 
         <main
-          className={`flex-1 min-w-0 relative flex flex-col ${
-            isChatRoute
+          className={`flex-1 min-w-0 relative flex flex-col ${isChatRoute
               ? 'overflow-hidden p-0 pb-0'
               : 'overflow-y-auto overflow-x-hidden bg-slate-50 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] sm:pb-8 touch-scroll'
-          }`}
+            }`}
         >
           <div
             className={
               isChatRoute
                 ? 'w-full h-full flex-1 flex flex-col min-h-0 overflow-hidden'
-                : 'mx-auto w-full max-w-7xl px-3 sm:px-4 lg:px-6 xl:px-8 py-3 sm:py-5 lg:py-6'
+                : 'mx-auto w-full px-3 sm:px-4 lg:px-6 xl:px-8 py-3 sm:py-5 lg:py-6'
             }
           >
             <Outlet context={{ hideHeaderOnMobile, setHideHeaderOnMobile }} />

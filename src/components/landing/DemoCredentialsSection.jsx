@@ -198,7 +198,7 @@ const DemoCredentialsSection = () => {
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] sm:w-[900px] h-[500px] bg-indigo-600/15 rounded-full blur-3xl pointer-events-none -z-0" />
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none -z-0" />
 
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
+      <div className="mx-auto px-3.5 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-4 shadow-sm">
@@ -220,7 +220,7 @@ const DemoCredentialsSection = () => {
         </div>
 
         {/* 24-Hour Auto-Purge Security Notice Card */}
-        <div className="max-w-4xl mx-auto mb-12 rounded-2xl bg-slate-800/80 border border-slate-700/80 p-4 sm:p-6 backdrop-blur-md shadow-xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className=" mx-auto mb-12 rounded-2xl bg-slate-800/80 border border-slate-700/80 p-4 sm:p-6 backdrop-blur-md shadow-xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
             <HiOutlineTrash className="w-6 h-6 animate-pulse" />
           </div>

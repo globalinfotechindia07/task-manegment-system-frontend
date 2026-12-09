@@ -159,9 +159,8 @@ const BackupAndRestore = () => {
       });
 
       const disposition = response.headers['content-disposition'];
-      let filename = `${isAuto ? 'AUTO_BACKUP_' : 'COMPANY_BACKUP_'}${
-        new Date().toISOString().slice(0, 10)
-      }.json`;
+      let filename = `${isAuto ? 'AUTO_BACKUP_' : 'COMPANY_BACKUP_'}${new Date().toISOString().slice(0, 10)
+        }.json`;
       if (disposition) {
         const match = disposition.match(/filename="?([^"]+)"?/);
         if (match && match[1]) filename = match[1];
@@ -360,7 +359,7 @@ const BackupAndRestore = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-fade-in">
+    <div className="space-y-6 mx-auto pb-12 animate-fade-in">
       {/* ========================================================
           1. TOP APP BAR: BRANDING & QUICK ACTIONS
           ======================================================== */}
@@ -407,9 +406,8 @@ const BackupAndRestore = () => {
       <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-4">
           <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-xl shadow-xs ${
-              lastBackupDate ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-            }`}
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 text-xl shadow-xs ${lastBackupDate ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+              }`}
           >
             {lastBackupDate ? '💾' : '⚠️'}
           </div>
@@ -496,14 +494,12 @@ const BackupAndRestore = () => {
                 setAutoEnabled(nextVal);
                 handleSaveAutoSettings(nextVal, autoFrequency);
               }}
-              className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${
-                autoEnabled ? 'bg-emerald-500' : 'bg-slate-600'
-              }`}
+              className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer ${autoEnabled ? 'bg-emerald-500' : 'bg-slate-600'
+                }`}
             >
               <span
-                className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform shadow-md ${
-                  autoEnabled ? 'left-7' : 'left-1'
-                }`}
+                className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform shadow-md ${autoEnabled ? 'left-7' : 'left-1'
+                  }`}
               />
             </button>
           </div>
@@ -593,28 +589,25 @@ const BackupAndRestore = () => {
         ].map((item, idx) => (
           <div
             key={idx}
-            className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
-              item.isTotal
+            className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${item.isTotal
                 ? 'bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-slate-800 shadow-md'
                 : 'bg-white border-slate-200/80 shadow-2xs'
-            }`}
+              }`}
           >
             <div className="flex items-center justify-between mb-2">
               <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${item.color}`}>
                 <item.icon className="w-4 h-4" />
               </span>
               <span
-                className={`text-lg sm:text-xl font-black font-mono ${
-                  item.isTotal ? 'text-amber-400' : 'text-slate-900'
-                }`}
+                className={`text-lg sm:text-xl font-black font-mono ${item.isTotal ? 'text-amber-400' : 'text-slate-900'
+                  }`}
               >
                 {loadingStats ? '...' : item.count.toLocaleString()}
               </span>
             </div>
             <p
-              className={`text-[11px] font-bold truncate ${
-                item.isTotal ? 'text-slate-300' : 'text-slate-500'
-              }`}
+              className={`text-[11px] font-bold truncate ${item.isTotal ? 'text-slate-300' : 'text-slate-500'
+                }`}
             >
               {item.label}
             </p>
@@ -691,9 +684,9 @@ const BackupAndRestore = () => {
               <span className="font-bold">
                 {lastBackupDate
                   ? new Date(lastBackupDate).toLocaleString('en-IN', {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    })
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })
                   : 'Never'}
               </span>
             </div>
@@ -855,11 +848,10 @@ const BackupAndRestore = () => {
                       </span>
                       <div className="grid grid-cols-2 gap-2">
                         <label
-                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition flex flex-col justify-between ${
-                            restoreMode === 'merge'
+                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition flex flex-col justify-between ${restoreMode === 'merge'
                               ? 'bg-emerald-50 border-emerald-300 text-emerald-950 font-bold shadow-2xs'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center gap-1.5">
                             <input
@@ -878,11 +870,10 @@ const BackupAndRestore = () => {
                         </label>
 
                         <label
-                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition flex flex-col justify-between ${
-                            restoreMode === 'replace'
+                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition flex flex-col justify-between ${restoreMode === 'replace'
                               ? 'bg-rose-50 border-rose-300 text-rose-950 font-bold shadow-2xs'
                               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center gap-1.5">
                             <input
@@ -912,11 +903,10 @@ const BackupAndRestore = () => {
               type="button"
               onClick={handleInitiateRestore}
               disabled={!inspectionResult || restoreMutation.isPending}
-              className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-black text-white shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer ${
-                restoreMode === 'replace'
+              className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl text-sm font-black text-white shadow-lg transition-all active:scale-[0.99] disabled:opacity-50 cursor-pointer ${restoreMode === 'replace'
                   ? 'bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 shadow-rose-600/30'
                   : 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 shadow-emerald-600/30'
-              }`}
+                }`}
             >
               <HiOutlineArrowUpTray className="w-5 h-5 stroke-[2.5]" />
               <span>Restore Backup into Company</span>
@@ -1021,13 +1011,12 @@ const BackupAndRestore = () => {
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                            isAuto
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isAuto
                               ? 'bg-amber-50 text-amber-800 border border-amber-300'
                               : isExport
-                              ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                              : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          }`}
+                                ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            }`}
                         >
                           {isAuto ? '⚡ AUTO DOWNLOAD' : isExport ? '💾 EXPORT' : '🔄 RESTORE'}
                         </span>
@@ -1060,11 +1049,10 @@ const BackupAndRestore = () => {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
               <div
-                className={`w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 ${
-                  restoreMode === 'replace'
+                className={`w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0 ${restoreMode === 'replace'
                     ? 'bg-rose-100 text-rose-700 border border-rose-300'
                     : 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                }`}
+                  }`}
               >
                 {restoreMode === 'replace' ? '⚠️' : '🛡️'}
               </div>
@@ -1128,11 +1116,10 @@ const BackupAndRestore = () => {
                   restoreMutation.isPending ||
                   (restoreMode === 'replace' && confirmText.trim() !== 'RESTORE')
                 }
-                className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white shadow-md disabled:opacity-50 cursor-pointer transition ${
-                  restoreMode === 'replace'
+                className={`inline-flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-bold text-white shadow-md disabled:opacity-50 cursor-pointer transition ${restoreMode === 'replace'
                     ? 'bg-rose-600 hover:bg-rose-700'
                     : 'bg-emerald-600 hover:bg-emerald-700'
-                }`}
+                  }`}
               >
                 {restoreMutation.isPending ? (
                   <>
