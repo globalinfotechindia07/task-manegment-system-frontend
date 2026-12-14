@@ -14,6 +14,8 @@ export const getRoleDashboard = (user) => {
   const role = (user.role || '').toLowerCase();
   if (role === 'super admin') {
     return '/super-admin/dashboard';
+  } else if (role === 'marketing partner') {
+    return '/marketing/dashboard';
   } else if (role === 'client') {
     return '/client/portal';
   } else if (role === 'ticket solver' || role === 'support agent') {

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import MorningPunchInModal from '../components/attendance/MorningPunchInModal';
+import SubscriptionExpiredModal from '../components/subscription/SubscriptionExpiredModal';
 
 const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -124,6 +125,7 @@ const DashboardLayout = () => {
 
       {/* Auto Morning Greeting & Punch In Modal (7:00 AM - 11:00 AM) */}
       <MorningPunchInModal />
+      <SubscriptionExpiredModal />
     </div>
   );
 };

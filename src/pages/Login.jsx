@@ -266,10 +266,33 @@ const Login = () => {
               <span>Sign In</span>
             )}
           </button>
+
+          <Link
+            to="/activate-key"
+            className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <span>Activate Licence Key</span>
+            <HiOutlineArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </form>
 
         {/* Footer */}
         <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col items-center gap-2 text-center text-[11px] text-slate-500">
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/activate-key"
+              className="text-emerald-600 hover:text-emerald-800 font-bold transition-colors"
+            >
+              Activate Licence Key
+            </Link>
+            <span>•</span>
+            <Link
+              to="/activate-key?tab=partner"
+              className="text-indigo-600 hover:text-indigo-800 font-bold transition-colors"
+            >
+              Marketing Partner Signup
+            </Link>
+          </div>
           <Link
             to="/#demo"
             className="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1 transition-colors"

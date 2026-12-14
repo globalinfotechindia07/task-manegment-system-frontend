@@ -76,6 +76,9 @@ import AdminBackup from './pages/admin/backup';
 import ReportsCenter from './pages/admin/reports-center';
 import EAgreementsHub from './pages/admin/e-agreements';
 import MyAgreements from './pages/common/MyAgreements';
+import SuperAdminLicenceKeys from './pages/super-admin/LicenceKeys';
+import PartnerPortal from './pages/marketing/PartnerPortal';
+import ActivateLicenceKey from './pages/ActivateLicenceKey';
 
 import './App.css';
 
@@ -111,6 +114,7 @@ const App = () => {
         {/* Public & Entry Routes */}
         <Route path="/" element={<RootRouteDispatcher />} />
         <Route path="/login" element={<LoginRouteDispatcher />} />
+        <Route path="/activate-key" element={<ActivateLicenceKey />} />
 
         {/* Force Password Change Route - Needs protection but without dashboard layout */}
         <Route element={<ProtectedRoute />}>
@@ -158,9 +162,17 @@ const App = () => {
             <Route path="/super-admin/permission-requests" element={<SuperAdminPermissionRequests />} />
             <Route path="/super-admin/government-updates" element={<SuperAdminGovernmentUpdates />} />
             <Route path="/super-admin/modules" element={<ModulesBuilderPage />} />
+            <Route path="/super-admin/licence-keys" element={<SuperAdminLicenceKeys />} />
             <Route path="/super-admin/audit-logs" element={<AuditLogs />} />
             <Route path="/super-admin/tickets" element={<SuperAdminTickets />} />
             <Route path="/super-admin/profile" element={<Profile />} />
+          </Route>
+        </Route>
+
+        {/* Protected Marketing Partner Routes */}
+        <Route element={<ProtectedRoute allowedRoles={['Marketing Partner', 'Super Admin']} />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/marketing/dashboard" element={<PartnerPortal />} />
           </Route>
         </Route>
 

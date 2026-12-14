@@ -24,6 +24,7 @@ import {
   HiOutlineSparkles,
   HiOutlineShieldCheck,
   HiOutlineCheckCircle,
+  HiOutlineKey,
 } from 'react-icons/hi2';
 
 const DEFAULT_FAQS = [
@@ -342,12 +343,12 @@ const Landing = () => {
             <a href="#features" className="hover:text-indigo-600 transition-colors">
               Features
             </a>
-            <a href="#plans" className="hover:text-indigo-600 transition-colors">
+            {/* <a href="#plans" className="hover:text-indigo-600 transition-colors">
               Plans &amp; Pricing
-            </a>
-            <a href="#demo" className="text-amber-600 font-bold hover:text-amber-700 transition-colors flex items-center gap-1">
+            </a> */}
+            {/* <a href="#demo" className="text-amber-600 font-bold hover:text-amber-700 transition-colors flex items-center gap-1">
               <span>⚡ Demo Accounts</span>
-            </a>
+            </a> */}
             <a href="#about" className="hover:text-indigo-600 transition-colors">
               About
             </a>
@@ -386,6 +387,20 @@ const Landing = () => {
               </Link>
             ) : (
               <>
+                <Link
+                  to="/activate-key?tab=partner"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center gap-1.5 shadow-xs"
+                >
+                  <HiOutlineKey className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Apply for Licence Key</span>
+                </Link>
+                <Link
+                  to="/activate-key"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors flex items-center gap-1.5 shadow-xs"
+                >
+                  <HiOutlineCheckCircle className="w-3.5 h-3.5 text-indigo-600" />
+                  <span>Activate Key</span>
+                </Link>
                 <a
                   href="#demo"
                   className="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors flex items-center gap-1.5 shadow-xs"
@@ -481,14 +496,14 @@ const Landing = () => {
                   <span>Plans &amp; Pricing</span>
                   <HiOutlineArrowRight className="w-4 h-4 text-slate-400" />
                 </a>
-                <a
+                {/* <a
                   href="#demo"
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold text-amber-700 bg-amber-50/80 border border-amber-200/60 hover:bg-amber-100 transition-colors"
                 >
                   <span className="flex items-center gap-1.5">⚡ Public Demo Accounts</span>
                   <HiOutlineArrowRight className="w-4 h-4 text-amber-600" />
-                </a>
+                </a> */}
                 <a
                   href="#about"
                   onClick={() => setMobileMenuOpen(false)}
@@ -549,6 +564,22 @@ const Landing = () => {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-2">
+                    <Link
+                      to="/activate-key?tab=partner"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm transition-colors border border-emerald-200"
+                    >
+                      <HiOutlineKey className="w-4 h-4 text-emerald-600" />
+                      <span>Apply for Licence Key</span>
+                    </Link>
+                    <Link
+                      to="/activate-key"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-bold text-sm transition-colors border border-indigo-200"
+                    >
+                      <HiOutlineCheckCircle className="w-4 h-4 text-indigo-600" />
+                      <span>Activate Licence Key</span>
+                    </Link>
                     <Link
                       to="/login"
                       onClick={() => setMobileMenuOpen(false)}

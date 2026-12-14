@@ -153,6 +153,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           children: [
             { name: 'Offices & Branches', path: '/super-admin/offices', icon: HiOutlineBuildingOffice2 },
             { name: 'Subscription Plans', path: '/super-admin/plans', icon: HiOutlineCreditCard },
+            { name: 'Licence Keys & Partners', path: '/super-admin/licence-keys', icon: HiOutlineKey },
             { name: 'Sidebar & Modules Builder', path: '/super-admin/modules', icon: HiOutlineSquares2X2 },
             { name: 'Platform Billing & Invoices', path: '/super-admin/billing', icon: HiOutlineBanknotes },
             { name: 'Access Permission Requests', path: '/super-admin/permission-requests', icon: HiOutlineKey },
@@ -190,7 +191,21 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
       ];
     }
 
-    // 2. Client Portal Navigation (Dedicated strictly for Clients)
+    // 2. Marketing Partner Navigation
+    if ((user.role || '').toLowerCase() === 'marketing partner') {
+      return [
+        {
+          id: 'partner-dashboard',
+          name: 'Partner Keys & Store',
+          path: '/marketing/dashboard',
+          icon: HiOutlineKey,
+          isDirect: true,
+          section: 'Marketing Partner',
+        },
+      ];
+    }
+
+    // 3. Client Portal Navigation (Dedicated strictly for Clients)
     if (user.role === 'Client' || (user.role || '').toLowerCase() === 'client') {
       return [
         {
